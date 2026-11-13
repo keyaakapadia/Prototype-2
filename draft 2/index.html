@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shape of Memory: form studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* The Shape of Memory · Prototype 2
+   A printed-infographic system: black field, hairline rules, numbered entries,
+   mono labels, colour reserved for categories and the one kept second. */
+:root{
+  --bg:#0B0B0B; --paper:#0B0B0B; --well:#121212; --ink:#ECECE6; --soft:#8E8E89; --faint:#5A5A55;
+  --line:#232323; --rule:#3A3A38;
+  --pink:#E8458B; --blue:#2E9BDB; --yellow:#F2CF1D; --orange:#F08A24; --red:#E2452B; --teal:#33C2B0;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --voice:Georgia,"Times New Roman",serif;
+  --stage:radial-gradient(ellipse at 50% 44%,#2c2c2a 0%,#181818 55%,#0f0f0f 100%);
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+}
+.page{max-width:1320px; margin:0 auto; padding:16px clamp(14px,3vw,36px) 64px}
+.lbl,.meta-bar,.kept-cap,.chooser-head h2,.readout,.knob,.check,.samples > span,.memory span,
+.section-head .idx,.section-head .readout,.fam-title,.no,.save,.pick,.linkish,.dial,.study p.make,
+.btn,.chip,.toggle button,select,#status,footer,.in-fam,.in-range,.log,.set-item small,.cmp figcaption small,.bt .eyebrow{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; font-weight:400;
+}
+
+/* meta bar, like the header strip of a printed sheet */
+.meta-bar{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; padding-bottom:9px; border-bottom:1px solid var(--rule); color:var(--soft)}
+.meta-bar b{display:block; font-weight:400; color:var(--ink); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.meta-bar > span:last-child{text-align:right}
+
+/* hero */
+.hero{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(28px,4.5vw,64px); align-items:start; padding-top:40px}
+.kept{position:relative; background:#000; display:flex; align-items:center; justify-content:center; max-height:72vh}
+.kept canvas{width:100%; height:100%; max-height:72vh; object-fit:contain; display:block}
+.cm{position:absolute; width:14px; height:14px; border:0 solid var(--soft); pointer-events:none}
+.cm.tl{top:-11px; left:-11px; border-top-width:1px; border-left-width:1px}
+.cm.tr{top:-11px; right:-11px; border-top-width:1px; border-right-width:1px}
+.cm.bl{bottom:-11px; left:-11px; border-bottom-width:1px; border-left-width:1px}
+.cm.br{bottom:-11px; right:-11px; border-bottom-width:1px; border-right-width:1px}
+.kept-cap{display:flex; justify-content:space-between; gap:12px; margin-top:20px; color:var(--soft)}
+.kept-cap b{font-weight:400; color:var(--ink)}
+h1{font-family:var(--sans); font-weight:500; font-size:clamp(40px,5.2vw,70px); line-height:.94; letter-spacing:-.035em; margin:0 0 26px}
+.steps{list-style:none; margin:0 0 28px; padding:0; border-top:1px solid var(--line)}
+.steps li{display:grid; grid-template-columns:34px 1fr; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px}
+.steps li span{font-family:var(--mono); font-size:10.5px; color:var(--soft); padding-top:2px}
+.memory{display:grid; gap:8px; margin:0 0 22px}
+.memory span{color:var(--soft)}
+.memory input{font-family:var(--voice); font-style:italic; font-size:22px; color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--rule); padding:2px 0 8px; border-radius:0; width:100%}
+.memory input::placeholder{color:var(--faint)}
+.memory input:focus-visible{outline:none; border-bottom-color:var(--yellow)}
+.actions{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.btn{color:var(--bg); background:var(--ink); border:1px solid var(--ink); padding:9px 13px; cursor:pointer; border-radius:0; font-size:11px}
+.btn.quiet{background:transparent; color:var(--ink); border-color:var(--rule)}
+.btn:hover:not(:disabled){background:var(--yellow); border-color:var(--yellow); color:#000}
+.btn:disabled{opacity:.4; cursor:default}
+.btn:focus-visible,.chip:focus-visible,.toggle button:focus-visible,.save:focus-visible,.pick:focus-visible,.linkish:focus-visible,select:focus-visible,.form-open:focus-visible{outline:1px solid var(--yellow); outline-offset:3px}
+.samples{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:20px}
+.samples > span{width:100%; color:var(--soft); margin-bottom:4px}
+.chip,.toggle button{background:transparent; color:var(--ink); border:1px solid var(--rule); border-radius:0; padding:5px 9px; cursor:pointer; letter-spacing:.04em}
+.chip:hover,.toggle button:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"],.toggle button[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.note{color:var(--soft); font-size:12.5px; margin:18px 0 0; max-width:52ch}
+#status{min-height:1.4em; color:var(--yellow); margin:8px 0 0; letter-spacing:.03em}
+
+/* the second you'd keep */
+.chooser{margin:64px 0 0}
+.chooser-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:22px}
+.chooser-head h2{color:var(--soft); margin:0}
+.readout{color:var(--ink)}
+.track{position:relative; height:104px; background:#000}
+.track canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.track input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize}
+.marker{position:absolute; top:-12px; bottom:0; width:1px; margin-left:-.5px; background:var(--ink); pointer-events:none; left:50%}
+.marker::after{content:""; position:absolute; top:-3px; left:-3px; width:7px; height:7px; background:var(--ink)}
+.marker .tag{position:absolute; top:-16px; left:8px; white-space:nowrap; font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink)}
+.marker.flip .tag{left:auto; right:8px}
+.marker.thin{top:0}
+.marker.thin::after{display:none}
+.readings{position:relative}
+.readings .row{position:relative; border-top:1px solid var(--line)}
+.readings .row:first-child{border-top:none}
+.readings canvas{display:block; width:100%; height:24px}
+.readings canvas.ruler{height:26px}
+.readings .row span{position:absolute; left:0; top:4px; font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); background:var(--bg); padding-right:8px; pointer-events:none}
+
+/* watch it fall away */
+.fall{margin:56px 0 88px; padding-top:12px; border-top:1px solid var(--line)}
+.knobs{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px 44px; align-items:start}
+.knob{display:grid; gap:6px; color:var(--soft)}
+.knob b{font-weight:400; color:var(--ink)}
+.knob .ends{display:flex; justify-content:space-between; font-size:9.5px; color:var(--faint)}
+.check{display:flex; gap:10px; align-items:flex-start; cursor:pointer; color:var(--ink)}
+.check input{appearance:none; -webkit-appearance:none; width:12px; height:12px; border:1px solid var(--ink); margin:1px 0 0; flex:none; border-radius:0; cursor:pointer; background:transparent}
+.check input:checked{background:var(--yellow); border-color:var(--yellow)}
+.check small{display:block; font-family:var(--sans); text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--soft); margin-top:5px}
+input[type=range].hair{-webkit-appearance:none; appearance:none; background:transparent; height:18px; width:100%; margin:0; cursor:pointer}
+input[type=range].hair::-webkit-slider-runnable-track{height:1px; background:var(--rule)}
+input[type=range].hair::-webkit-slider-thumb{-webkit-appearance:none; width:9px; height:15px; margin-top:-7px; background:var(--ink); border:none; border-radius:0}
+input[type=range].hair::-moz-range-track{height:1px; background:var(--rule)}
+input[type=range].hair::-moz-range-thumb{width:9px; height:15px; background:var(--ink); border:none; border-radius:0}
+input[type=range].hair:focus-visible{outline:1px solid var(--yellow); outline-offset:4px}
+
+/* catalogue */
+.section-head{display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:baseline; gap:12px; border-top:1px solid var(--rule); padding-top:12px; margin-bottom:30px}
+.section-head .idx{color:var(--soft)}
+.section-head h2{font-family:var(--sans); font-weight:500; font-size:clamp(22px,2.4vw,30px); letter-spacing:-.025em; line-height:1; margin:0}
+.section-head .readout{color:var(--soft); text-align:right}
+.sheet{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:44px 20px; align-items:start}
+.study{grid-column:span var(--span,6); margin:0}
+.well{position:relative; background:var(--well); border:1px solid var(--line); display:flex; align-items:center; justify-content:center}
+.well.open{background:transparent; border-color:transparent}
+.well canvas{width:100%; height:auto; max-height:70vh; object-fit:contain; display:block}
+.no{position:absolute; top:7px; left:9px; z-index:1; font-size:10px; color:var(--soft); pointer-events:none}
+.well.open .no{top:-18px; left:0}
+.study figcaption{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; margin-top:12px; padding-top:9px; border-top:1px solid var(--line)}
+.study h3{font-family:var(--sans); font-weight:500; font-size:15px; letter-spacing:-.01em; margin:0; grid-column:1}
+.study p{margin:0; color:var(--soft); font-size:12.5px; line-height:1.45; max-width:54ch; grid-column:1}
+.save,.pick,.linkish{background:none; border:none; color:var(--soft); cursor:pointer; padding:2px 0; text-decoration:none}
+.save{grid-column:2; grid-row:1; justify-self:end; color:var(--ink)}
+.save[hidden]{display:none}
+.pick{grid-column:2; grid-row:2; align-self:start; justify-self:end; white-space:nowrap}
+.pick[aria-pressed="true"]{color:var(--yellow)}
+.save:hover,.pick:hover,.linkish:hover{color:var(--yellow)}
+.study p.make{color:var(--faint); margin-top:6px; letter-spacing:.04em}
+.dial{grid-column:1 / -1; display:flex; align-items:center; gap:10px; margin-top:10px; color:var(--faint); font-size:9.5px}
+.dial i{position:relative; flex:1; height:7px; max-width:200px; background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%); border-bottom:1px solid var(--rule)}
+.dial i::after{content:""; position:absolute; top:-3px; left:calc(var(--pos) * 100%); width:2px; height:13px; margin-left:-1px; background:var(--yellow)}
+.three .well{aspect-ratio:1 / 1; background:var(--stage)}
+.three canvas{width:100% !important; height:100% !important; max-height:none; cursor:grab; touch-action:none}
+.three canvas:active{cursor:grabbing}
+.toggle{display:flex; gap:4px; flex-wrap:wrap; margin-top:8px}
+
+/* families, colour-coded like a legend */
+.family{margin-top:52px}
+.family:first-child{margin-top:0}
+.fam-title{display:flex; align-items:center; gap:10px; color:var(--fam,var(--soft)); margin:0 0 18px; padding-bottom:8px; border-bottom:1px solid var(--fam,var(--rule)); letter-spacing:.08em}
+.fam-title::before{content:""; width:9px; height:9px; background:var(--fam,var(--soft)); flex:none}
+.fam-title small{margin-left:auto; color:var(--faint); font-size:10px}
+.form .well{aspect-ratio:1 / 1; padding:0; width:100%; cursor:zoom-in; font:inherit; color:inherit; background:var(--stage); border-top:2px solid var(--fam,var(--line))}
+.form .well canvas{width:100%; height:100%; max-height:none}
+.form .no{color:var(--fam,var(--soft))}
+
+/* inspector */
+dialog#inspector{border:1px solid var(--rule); border-radius:0; padding:0; background:var(--bg); color:var(--ink); width:min(1180px,96vw); max-height:94vh; overflow:auto}
+dialog#inspector::backdrop{background:rgba(0,0,0,.8)}
+.in-grid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:32px; padding:28px; align-items:start}
+.in-stage{aspect-ratio:1 / 1; max-height:80vh; background:var(--stage); border:1px solid var(--line); position:relative; overflow:hidden}
+.in-stage canvas{width:100% !important; height:100% !important; display:block; cursor:grab; touch-action:none}
+.in-stage canvas:active{cursor:grabbing}
+.in-side h2{font-family:var(--sans); font-weight:500; font-size:clamp(28px,3.2vw,40px); letter-spacing:-.03em; margin:4px 0 14px; line-height:1}
+.in-side p{margin:0 0 10px; color:var(--soft); font-size:13.5px}
+.in-fam{color:var(--soft)}
+.in-memory{font-family:var(--voice); font-style:italic; color:var(--ink) !important; font-size:16px !important}
+.in-side p.make{font-family:var(--mono); font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint)}
+.in-range{display:grid; gap:8px; margin:22px 0 6px; color:var(--soft)}
+.in-range b{font-weight:400; color:var(--ink)}
+.in-side .btn{margin-top:22px}
+
+/* test set */
+.set-list{border-top:1px solid var(--line); margin-bottom:24px}
+.set-item{display:grid; grid-template-columns:150px minmax(0,1fr) auto auto; gap:20px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line)}
+.set-item canvas{width:150px; height:26px; display:block; image-rendering:pixelated}
+.set-item .t{font-family:var(--voice); font-style:italic; font-size:17px; line-height:1.3}
+.set-item small{display:block; font-style:normal; color:var(--soft); margin-top:4px; letter-spacing:.04em}
+.linkish.soft{color:var(--faint)}
+.empty{color:var(--soft); padding:14px 0; margin:0; font-size:13px}
+select{color:var(--ink); background:var(--bg); border:1px solid var(--rule); border-radius:0; padding:7px 10px; max-width:100%; letter-spacing:.03em}
+select option,select optgroup{background:var(--bg); color:var(--ink)}
+.sub-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px 20px; flex-wrap:wrap; margin:64px 0 10px; padding-top:10px; border-top:1px solid var(--line)}
+.sub-head h2{font-family:var(--sans); font-weight:500; font-size:18px; letter-spacing:-.01em; margin:0}
+.sub-head .ctrl{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.cmp{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:36px 20px; margin-top:20px}
+.cmp figure{margin:0}
+.cmp .well{aspect-ratio:1 / 1; background:var(--stage)}
+.cmp canvas{width:100%; height:100%; object-fit:contain; display:block}
+.cmp figcaption{margin-top:10px; padding-top:8px; border-top:1px solid var(--line); font-family:var(--voice); font-size:14px; font-style:italic; line-height:1.35}
+.cmp figcaption small{display:block; font-style:normal; color:var(--soft); margin-top:4px; letter-spacing:.04em}
+.bt{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:start; margin-top:24px}
+.bt .well{aspect-ratio:1 / 1; background:var(--stage)}
+.bt .well canvas{width:100%; height:100%; object-fit:contain; display:block}
+.bt .track{cursor:crosshair; height:72px}
+.bt .eyebrow{color:var(--soft); margin:0 0 8px}
+.bt .ends{display:flex; justify-content:space-between; margin-top:8px; font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint)}
+.marker.guess{background:none; border-left:1px dashed var(--yellow); margin-left:0; width:0}
+.marker.guess::after{background:var(--bg); border:1px solid var(--yellow)}
+.log{width:100%; border-collapse:collapse; margin-top:28px; text-transform:none; letter-spacing:.02em; font-size:11px}
+.log th,.log td{text-align:left; padding:8px 14px 8px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.log th{font-weight:400; color:var(--soft); text-transform:uppercase; letter-spacing:.06em; font-size:10px}
+.log td i{font-family:var(--voice); font-size:13px}
+.log caption{text-align:left; color:var(--soft); padding-bottom:8px; text-transform:uppercase; letter-spacing:.06em; font-size:10px}
+
+footer{margin-top:88px; border-top:1px solid var(--rule); padding-top:10px; color:var(--soft); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+footer span:nth-child(2){text-align:center}
+footer span:last-child{text-align:right}
+body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
+
+@media (max-width:900px){
+  .meta-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meta-bar > span:nth-child(n+3){display:none}
+  .meta-bar > span:last-child{display:block}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr; padding-top:28px}
+  .hero .copy{order:-1}
+  .study{grid-column:1 / -1}
+  .in-grid{grid-template-columns:1fr; padding:16px; gap:18px}
+  .bt{grid-template-columns:1fr; gap:24px}
+  .set-item{grid-template-columns:90px minmax(0,1fr); gap:6px 14px}
+  .set-item canvas{width:90px}
+  .set-item .linkish{grid-column:2; justify-self:start}
+  .section-head{grid-template-columns:48px minmax(0,1fr)}
+  .section-head .readout{display:none}
+  footer{grid-template-columns:1fr}
+  footer span:nth-child(2),footer span:last-child{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="meta-bar">
+    <span>The Shape of Memory<b>Prototype 2</b></span>
+    <span>Theme<b>Making the ephemeral permanent</b></span>
+    <span>Reading<b>96 frames, 4 readings each</b></span>
+    <span>Source<b id="metaSource">Sample</b></span>
+    <span>Kept<b id="metaKept">–</b></span>
+  </header>
+
+  <section class="hero">
+    <div class="kept-col">
+      <div class="kept" id="keptWrap"><canvas id="keptCanvas" aria-label="The second you’re keeping, as a still frame"></canvas><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i></div>
+      <div class="kept-cap"><span>Frame <b id="capFrame">–</b></span><span>The second you’d keep</span><span><b id="capTime">–</b></span></div>
+    </div>
+    <div class="copy">
+      <h1>The Shape of Memory</h1>
+      <ol class="steps">
+        <li><span>01</span>Think of a memory.</li>
+        <li><span>02</span>Find the video that holds it.</li>
+        <li><span>03</span>Choose the one second that is the memory.</li>
+        <li><span>04</span>Watch the rest fall away.</li>
+        <li><span>05</span>Keep it.</li>
+      </ol>
+      <label class="memory"><span>The memory, in one line</span><input id="memoryLine" type="text" maxlength="90" value="A concert, the second the lights burst" autocomplete="off"></label>
+      <div class="actions">
+        <button class="btn" id="pickBtn">Use my video</button>
+        <button class="btn quiet" id="setBtn">Add to test set</button>
+        <button class="btn quiet" id="sheetBtn" hidden>Save contact sheet</button>
+        <button class="btn quiet" id="shortBtn" hidden>Save shortlist</button>
+        <input type="file" id="fileInput" accept="video/*" hidden>
+      </div>
+      <div class="samples" role="group" aria-label="Generated samples">
+        <span>Or try a generated sample (made by the page, not real footage):</span>
+        <button class="chip" data-sample="concert" aria-pressed="true">Concert</button>
+        <button class="chip" data-sample="beach" aria-pressed="false">Dusk at the beach</button>
+        <button class="chip" data-sample="candles" aria-pressed="false">Candles</button>
+        <button class="chip" data-sample="rain" aria-pressed="false">Rain on the window</button>
+      </div>
+      <p class="note" id="sourceNote">Showing a generated sample (a concert, 12 seconds) until you add your own. Your video stays on this device; nothing is uploaded.</p>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="chooser" aria-labelledby="chooseTitle">
+    <div class="chooser-head">
+      <h2 id="chooseTitle">The second you’d keep</h2>
+      <span class="readout" id="readout"></span>
+    </div>
+    <div class="track">
+      <canvas id="stripCanvas" aria-hidden="true"></canvas>
+      <input type="range" id="focal" min="0" max="95" value="58" aria-label="Choose the second you’d keep">
+      <div class="marker" id="marker"><span class="tag" id="markerTag"></span></div>
+    </div>
+    <div class="readings" aria-hidden="true">
+      <div class="row"><canvas class="ruler" id="rulerCanvas"></canvas></div>
+      <div class="row"><canvas id="lightCanvas"></canvas><span>Light</span></div>
+      <div class="row"><canvas id="moveCanvas"></canvas><span>Change since the frame before</span></div>
+      <div class="marker thin" id="marker2"></div>
+    </div>
+  </section>
+
+  <section class="fall" aria-labelledby="fallTitle">
+    <div class="chooser-head">
+      <h2 id="fallTitle">Watch it fall away</h2>
+      <button class="btn quiet" id="replayBtn">Play it again</button>
+    </div>
+    <div class="knobs">
+      <label class="knob"><span>Fall away <b id="fallOut"></b></span>
+        <input type="range" class="hair" id="fallRange" min="0" max="100" value="100">
+        <span class="ends"><span>What the camera kept</span><span>What you kept</span></span></label>
+      <label class="knob"><span>How much stays around the second <b id="spreadOut"></b></span>
+        <input type="range" class="hair" id="spreadRange" min="0" max="100" value="40">
+        <span class="ends"><span>Only the second</span><span>A few seconds</span></span></label>
+      <label class="check"><input type="checkbox" id="endToo"><span>Keep the ending too<small>Peak and end: the last moment also escapes the averaging.</small></span></label>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <span class="idx">A / 01–08</span>
+    <h2>Flat studies</h2>
+    <span class="readout">One rule: distance from the kept second</span>
+  </div>
+
+  <div class="sheet">
+    <figure class="study" style="--span:6" data-key="exposure">
+      <div class="well"><canvas class="out" id="c-exposure"></canvas></div>
+      <figcaption><h3>Exposure</h3><p>Every frame averaged into one image. The whole video at once, and nothing in particular.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.04" aria-label="Mostly stripped down"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+    <figure class="study" style="--span:6" data-key="held">
+      <div class="well"><canvas class="out" id="c-held"></canvas></div>
+      <figcaption><h3>Held second</h3><p>Frames weigh more the closer they are to your second. It stays sharp; everything else becomes haze.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.8" aria-label="Mostly intensified"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+
+    <figure class="study" style="--span:12" data-key="colorline">
+      <div class="well"><canvas class="out" id="c-colorline"></canvas></div>
+      <figcaption><h3>Color line</h3><p>Each frame reduced to its average color and laid out in order. Your second is the one full-height line.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.14" aria-label="Mostly stripped down"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+
+    <figure class="study" style="--span:7" data-key="forgetting">
+      <div class="well open"><canvas class="out" id="c-forgetting"></canvas></div>
+      <figcaption><h3>Forgetting</h3><p>A contact sheet that loses resolution the further it gets from your second, until a frame is only a color.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.5" aria-label="Halfway between stripped and intensified"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+    <figure class="study" style="--span:5" data-key="rings">
+      <div class="well open"><canvas class="out" id="c-rings"></canvas></div>
+      <figcaption><h3>Rings</h3><p>Your second at the center. Each ring is one frame further away: before on top, after below. Thicker rings moved more.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.62" aria-label="Leaning intensified"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+
+    <figure class="study" style="--span:12" data-key="seam">
+      <div class="well"><canvas class="out" id="c-seam"></canvas></div>
+      <figcaption><h3>Seam</h3><p>One thin slice from the middle of every frame, side by side, opening into the full picture at your second.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.66" aria-label="Leaning intensified"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+    <figure class="study" style="--span:6" data-key="motion">
+      <div class="well open"><canvas class="out" id="c-motion"></canvas></div>
+      <figcaption><h3>Motion only</h3><p>Only what moved, colored by what it was. Anything that stayed still disappears.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.34" aria-label="Leaning stripped"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+
+    <figure class="study" style="--span:6" data-key="absence">
+      <div class="well open"><canvas class="out" id="c-absence"></canvas></div>
+      <figcaption><h3>Absence</h3><p>The average of everything, with the parts that made your second different cut away. The memory as the hole it leaves.</p><button class="save" hidden>Save image</button>
+        <div class="dial" style="--pos:.02" aria-label="Fully stripped"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
+    </figure>
+  </div>
+
+  <div class="section-head" style="margin-top:96px">
+    <span class="idx">B / 09–10</span>
+    <h2>In three dimensions</h2>
+    <span class="readout">Drag to turn</span>
+  </div>
+
+  <div class="sheet">
+    <figure class="study three" style="--span:6" data-key="stack">
+      <div class="well" id="stackWrap"></div>
+      <div class="toggle" role="group" aria-label="Stack view">
+        <button aria-pressed="false" data-stack="camera">What the camera kept</button>
+        <button aria-pressed="true" data-stack="you">What you kept</button>
+      </div>
+      <figcaption><h3>Stack</h3><p>Every other frame as a layer. The camera keeps them all the same size and spacing. You keep your second whole; time far from it shrinks, compresses and turns to color.</p><button class="save" hidden>Save image</button></figcaption>
+    </figure>
+    <figure class="study three" style="--span:6" data-key="orb">
+      <div class="well" id="orbWrap"></div>
+      <div class="toggle" role="group" aria-label="Orb shape">
+        <button aria-pressed="false" data-orb="sphere">Sphere</button>
+        <button aria-pressed="true" data-orb="swell">Swell</button>
+        <button aria-pressed="false" data-orb="dent">Dent</button>
+      </div>
+      <figcaption><h3>Orb</h3><p>Time runs from top to bottom; each band wraps one frame’s colors around the globe. Then the sphere breaks at your second, outward or inward.</p><button class="save" hidden>Save image</button></figcaption>
+    </figure>
+  </div>
+
+  <div class="section-head" style="margin-top:96px">
+    <span class="idx">C / 11–23</span>
+    <h2>Forms it could take</h2>
+    <span class="readout">Six behaviors of memory · tap a form to turn it</span>
+  </div>
+  <div id="formsMount"></div>
+
+  <div class="section-head" style="margin-top:96px">
+    <span class="idx">D</span>
+    <h2>Test set</h2>
+    <span class="readout" id="setCount"></span>
+  </div>
+  <p class="note" style="max-width:64ch; margin:-16px 0 28px">Run 5 or 6 of your own videos across different emotions. Add each one here, then compare a form side by side and test whether someone can find the kept second without being told. Everything stays in this browser.</p>
+  <div class="set-list" id="setList"></div>
+
+  <div id="setTools" hidden>
+    <div class="sub-head">
+      <h2>Do different memories make different shapes?</h2>
+      <div class="ctrl"><select id="cmpSelect" aria-label="Form to compare across memories"></select></div>
+    </div>
+    <div class="cmp" id="cmpGrid"></div>
+
+    <div class="sub-head">
+      <h2>Can someone find the kept second?</h2>
+      <div class="ctrl"><select id="btSelect" aria-label="Form to test"></select><button class="btn" id="btStart">Show someone a form</button></div>
+    </div>
+    <p class="note" style="max-width:64ch; margin:0">Pick a form and hand over the screen without saying what the memory is. They click on the strip where they think the kept second is. The memory is drawn at random from your set.</p>
+    <div class="bt" id="btStage" hidden>
+      <div class="well"><canvas id="btCanvas" aria-label="The form being tested"></canvas></div>
+      <div>
+        <p class="eyebrow" id="btFam"></p>
+        <p id="btAsk" style="margin:0 0 16px">Where is the kept second? Click the strip.</p>
+        <div class="track" id="btTrack"><canvas id="btStrip" aria-hidden="true"></canvas><div class="marker guess" id="btGuess" hidden></div><div class="marker" id="btTrue" hidden></div></div>
+        <div class="ends"><span>Start</span><span>End</span></div>
+        <p id="btResult" style="margin:20px 0 0"></p>
+      </div>
+    </div>
+    <div id="btLogWrap" hidden>
+      <table class="log" id="btSummary"></table>
+      <table class="log" id="btLog"></table>
+      <div class="actions" style="margin-top:18px"><button class="btn quiet" id="btCsv">Save results (CSV)</button><button class="btn quiet" id="btClear">Clear results</button></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>The Shape of Memory · Prototype 2</span>
+    <span>Built from the video’s own frames and colors only</span>
+    <span>Helvetica Neue · IBM Plex Mono · Georgia</span>
+  </footer>
+</div>
+
+<dialog id="inspector" aria-labelledby="inTitle">
+  <div class="in-grid">
+    <div class="in-stage" id="inStage"></div>
+    <div class="in-side">
+      <p class="in-fam" id="inFam"></p>
+      <h2 id="inTitle"></h2>
+      <p id="inRule"></p>
+      <p class="make" id="inMake"></p>
+      <p class="in-memory" id="inMemory"></p>
+      <label class="in-range"><span>The second you’d keep <b id="inReadout"></b></span><input type="range" class="hair" id="inFocal" min="0" max="95"></label>
+      <div class="toggle">
+        <button id="inFace" hidden>Face it</button>
+        <button id="inSpin" aria-pressed="true">Turning</button>
+      </div>
+      <button class="btn" id="inClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+const N = 96;
+let W = 160, H = 90, frames = [], duration = 12, focal = 59, isDemo = true;
+let avgColor = [], motionNorm = [], colProf = [], exposure = null, motionImg = null;
+let frameCanvasCache = new Map();
+/* the one rule: distance from the kept second.
+   spread  = how much stays around it (a multiplier on every form's own width)
+   fallAmt = 0 is what the camera kept (every frame equal), 1 is what you kept
+   endToo  = peak and end: the last moment escapes the averaging as well */
+let spread = 1, fallAmt = 1, endToo = false, sampleId = "concert";
+function nearness(i, s, f = fallAmt){
+  const se = s * spread + Math.pow(1 - f, 2) * N * 4;
+  let c = Math.exp(-((i - focal) * (i - focal)) / (2 * se * se));
+  if (endToo){ const e = i - (N - 1); c = Math.max(c, 0.85 * Math.exp(-(e * e) / (2 * se * se))); }
+  return c;
+}
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const statusEl = $("#status");
+const setStatus = t => { statusEl.textContent = t; };
+
+/* ---------- sample clips (generated, not footage) ---------- */
+const SAMPLE_INFO = {
+  concert: { label: "a concert, 12 seconds", line: "A concert, the second the lights burst" },
+  beach:   { label: "dusk at the beach, 24 seconds", line: "Dusk at the beach, the second the sun touched the water" },
+  candles: { label: "a birthday, 16 seconds, filmed upright", line: "My birthday, the second before the candles went out" },
+  rain:    { label: "a rainy evening, 20 seconds", line: "Waiting at the window when the streetlights came on" }
+};
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const sstep = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgbaS = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const SAMPLE_GEN = {
+  beach: { w: 160, h: 90, dur: 24, peak: 12.8, draw(g, t, w, h){
+    const p = t / 24, hz = 0.6 * h;
+    const ramp = st => { const x = p * (st.length - 1), i = Math.min(st.length - 2, Math.floor(x)); return mixc(st[i], st[i + 1], x - i); };
+    const top = ramp([[96,140,196],[70,92,160],[44,40,96],[26,22,60]]);
+    const mid = ramp([[236,196,170],[246,160,110],[222,104,92],[120,60,96]]);
+    const low = ramp([[255,226,180],[255,186,104],[250,132,70],[170,70,80]]);
+    let gr = g.createLinearGradient(0, 0, 0, hz);
+    gr.addColorStop(0, rgbaS(top)); gr.addColorStop(0.65, rgbaS(mid)); gr.addColorStop(1, rgbaS(low));
+    g.fillStyle = gr; g.fillRect(0, 0, w, hz + 1);
+    const sx = 0.56 * w, sy = h * (0.3 + 0.38 * p), sr = 0.055 * w, sun = ramp([[255,246,220],[255,220,150],[255,160,90],[240,100,70]]);
+    const glow = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 5);
+    glow.addColorStop(0, rgbaS(sun, 0.55)); glow.addColorStop(1, rgbaS(sun, 0));
+    g.fillStyle = glow; g.fillRect(0, 0, w, hz);
+    g.fillStyle = rgbaS(sun); g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+    const sea = g.createLinearGradient(0, hz, 0, h);
+    sea.addColorStop(0, rgbaS(mixc(low, [30, 50, 90], 0.55))); sea.addColorStop(1, rgbaS(mixc([14, 26, 50], [8, 10, 24], p)));
+    g.fillStyle = sea; g.fillRect(0, hz, w, h - hz);
+    const vis = clamp01((hz - (sy - sr)) / (2 * sr));
+    for (let j = 0; j < 14; j++){
+      const y = hz + 1 + Math.pow(j / 14, 1.5) * (0.82 * h - hz);
+      const ww = sr * (0.6 + 1.4 * Math.abs(Math.sin(t * 2.1 + j * 1.7))) * (1 - j / 18);
+      g.fillStyle = rgbaS(sun, 0.55 * (1 - j / 14) * (0.2 + 0.8 * vis)); g.fillRect(sx - ww / 2, y, ww, 0.9);
+    }
+    g.strokeStyle = "rgba(255,255,255,0.10)"; g.lineWidth = 0.6;
+    for (let j = 0; j < 7; j++){ const q = ((j / 7) + t * 0.025) % 1, y = hz + q * q * (0.82 * h - hz); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + Math.sin(t + j) * 0.6); g.stroke(); }
+    const shore = 0.84 * h + Math.sin(t * 0.8) * 0.02 * h;
+    g.fillStyle = rgbaS(mixc([196, 160, 120], [60, 44, 50], p)); g.fillRect(0, shore, w, h - shore);
+    g.fillStyle = "rgba(255,255,255,0.55)"; g.fillRect(0, shore - 0.8, w, 1.4);
+  } },
+  candles: { w: 90, h: 160, dur: 16, peak: 8.2, draw(g, t, w, h){
+    const lights = sstep((t - 10.8) / 0.5), on = t < 8.6;
+    const fl = on ? 0.85 + 0.15 * Math.sin(t * 23) * Math.sin(t * 7.3) : 0;
+    const lean = on ? clamp01((t - 7.6) / 1.0) : 0;
+    const glow = on ? fl * (1 - 0.6 * lean) : 0;
+    const L = Math.max(lights, glow * 0.35);
+    const shade = (d, l, extra = 0) => rgbaS(mixc(d, l, Math.min(1, L + extra)));
+    g.fillStyle = shade([10, 6, 4], [206, 190, 168]); g.fillRect(0, 0, w, h);
+    [[0.2, 0.12, [236, 120, 150]], [0.84, 0.08, [250, 200, 80]], [0.72, 0.22, [120, 170, 230]]].forEach(([bx, by, c], k) => {
+      const y = by * h + Math.sin(t * 0.7 + k * 2) * 0.006 * h;
+      g.strokeStyle = shade([12, 8, 6], [130, 120, 110]); g.lineWidth = 0.5;
+      g.beginPath(); g.moveTo(bx * w, y + 0.055 * h); g.lineTo(bx * w + 0.03 * w, y + 0.2 * h); g.stroke();
+      g.fillStyle = shade([12, 8, 6], c); g.beginPath(); g.ellipse(bx * w, y, 0.12 * w, 0.055 * h, 0, 0, Math.PI * 2); g.fill();
+    });
+    g.fillStyle = shade([10, 7, 5], [70, 90, 130]); g.beginPath(); g.ellipse(0.5 * w, 0.54 * h, 0.46 * w, 0.1 * h, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = shade([14, 9, 6], [176, 132, 104], glow * 0.55); g.beginPath(); g.ellipse(0.5 * w, 0.37 * h, 0.2 * w, 0.1 * h, 0, 0, Math.PI * 2); g.fill();
+    if (glow > 0){
+      const r = g.createRadialGradient(0.5 * w, 0.6 * h, 0, 0.5 * w, 0.6 * h, 0.8 * w);
+      r.addColorStop(0, `rgba(255,170,70,${0.5 * glow})`); r.addColorStop(1, "rgba(255,120,40,0)");
+      g.globalCompositeOperation = "lighter"; g.fillStyle = r; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "source-over";
+    }
+    g.fillStyle = shade([16, 10, 6], [150, 108, 76], glow * 0.3); g.fillRect(0, 0.72 * h, w, 0.28 * h);
+    const cl = Math.max(L, glow * 0.85);
+    g.fillStyle = rgbaS(mixc([24, 14, 12], [240, 222, 228], cl)); g.fillRect(0.16 * w, 0.64 * h, 0.68 * w, 0.1 * h);
+    g.fillStyle = rgbaS(mixc([30, 18, 16], [252, 240, 244], cl)); g.beginPath(); g.ellipse(0.5 * w, 0.64 * h, 0.34 * w, 0.025 * h, 0, 0, Math.PI * 2); g.fill();
+    const cc = [[240,140,170],[140,200,240],[250,220,120],[170,230,170],[240,170,120]];
+    for (let c = 0; c < 5; c++){
+      const x = 0.5 * w + (c - 2) * 0.11 * w, top = 0.64 * h - 0.07 * h;
+      g.fillStyle = rgbaS(mixc([22, 14, 12], cc[c], cl)); g.fillRect(x - 0.015 * w, top, 0.03 * w, 0.07 * h);
+      if (on){
+        const fx = x + lean * 0.04 * w + Math.sin(t * 9 + c) * 0.004 * w, fy = top - 0.018 * h;
+        const fg = g.createRadialGradient(fx, fy, 0, fx, fy, 0.05 * w);
+        fg.addColorStop(0, `rgba(255,250,220,${fl})`); fg.addColorStop(0.4, `rgba(255,190,80,${0.9 * fl})`); fg.addColorStop(1, "rgba(255,120,30,0)");
+        g.fillStyle = fg; g.beginPath(); g.ellipse(fx, fy, 0.025 * w * (1 - 0.4 * lean), 0.03 * h * (1 - 0.5 * lean), lean * 0.6, 0, Math.PI * 2); g.fill();
+      } else if (t < 11.6){
+        const a = 0.5 * (1 - (t - 8.6) / 3), len = (t - 8.6) * 0.05 * h;
+        g.strokeStyle = `rgba(170,170,170,${a})`; g.lineWidth = 0.6;
+        g.beginPath(); g.moveTo(x, top); g.quadraticCurveTo(x + Math.sin(t * 3 + c) * 0.06 * w, top - len / 2, x + Math.sin(t * 2 + c) * 0.03 * w, top - len); g.stroke();
+      }
+    }
+  } },
+  rain: { w: 160, h: 90, dur: 20, peak: 11.2, draw(g, t, w, h){
+    const on = sstep((t - 11.2) / 0.35), dusk = t / 20;
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, rgbaS(mixc([92, 104, 120], [40, 46, 62], dusk))); sky.addColorStop(1, rgbaS(mixc([70, 78, 92], [24, 28, 40], dusk)));
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 10; k++){
+      const x = k * 0.105 * w - 0.02 * w, bw = 0.09 * w, bh = (0.3 + ((k * 37) % 10) / 22) * h;
+      g.fillStyle = rgbaS(mixc([66, 72, 86], [20, 22, 32], dusk)); g.fillRect(x, h - bh, bw, bh);
+      for (let r = 0; r < 6; r++) for (let q = 0; q < 2; q++){
+        const lit = ((k * 7 + r * 3 + q) % 5 === 0) || (on > 0.5 && (k + r + q) % 4 === 0);
+        if (lit){ g.fillStyle = `rgba(255,200,120,${0.25 + 0.5 * dusk})`; g.fillRect(x + 0.015 * w + q * 0.035 * w, h - bh + 0.04 * h + r * 0.07 * h, 0.018 * w, 0.03 * h); }
+      }
+    }
+    for (let k = 0; k < 4; k++){
+      const x = (0.14 + k * 0.24) * w, y = 0.66 * h, r = 0.075 * w;
+      const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.4);
+      gl.addColorStop(0, `rgba(255,176,90,${0.85 * on})`); gl.addColorStop(0.35, `rgba(255,150,70,${0.45 * on})`); gl.addColorStop(1, "rgba(255,140,60,0)");
+      g.fillStyle = gl; g.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
+      g.fillStyle = `rgba(150,160,175,${0.22 * (1 - on)})`; g.beginPath(); g.arc(x, y, r * 0.5, 0, Math.PI * 2); g.fill();
+    }
+    const cx = ((t % 7) / 7) * 1.4 * w - 0.2 * w;
+    const car = g.createRadialGradient(cx, 0.8 * h, 0, cx, 0.8 * h, 0.08 * w);
+    car.addColorStop(0, "rgba(255,60,50,0.7)"); car.addColorStop(1, "rgba(255,60,50,0)");
+    g.fillStyle = car; g.fillRect(cx - 0.1 * w, 0.7 * h, 0.2 * w, 0.2 * h);
+    g.fillStyle = `rgba(255,150,80,${0.1 * on})`; g.fillRect(0, 0, w, h);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.strokeStyle = "rgba(220,230,240,0.35)"; g.lineWidth = 0.5;
+    for (let k = 0; k < 60; k++){
+      const x = rnd() * w, sp = 0.4 + rnd() * 0.8, y = ((rnd() * 1.2 + t * sp) % 1.2) * h - 0.1 * h;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - 0.4, y + 0.06 * h); g.stroke();
+    }
+    g.fillStyle = "rgba(255,255,255,0.16)";
+    for (let k = 0; k < 40; k++){ const x = rnd() * w, y = (rnd() * h + t * rnd() * 0.6) % h; g.beginPath(); g.arc(x, y, 0.5 + rnd() * 0.9, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "rgba(24,24,28,0.92)"; g.fillRect(0.49 * w, 0, 0.022 * w, h); g.fillRect(0, 0.44 * h, w, 0.022 * w);
+  } }
+};
+function makeSample(id){
+  sampleId = id || "concert";
+  if (sampleId === "concert") concertSample();
+  else {
+    const s = SAMPLE_GEN[sampleId];
+    W = s.w; H = s.h; duration = s.dur;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    frames = [];
+    for (let i = 0; i < N; i++){
+      g.save(); s.draw(g, ((i + 0.5) / N) * duration, W, H); g.restore();
+      frames.push(new Uint8ClampedArray(g.getImageData(0, 0, W, H).data));
+    }
+    focal = Math.min(N - 1, Math.floor((s.peak / duration) * N));
+    isDemo = true;
+  }
+  markSampleChips();
+}
+function markSampleChips(){
+  document.querySelectorAll("[data-sample]").forEach(b => b.setAttribute("aria-pressed", String(isDemo && b.dataset.sample === sampleId)));
+}
+function concertSample(){
+  W = 160; H = 90; duration = 12;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  const peak = 0.62;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const crowd = Array.from({ length: 27 }, (_, k) => ({ x: k * 6.2 + rnd() * 4, h: 9 + rnd() * 9, ph: rnd() * 6.28 }));
+  const pal = ["#ffd36b", "#ff7aa8", "#8fe3ff", "#fff1c9"];
+  const confetti = Array.from({ length: 80 }, () => ({ x: rnd() * W, y: -rnd() * H, v: 0.6 + rnd() * 1.2, c: pal[Math.floor(rnd() * 4)] }));
+  frames = [];
+  for (let i = 0; i < N; i++){
+    const t = i / (N - 1);
+    const flash = Math.exp(-Math.pow((t - peak) / 0.03, 2));
+    const after = t > peak ? Math.min(1, (t - peak) / 0.1) : 0;
+    const hue = 255 - 45 * t;
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, `hsl(${hue},55%,${7 + 34 * flash}%)`);
+    bg.addColorStop(1, `hsl(${hue + 35},60%,${13 + 42 * flash}%)`);
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "lighter";
+    for (let b = 0; b < 3; b++){
+      const ang = Math.sin(t * 9 + b * 2.1) * 0.6, x0 = 40 + b * 40, y0 = -4, len = 130;
+      const hb = (b * 110 + t * 240) % 360;
+      g.fillStyle = `hsla(${hb},90%,60%,${0.22 + 0.3 * flash})`;
+      g.beginPath(); g.moveTo(x0, y0);
+      g.lineTo(x0 + Math.sin(ang - 0.13) * len, y0 + Math.cos(ang - 0.13) * len);
+      g.lineTo(x0 + Math.sin(ang + 0.13) * len, y0 + Math.cos(ang + 0.13) * len);
+      g.closePath(); g.fill();
+    }
+    if (flash > 0.01){
+      const r = g.createRadialGradient(W / 2, H * 0.35, 0, W / 2, H * 0.35, 95);
+      r.addColorStop(0, `rgba(255,240,205,${flash})`); r.addColorStop(1, "rgba(255,190,120,0)");
+      g.fillStyle = r; g.fillRect(0, 0, W, H);
+    }
+    if (after > 0){
+      for (const p of confetti){
+        const y = p.y + (t - peak) * H * p.v * 6;
+        if (y < H && y > -2){ g.fillStyle = p.c; g.fillRect(p.x + Math.sin(y * 0.3) * 3, y, 1.7, 1.7); }
+      }
+    }
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#050308";
+    for (const p of crowd){
+      const bob = Math.abs(Math.sin(t * 30 + p.ph)) * (2 + 4 * flash + 3 * after);
+      const top = H - p.h - bob;
+      g.beginPath(); g.arc(p.x, top, 3, 0, Math.PI * 2); g.fill();
+      g.fillRect(p.x - 3.5, top + 2, 7, H);
+      if (flash + after * 0.5 > 0.3 && p.ph > 3) g.fillRect(p.x + 2, top - 9, 1.4, 9);
+    }
+    frames.push(new Uint8ClampedArray(g.getImageData(0, 0, W, H).data));
+  }
+  focal = Math.round(peak * (N - 1));
+  isDemo = true;
+}
+
+/* ---------- reading a real video ---------- */
+function seek(v, t){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; v.removeEventListener("seeked", fin); res(); };
+    v.addEventListener("seeked", fin);
+    setTimeout(fin, 4000);
+    v.currentTime = t;
+  });
+}
+async function loadVideo(file){
+  setStatus("Opening your video…");
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  const url = URL.createObjectURL(file);
+  v.src = url;
+  try {
+    await new Promise((res, rej) => {
+      v.onloadedmetadata = res;
+      v.onerror = () => rej(new Error("This file couldn’t be opened as a video. Try an MP4 or MOV."));
+    });
+    if (v.readyState < 2){
+      try { await v.play(); v.pause(); } catch (e) {}
+      await new Promise(r => { if (v.readyState >= 2) return r(); v.onloadeddata = r; setTimeout(r, 2500); });
+    }
+    const vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh) throw new Error("This video has no picture this browser can read. Try an MP4 or MOV.");
+    if (!isFinite(v.duration) || v.duration <= 0) throw new Error("This video’s length couldn’t be read. Try an MP4 or MOV.");
+    const s = 180 / Math.max(vw, vh);
+    const nW = Math.max(2, Math.round(vw * s)), nH = Math.max(2, Math.round(vh * s));
+    const c = document.createElement("canvas"); c.width = nW; c.height = nH;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    const out = [];
+    for (let i = 0; i < N; i++){
+      await seek(v, ((i + 0.5) / N) * v.duration);
+      g.drawImage(v, 0, 0, nW, nH);
+      out.push(new Uint8ClampedArray(g.getImageData(0, 0, nW, nH).data));
+      setStatus(`Reading frame ${i + 1} of ${N}`);
+    }
+    W = nW; H = nH; frames = out; duration = v.duration; isDemo = false; focal = Math.round((N - 1) / 2);
+    setStatus("Now choose the second you’d keep.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* ---------- analysis ---------- */
+function analyse(){
+  frameCanvasCache.clear();
+  const P = W * H;
+  avgColor = []; colProf = [];
+  const acc = new Float32Array(P * 3);
+  for (let i = 0; i < N; i++){
+    const f = frames[i];
+    let r = 0, g = 0, b = 0;
+    const cp = new Float32Array(W * 3);
+    for (let p = 0, q = 0; p < P; p++, q += 4){
+      r += f[q]; g += f[q + 1]; b += f[q + 2];
+      acc[p * 3] += f[q]; acc[p * 3 + 1] += f[q + 1]; acc[p * 3 + 2] += f[q + 2];
+      const x = p % W;
+      cp[x * 3] += f[q]; cp[x * 3 + 1] += f[q + 1]; cp[x * 3 + 2] += f[q + 2];
+    }
+    avgColor.push([r / P, g / P, b / P]);
+    for (let k = 0; k < cp.length; k++) cp[k] /= H;
+    colProf.push(cp);
+  }
+  exposure = new Uint8ClampedArray(P * 4);
+  for (let p = 0; p < P; p++){
+    exposure[p * 4] = acc[p * 3] / N; exposure[p * 4 + 1] = acc[p * 3 + 1] / N; exposure[p * 4 + 2] = acc[p * 3 + 2] / N; exposure[p * 4 + 3] = 255;
+  }
+  // motion per frame, and the motion-only image
+  const raw = [0];
+  const cAcc = new Float32Array(P * 3), dSum = new Float32Array(P);
+  for (let i = 1; i < N; i++){
+    const a = frames[i - 1], b = frames[i];
+    let tot = 0;
+    for (let p = 0, q = 0; p < P; p++, q += 4){
+      const d = (Math.abs(b[q] - a[q]) + Math.abs(b[q + 1] - a[q + 1]) + Math.abs(b[q + 2] - a[q + 2])) / 3;
+      tot += d;
+      cAcc[p * 3] += b[q] * d; cAcc[p * 3 + 1] += b[q + 1] * d; cAcc[p * 3 + 2] += b[q + 2] * d;
+      dSum[p] += d;
+    }
+    raw.push(tot / P);
+  }
+  raw[0] = raw[1] || 0;
+  const mx = Math.max(...raw) || 1;
+  motionNorm = raw.map(v => v / mx);
+  const sorted = Array.from(dSum).sort((x, y) => x - y);
+  const ref = sorted[Math.floor(sorted.length * 0.9)] || 1;
+  motionImg = new Uint8ClampedArray(P * 4);
+  for (let p = 0; p < P; p++){
+    const d = dSum[p];
+    if (d > 0){
+      motionImg[p * 4] = cAcc[p * 3] / d; motionImg[p * 4 + 1] = cAcc[p * 3 + 1] / d; motionImg[p * 4 + 2] = cAcc[p * 3 + 2] / d;
+    }
+    motionImg[p * 4 + 3] = 255 * Math.pow(Math.min(1, d / ref), 0.6);
+  }
+}
+
+/* ---------- helpers ---------- */
+function put(canvas, data, w, h){
+  canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").putImageData(new ImageData(data, w, h), 0, 0);
+}
+function frameCanvas(i){
+  if (frameCanvasCache.has(i)) return frameCanvasCache.get(i);
+  const c = document.createElement("canvas"); put(c, new Uint8ClampedArray(frames[i]), W, H);
+  frameCanvasCache.set(i, c); return c;
+}
+const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+function pixelate(src, bw, bh){
+  const out = new Uint8ClampedArray(src.length);
+  for (let by = 0; by < H; by += bh){
+    for (let bx = 0; bx < W; bx += bw){
+      let r = 0, g = 0, b = 0, n = 0;
+      const ex = Math.min(W, bx + bw), ey = Math.min(H, by + bh);
+      for (let y = by; y < ey; y++) for (let x = bx; x < ex; x++){ const q = (y * W + x) * 4; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
+      r /= n; g /= n; b /= n;
+      for (let y = by; y < ey; y++) for (let x = bx; x < ex; x++){ const q = (y * W + x) * 4; out[q] = r; out[q + 1] = g; out[q + 2] = b; out[q + 3] = 255; }
+    }
+  }
+  return out;
+}
+
+/* ---------- the studies ---------- */
+function drawKept(){
+  const c = $("#keptCanvas"); put(c, new Uint8ClampedArray(frames[focal]), W, H);
+  $("#keptWrap").style.aspectRatio = `${W} / ${H}`;
+}
+function drawStrip(c = $("#stripCanvas")){
+  c.width = N; c.height = 1;
+  const g = c.getContext("2d");
+  for (let i = 0; i < N; i++){ g.fillStyle = rgb(avgColor[i]); g.fillRect(i, 0, 1, 1); }
+  c.style.imageRendering = "pixelated";
+}
+function drawExposure(c = $("#c-exposure")){ put(c, new Uint8ClampedArray(exposure), W, H); }
+function drawHeld(c = $("#c-held")){
+  const P = W * H, acc = new Float32Array(P * 3);
+  const sigma = 2.2, base = 0.012;
+  let ws = 0;
+  for (let i = 0; i < N; i++){
+    const w = base + nearness(i, sigma);
+    ws += w;
+    const f = frames[i];
+    for (let p = 0, q = 0; p < P; p++, q += 4){ acc[p * 3] += f[q] * w; acc[p * 3 + 1] += f[q + 1] * w; acc[p * 3 + 2] += f[q + 2] * w; }
+  }
+  const out = new Uint8ClampedArray(P * 4);
+  for (let p = 0; p < P; p++){ out[p * 4] = acc[p * 3] / ws; out[p * 4 + 1] = acc[p * 3 + 1] / ws; out[p * 4 + 2] = acc[p * 3 + 2] / ws; out[p * 4 + 3] = 255; }
+  put(c, out, W, H);
+}
+function drawColorLine(c = $("#c-colorline")){
+  const cw = 12, h = 160, drop = h * 0.16 * fallAmt;
+  c.width = N * cw; c.height = h;
+  const g = c.getContext("2d"); g.clearRect(0, 0, c.width, h);
+  for (let i = 0; i < N; i++){
+    g.fillStyle = rgb(avgColor[i]);
+    if (i === focal || (endToo && i === N - 1)) g.fillRect(i * cw, 0, cw, h);
+    else g.fillRect(i * cw, drop, cw, h - drop);
+  }
+}
+function drawForgetting(c = $("#c-forgetting")){
+  const cols = 4, rows = 3, gap = 4, cells = cols * rows;
+  const idx = Array.from({ length: cells }, (_, k) => Math.round(k * (N - 1) / (cells - 1)));
+  let near = 0; idx.forEach((v, k) => { if (Math.abs(v - focal) < Math.abs(idx[near] - focal)) near = k; });
+  idx[near] = focal;
+  c.width = cols * W + (cols - 1) * gap; c.height = rows * H + (rows - 1) * gap;
+  const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+  const tmp = document.createElement("canvas");
+  idx.forEach((fi, k) => {
+    let d = Math.abs(fi - focal) / (N - 1);
+    if (endToo) d = Math.min(d, 1.15 * Math.abs(fi - (N - 1)) / (N - 1));
+    d = (d * fallAmt) / spread;
+    let data;
+    if (d === 0) data = new Uint8ClampedArray(frames[fi]);
+    else if (d < 0.06) data = pixelate(frames[fi], 2, 2);
+    else if (d < 0.13) data = pixelate(frames[fi], 5, 5);
+    else if (d < 0.22) data = pixelate(frames[fi], Math.ceil(W / 8), Math.ceil(H / 8));
+    else if (d < 0.36) data = pixelate(frames[fi], Math.ceil(W / 4), Math.ceil(H / 4));
+    else if (d < 0.55) data = pixelate(frames[fi], Math.ceil(W / 2), Math.ceil(H / 2));
+    else data = pixelate(frames[fi], W, H);
+    put(tmp, data, W, H);
+    g.drawImage(tmp, (k % cols) * (W + gap), Math.floor(k / cols) * (H + gap));
+  });
+}
+function drawRings(c = $("#c-rings")){
+  const S = 720; c.width = S; c.height = S;
+  const g = c.getContext("2d"); g.clearRect(0, 0, S, S);
+  const cx = S / 2, cy = S / 2, r0 = S * 0.12, R = S / 2 - 6;
+  const maxD = Math.max(focal, N - 1 - focal);
+  const th = [];
+  for (let d = 1; d <= maxD; d++){
+    const a = focal - d >= 0 ? motionNorm[focal - d] : null, b = focal + d < N ? motionNorm[focal + d] : null;
+    const m = a !== null && b !== null ? (a + b) / 2 : (a !== null ? a : b);
+    th.push(0.35 + m);
+  }
+  const scale = (R - r0) / th.reduce((s, v) => s + v, 0);
+  let r = r0;
+  for (let d = 1; d <= maxD; d++){
+    const t = th[d - 1] * scale, mid = r + t / 2;
+    g.lineWidth = t > 3 ? t - 1.4 : t + 0.6;
+    if (focal - d >= 0){ g.strokeStyle = rgb(avgColor[focal - d]); g.beginPath(); g.arc(cx, cy, mid, Math.PI, Math.PI * 2); g.stroke(); }
+    if (focal + d < N){ g.strokeStyle = rgb(avgColor[focal + d]); g.beginPath(); g.arc(cx, cy, mid, 0, Math.PI); g.stroke(); }
+    r += t;
+  }
+  g.save(); g.beginPath(); g.arc(cx, cy, r0, 0, Math.PI * 2); g.clip();
+  const s = Math.max((2 * r0) / W, (2 * r0) / H);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(frameCanvas(focal), cx - (W * s) / 2, cy - (H * s) / 2, W * s, H * s);
+  g.restore();
+}
+function drawSeam(c = $("#c-seam")){
+  const cw = 2, ow = Math.max(cw, Math.round(W * fallAmt)), outW = (N - 1) * cw + ow, out = new Uint8ClampedArray(outW * H * 4);
+  const sx = Math.floor(W / 2), xs = Math.floor((W - ow) / 2);
+  for (let i = 0; i < N; i++){
+    const f = frames[i];
+    if (i === focal){
+      const x0 = focal * cw;
+      for (let y = 0; y < H; y++) for (let x = 0; x < ow; x++){
+        const q = (y * W + xs + x) * 4, o = (y * outW + x0 + x) * 4;
+        out[o] = f[q]; out[o + 1] = f[q + 1]; out[o + 2] = f[q + 2]; out[o + 3] = 255;
+      }
+    } else {
+      const x0 = i < focal ? i * cw : focal * cw + ow + (i - focal - 1) * cw;
+      for (let y = 0; y < H; y++){
+        const q = (y * W + sx) * 4;
+        for (let k = 0; k < cw; k++){ const o = (y * outW + x0 + k) * 4; out[o] = f[q]; out[o + 1] = f[q + 1]; out[o + 2] = f[q + 2]; out[o + 3] = 255; }
+      }
+    }
+  }
+  put(c, out, outW, H);
+}
+function drawMotion(c = $("#c-motion")){ put(c, new Uint8ClampedArray(motionImg), W, H); }
+function drawAbsence(c = $("#c-absence")){
+  const P = W * H, F = frames[focal], A = exposure;
+  const diff = new Float32Array(P);
+  for (let p = 0, q = 0; p < P; p++, q += 4) diff[p] = (Math.abs(F[q] - A[q]) + Math.abs(F[q + 1] - A[q + 1]) + Math.abs(F[q + 2] - A[q + 2])) / 3;
+  const s = Array.from(diff).sort((x, y) => x - y);
+  const lo = s[Math.floor(P * 0.5)], hi = Math.max(lo + 1, s[Math.floor(P * 0.78)]);
+  const out = new Uint8ClampedArray(P * 4);
+  for (let p = 0; p < P; p++){
+    const t = Math.min(1, Math.max(0, (diff[p] - lo) / (hi - lo)));
+    const sm = t * t * (3 - 2 * t);
+    out[p * 4] = A[p * 4]; out[p * 4 + 1] = A[p * 4 + 1]; out[p * 4 + 2] = A[p * 4 + 2]; out[p * 4 + 3] = 255 * (1 - sm * fallAmt);
+  }
+  put(c, out, W, H);
+}
+const FLAT = {
+  exposure: ["Exposure", drawExposure], held: ["Held second", drawHeld], colorline: ["Color line", drawColorLine],
+  forgetting: ["Forgetting", drawForgetting], rings: ["Rings", drawRings], seam: ["Seam", drawSeam],
+  motion: ["Motion only", drawMotion], absence: ["Absence", drawAbsence]
+};
+
+/* ---------- three dimensions ---------- */
+const viewers = [];
+function makeViewer(wrap, onFrame){
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setClearColor(0x000000, 0);
+  renderer.domElement.classList.add("out");
+  renderer.domElement.setAttribute("aria-label", "Interactive 3D form; drag to turn");
+  wrap.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  camera.position.set(0, 0.35, 5.2); camera.lookAt(0, 0, 0);
+  const group = new THREE.Group(); scene.add(group);
+  const v = { renderer, scene, camera, group, wrap, onFrame, visible: true, dragging: false, rotY: -0.65, rotX: 0.22, last: null };
+  const resize = () => {
+    const w = wrap.clientWidth, h = wrap.clientHeight || w;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(wrap); resize();
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", e => { v.dragging = true; v.last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove", e => {
+    if (!v.dragging) return;
+    v.rotY += (e.clientX - v.last[0]) * 0.008;
+    v.rotX = Math.max(-1.2, Math.min(1.2, v.rotX + (e.clientY - v.last[1]) * 0.006));
+    v.last = [e.clientX, e.clientY];
+  });
+  const end = () => { v.dragging = false; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  new IntersectionObserver(es => { v.visible = es[0].isIntersecting; }).observe(wrap);
+  viewers.push(v);
+  return v;
+}
+
+let stack = null, stackMode = "you";
+function buildStack(){
+  if (!stack){ stack = makeViewer($("#stackWrap"), animateStack); stack.camera.position.set(0, 0.4, 6.6); stack.camera.lookAt(0, 0, 0); }
+  const grp = stack.group;
+  while (grp.children.length){ const m = grp.children.pop(); m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); }
+  stack.layers = [];
+  const aspect = W / H, pw = aspect >= 1 ? 2.1 : 2.1 * aspect, ph = aspect >= 1 ? 2.1 / aspect : 2.1;
+  const geo = new THREE.PlaneGeometry(pw, ph);
+  for (let i = focal % 2; i < N; i += 2){
+    const tex = new THREE.CanvasTexture(frameCanvas(i));
+    tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+    const img = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+    const col = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(avgColor[i][0] / 255, avgColor[i][1] / 255, avgColor[i][2] / 255), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    grp.add(img); grp.add(col);
+    stack.layers.push({ i, img, col, z: 0, s: 1, oi: 0.5, oc: 0 });
+  }
+  setStackTargets(true);
+}
+function setStackTargets(snap){
+  if (!stack) return;
+  const L = stack.layers, sigma = 6;
+  if (stackMode === "camera"){
+    const gap = 0.042;
+    L.forEach((l, k) => { l.tz = (k - (L.length - 1) / 2) * gap; l.ts = 1; l.toi = 0.42; l.toc = 0; });
+  } else {
+    // what you kept, eased in from what the camera kept by the fall-away amount
+    let z = 0; const zs = [];
+    L.forEach(l => { const w = nearness(l.i, sigma, 1); l.w = w; zs.push(z); z += 0.012 + 0.11 * w; });
+    const mid = zs[L.findIndex(l => l.i === focal)] || 0, gap = 0.042, f = fallAmt;
+    L.forEach((l, k) => {
+      const w = l.w, cz = (k - (L.length - 1) / 2) * gap;
+      const yoi = l.i === focal ? 1 : 0.04 + 0.62 * w;
+      l.tz = cz + ((zs[k] - mid) - cz) * f; l.ts = 1 + (0.26 + 0.74 * w - 1) * f;
+      l.toi = 0.42 + (yoi - 0.42) * f; l.toc = (1 - w) * 0.55 * f;
+    });
+  }
+  if (snap) L.forEach(l => { l.z = l.tz; l.s = l.ts; l.oi = l.toi; l.oc = l.toc; applyLayer(l); });
+}
+function applyLayer(l){
+  l.img.position.z = l.z; l.col.position.z = l.z - 0.001;
+  l.img.scale.setScalar(l.s); l.col.scale.setScalar(l.s);
+  l.img.material.opacity = l.oi; l.col.material.opacity = l.oc;
+}
+function animateStack(){
+  const k = reduceMotion ? 1 : 0.09;
+  stack.layers.forEach(l => { l.z += (l.tz - l.z) * k; l.s += (l.ts - l.s) * k; l.oi += (l.toi - l.oi) * k; l.oc += (l.toc - l.oc) * k; applyLayer(l); });
+}
+
+let orb = null, orbMode = "swell";
+function buildOrb(){
+  if (!orb) orb = makeViewer($("#orbWrap"), animateOrb);
+  const grp = orb.group;
+  while (grp.children.length){ const m = grp.children.pop(); m.geometry.dispose(); m.material.dispose(); }
+  const ws = 96;
+  const geo = new THREE.SphereGeometry(1, ws, N - 1);
+  const pos = geo.attributes.position, cnt = pos.count;
+  const colors = new Float32Array(cnt * 3);
+  orb.base = new Float32Array(pos.array);
+  orb.rowOf = new Int16Array(cnt);
+  for (let v = 0; v < cnt; v++){
+    const row = Math.floor(v / (ws + 1)), colI = v % (ws + 1);
+    const u = colI / ws, x = Math.min(W - 1, Math.floor(u * W));
+    const cp = colProf[row];
+    colors[v * 3] = cp[x * 3] / 255; colors[v * 3 + 1] = cp[x * 3 + 1] / 255; colors[v * 3 + 2] = cp[x * 3 + 2] / 255;
+    orb.rowOf[v] = row;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  orb.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  grp.add(orb.mesh);
+  orb.amp = 0; setOrbTarget(); orb.dirty = true;
+  orb.camera.position.set(0, 0.3, 5.6); orb.camera.lookAt(0, 0, 0);
+}
+function setOrbTarget(){ if (orb){ orb.tAmp = orbMode === "sphere" ? 0 : orbMode === "swell" ? 0.5 : -0.62; orb.dirty = true; } }
+function animateOrb(){
+  const k = reduceMotion ? 1 : 0.08;
+  const prev = orb.amp; orb.amp += (orb.tAmp - orb.amp) * k;
+  if (!orb.dirty && Math.abs(orb.amp - prev) < 1e-4) return;
+  orb.dirty = false;
+  const pos = orb.mesh.geometry.attributes.position, b = orb.base, sigma = 3.5;
+  const rowW = Array.from({ length: N }, (_, i) => fallAmt * nearness(i, sigma, 1));
+  for (let v = 0; v < pos.count; v++){
+    const r = 1 + orb.amp * rowW[orb.rowOf[v]];
+    pos.array[v * 3] = b[v * 3] * r; pos.array[v * 3 + 1] = b[v * 3 + 1]; pos.array[v * 3 + 2] = b[v * 3 + 2] * r;
+  }
+  pos.needsUpdate = true;
+}
+
+function loop(){
+  for (const v of viewers){
+    if (!v.visible) continue;
+    if (!v.dragging && !reduceMotion) v.rotY += 0.0025;
+    v.group.rotation.set(v.rotX, v.rotY, 0);
+    v.onFrame();
+    v.renderer.render(v.scene, v.camera);
+  }
+  renderInspector();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- forms it could take ---------- */
+const FORMS = [
+  { key:"vessel", fam:"Memory as a container", title:"Vessel", rule:"Turned like a pot. Time runs bottom to top; the width at each height comes from that frame’s brightness. Your second is the widest point.", make:"3D print or ceramic" },
+  { key:"hourglass", fam:"Memory as a container", title:"Hourglass", rule:"Before falls from the top, after collects below. Your second is the pinch that everything passes through.", make:"Two printed halves" },
+  { key:"geode", fam:"Memory hidden inside", title:"Geode", rule:"The rough outside is the average of everything. Crack it open and your second is the face inside.", make:"3D print in two halves that open" },
+  { key:"treerings", fam:"Memory hidden inside", title:"Tree rings", rule:"Your second is the core of a cut log. Each ring outward is one frame further away, thicker where more moved.", make:"Stacked laser-cut discs" },
+  { key:"cocoon", fam:"Memory hidden inside", title:"Cocoon", rule:"One thread wound outward from your second, frame by frame, until the whole video is a ball of yarn around it.", make:"Printed thread around a core" },
+  { key:"pebble", fam:"Memory as erosion", title:"Pebble", rule:"Far frames are worn thin and fade toward the average color. Your second stays as the fullest part of the stone.", make:"3D print, sanded" },
+  { key:"terrain", fam:"Memory as erosion", title:"Terrain", rule:"Frames laid out as land, front to back in time, height from brightness. Your second rises as the summit.", make:"CNC or printed topography" },
+  { key:"beads", fam:"Memory you carry", title:"Bead strand", rule:"One bead per moment, colored by its average and shrinking with distance. Your second hangs as the pendant.", make:"Printed beads on cord" },
+  { key:"folded", fam:"Memory you carry", title:"Folded strip", rule:"The frames on one pleated strip. Far frames fold tight and narrow; your second opens flat.", make:"Paper, by hand" },
+  { key:"shadow", fam:"Memory as a point of view", title:"Shadow form", rule:"A loose cloud of the video’s light that only becomes your second from one exact angle. Turn it and it scatters.", make:"3D print and a single light" },
+  { key:"lens", fam:"Memory as a point of view", title:"Lens", rule:"Your second sits under a dome that magnifies it; the rest of the video is pressed out toward the edge.", make:"Resin dome over a print" },
+  { key:"ribbon", fam:"Memory as flow", title:"Ribbon", rule:"The video as a band of its colors. It twists where things moved and widens to face you at your second.", make:"Printed fabric strip" },
+  { key:"ripple", fam:"Memory as flow", title:"Ripple", rule:"Your second is a drop in still water; the rest of the video spreads out as rings that flatten with distance.", make:"Printed relief" }
+];
+const FORM_BY = Object.fromEntries(FORMS.map(f => [f.key, f]));
+const ROT = { vessel:[0.28,-0.5], hourglass:[0.22,-0.5], geode:[0.3,0], treerings:[0.7,-0.4], cocoon:[0.3,-0.6], pebble:[0.5,-0.5], terrain:[0.6,-0.5], beads:[0.08,0], folded:[0.35,-0.45], shadow:[0,0.65], lens:[0.5,-0.3], ribbon:[0.25,-0.35], ripple:[0.75,-0.4] };
+const CAMZ = 5.6;
+
+(function mountForms(){
+  const mount = $("#formsMount");
+  const fams = [...new Set(FORMS.map(f => f.fam))];
+  const FAM_COLOR = {
+    "Memory as a container": "var(--yellow)", "Memory hidden inside": "var(--pink)", "Memory as erosion": "var(--orange)",
+    "Memory you carry": "var(--red)", "Memory as a point of view": "var(--blue)", "Memory as flow": "var(--teal)"
+  };
+  mount.innerHTML = fams.map(fam => `
+    <section class="family" style="--fam:${FAM_COLOR[fam] || "var(--soft)"}">
+      <h3 class="fam-title">${fam}<small>${FORMS.filter(f => f.fam === fam).length} forms</small></h3>
+      <div class="sheet">${FORMS.filter(f => f.fam === fam).map(f => `
+        <figure class="study form" style="--span:4" data-key="${f.key}">
+          <button class="well form-open" data-open="${f.key}" aria-label="Open ${f.title} to turn it"><canvas class="out" id="f-${f.key}" width="520" height="520"></canvas></button>
+          <figcaption><h3>${f.title}</h3><p>${f.rule}</p><p class="make">Make: ${f.make}</p><button class="save" hidden>Save image</button></figcaption>
+        </figure>`).join("")}</div>
+    </section>`).join("");
+})();
+
+const C3 = a => new THREE.Color(a[0] / 255, a[1] / 255, a[2] / 255);
+const lumC = c => 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+const lumA = a => (0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2]) / 255;
+const wt = (i, s) => nearness(i, s);
+function colAt(i, u){ const cp = colProf[i]; const x = Math.min(W - 1, Math.max(0, Math.floor(u * W))); return new THREE.Color(cp[x * 3] / 255, cp[x * 3 + 1] / 255, cp[x * 3 + 2] / 255); }
+function pix(data, u, v){ const x = Math.min(W - 1, Math.max(0, Math.floor(u * W))), y = Math.min(H - 1, Math.max(0, Math.floor(v * H))); const q = (y * W + x) * 4; return new THREE.Color(data[q] / 255, data[q + 1] / 255, data[q + 2] / 255); }
+function smoothArr(a, k){ return a.map((_, i) => { let s = 0, n = 0; for (let j = i - k; j <= i + k; j++) if (j >= 0 && j < a.length){ s += a[j]; n++; } return s / n; }); }
+function meanColor(){ let r = 0, g = 0, b = 0; avgColor.forEach(c => { r += c[0]; g += c[1]; b += c[2]; }); return new THREE.Color(r / N / 255, g / N / 255, b / N / 255); }
+function squareCanvas(i){ const s = Math.min(W, H); const c = document.createElement("canvas"); c.width = c.height = s; c.getContext("2d").drawImage(frameCanvas(i), (W - s) / 2, (H - s) / 2, s, s, 0, 0, s, s); return c; }
+function tex(canvas){ const t = new THREE.CanvasTexture(canvas); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; }
+const lam = (o = {}) => new THREE.MeshLambertMaterial(Object.assign({ side: THREE.DoubleSide }, o));
+const maxDist = () => Math.max(focal, N - 1 - focal) || 1;
+const sideFrame = (d, before) => { let i = before ? focal - d : focal + d; if (i < 0 || i >= N) i = before ? focal + d : focal - d; return (i >= 0 && i < N) ? i : -1; };
+function meshFrom(pos, col, idx, mat){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  if (col) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, mat || lam({ vertexColors: true }));
+}
+function revolve(radii, ys, colorFn, seg = 72){
+  const pos = [], col = [], idx = [], rows = radii.length;
+  for (let r = 0; r < rows; r++) for (let s = 0; s <= seg; s++){
+    const a = (s / seg) * Math.PI * 2;
+    pos.push(Math.cos(a) * radii[r], ys[r], Math.sin(a) * radii[r]);
+    const c = colorFn(r, s / seg); col.push(c.r, c.g, c.b);
+  }
+  for (let r = 0; r < rows - 1; r++) for (let s = 0; s < seg; s++){ const a = r * (seg + 1) + s, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  return meshFrom(pos, col, idx);
+}
+function grid(rows, cols, fn, wrapCols){
+  const pos = [], col = [], idx = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){ const o = fn(r, c); pos.push(o.p[0], o.p[1], o.p[2]); col.push(o.c.r, o.c.g, o.c.b); }
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++){ const a = r * cols + c, b = a + cols; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  return meshFrom(pos, col, idx);
+}
+
+const BUILD = {
+  vessel(){
+    const br = smoothArr(avgColor.map(lumA), 3), radii = [0], ys = [-1.15];
+    for (let i = 0; i < N; i++){ const t = i / (N - 1), env = 0.5 + 0.5 * Math.sin(Math.PI * (0.12 + 0.8 * t)); radii.push(env * (0.38 + 0.5 * br[i]) + 0.32 * wt(i, 9)); ys.push(-1.15 + 2.3 * t); }
+    const g = new THREE.Group(); g.add(revolve(radii, ys, (r, u) => colAt(Math.max(0, r - 1), u))); return g;
+  },
+  hourglass(){
+    const br = smoothArr(avgColor.map(lumA), 3), md = maxDist(), radii = [0], ys = [-1.15];
+    for (let i = 0; i < N; i++){ radii.push(0.05 + 0.85 * Math.pow(Math.abs(i - focal) / md, 0.65) * (0.7 + 0.3 * br[i])); ys.push(-1.15 + 2.3 * (1 - i / (N - 1))); }
+    radii.push(0); ys.push(ys[ys.length - 1]);
+    const g = new THREE.Group();
+    g.add(revolve(radii, ys, (r, u) => { const i = Math.min(N - 1, Math.max(0, r - 1)); return Math.abs(i - focal) <= 1 ? colAt(i, u) : C3(avgColor[i]); }));
+    return g;
+  },
+  geode(){
+    const g = new THREE.Group();
+    const makeHalf = mirror => {
+      const half = new THREE.Group();
+      const geo = new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+      const p = geo.attributes.position, cols = [];
+      for (let k = 0; k < p.count; k++){
+        const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+        const u = Math.atan2(z, x) / (2 * Math.PI) + 0.5, v = Math.acos(Math.max(-1, Math.min(1, y))) / (Math.PI / 2);
+        const c = pix(exposure, u, v); cols.push(c.r, c.g, c.b);
+        const n = 1 + 0.05 * Math.sin(x * 13.1 + y * 7.7) * Math.cos(z * 11.3 + x * 5.1);
+        p.setXYZ(k, x * n, y * n, z * n);
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
+      half.add(new THREE.Mesh(geo, lam({ vertexColors: true })));
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.9, 64), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide }));
+      face.rotation.x = Math.PI / 2; if (mirror) face.scale.x = -1; half.add(face);
+      const rim = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 64), lam({ color: meanColor() }));
+      rim.rotation.x = Math.PI / 2; half.add(rim);
+      half.rotation.x = -Math.PI / 2;
+      return half;
+    };
+    const a = new THREE.Group(); a.add(makeHalf(false)); a.position.x = -1.05; a.rotation.y = 0.35;
+    const b = new THREE.Group(); b.add(makeHalf(true)); b.position.x = 1.05; b.rotation.y = -0.35;
+    g.add(a); g.add(b); return g;
+  },
+  treerings(){
+    const g = new THREE.Group(), md = maxDist(), r0 = 0.22, R = 1.05, h = 0.5;
+    const th = [];
+    for (let d = 1; d <= md; d++){
+      const a = focal - d >= 0 ? motionNorm[focal - d] : null, b = focal + d < N ? motionNorm[focal + d] : null;
+      th.push(0.35 + (a !== null && b !== null ? (a + b) / 2 : (a !== null ? a : b)));
+    }
+    const sc = (R - r0) / th.reduce((s, v) => s + v, 0);
+    let r = r0;
+    for (let d = 1; d <= md; d++){
+      const t = th[d - 1] * sc;
+      [[sideFrame(d, true), 0], [sideFrame(d, false), Math.PI]].forEach(([i, start]) => {
+        if (i < 0 || i >= N) return;
+        const m = new THREE.Mesh(new THREE.RingGeometry(r, r + t, 64, 1, start, Math.PI), lam({ color: C3(avgColor[i]) }));
+        m.rotation.x = -Math.PI / 2; m.position.y = h / 2; g.add(m);
+      });
+      r += t;
+    }
+    const core = new THREE.Mesh(new THREE.CircleGeometry(r0, 48), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide }));
+    core.rotation.x = -Math.PI / 2; core.position.y = h / 2 + 0.001; g.add(core);
+    const bark = new THREE.CylinderGeometry(R, R, h, 72, 1, true);
+    const bp = bark.attributes.position, bc = [];
+    const before = sideFrame(md, true), after = sideFrame(md, false);
+    for (let k = 0; k < bp.count; k++){ const c = C3(avgColor[bp.getZ(k) < 0 ? (before >= 0 ? before : after) : (after >= 0 ? after : before)]); bc.push(c.r, c.g, c.b); }
+    bark.setAttribute("color", new THREE.Float32BufferAttribute(bc, 3));
+    g.add(new THREE.Mesh(bark, lam({ vertexColors: true })));
+    return g;
+  },
+  cocoon(){
+    const g = new THREE.Group(), md = maxDist();
+    class Yarn extends THREE.Curve {
+      getPoint(t, target = new THREE.Vector3()){
+        const R = 0.14 + 0.86 * Math.pow(t, 0.55), th = Math.PI / 2 + 1.3 * Math.sin(t * 2 * Math.PI * 9.17), ph = t * 2 * Math.PI * 61;
+        return target.set(R * Math.sin(th) * Math.cos(ph), R * Math.cos(th), R * Math.sin(th) * Math.sin(ph));
+      }
+    }
+    const segs = 2400, rad = 6;
+    const geo = new THREE.TubeGeometry(new Yarn(), segs, 0.024, rad, false);
+    const cols = [];
+    for (let j = 0; j <= segs; j++){
+      const t = j / segs, d = Math.round(t * md), before = Math.floor(j / 40) % 2 === 0;
+      const i = d === 0 ? focal : sideFrame(d, before);
+      const c = i >= 0 ? C3(avgColor[i]) : meanColor();
+      for (let k = 0; k <= rad; k++) cols.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    g.add(new THREE.Mesh(geo, lam({ vertexColors: true })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 32, 16), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)) })));
+    return g;
+  },
+  pebble(){
+    const mc = meanColor(), radii = [], ys = [];
+    for (let i = 0; i < N; i++){ const t = i / (N - 1); radii.push(Math.pow(Math.sin(Math.PI * (0.01 + 0.98 * t)), 0.6) * (0.45 + 0.55 * wt(i, 12))); ys.push(-1.25 + 2.5 * t); }
+    const m = revolve(radii, ys, r => C3(avgColor[r]).lerp(mc, 1 - wt(r, 10)));
+    m.rotation.z = Math.PI / 2; m.scale.z = 0.62;
+    const g = new THREE.Group(); g.add(m); return g;
+  },
+  terrain(){
+    const cols = 56;
+    const m = grid(N, cols, (r, c) => {
+      const u = c / (cols - 1), col = colAt(r, u);
+      const hgt = 0.04 + 0.3 * lumC(col) + 0.6 * wt(r, 3) * Math.pow(Math.sin(Math.PI * u), 1.5);
+      return { p: [-1.2 + 2.4 * u, hgt, -1.2 + 2.4 * r / (N - 1)], c: col };
+    });
+    const g = new THREE.Group(); g.add(m); return g;
+  },
+  beads(){
+    const g = new THREE.Group(), list = [];
+    for (let i = focal % 2; i < N; i += 2) list.push(i);
+    const rad = i => i === focal ? 0.05 : 0.024 + 0.07 * Math.pow(wt(i, 7), 0.6);
+    const f = list.indexOf(focal), s = new Array(list.length).fill(0);
+    for (let k = f + 1; k < list.length; k++) s[k] = s[k - 1] + rad(list[k - 1]) + rad(list[k]) + 0.012;
+    for (let k = f - 1; k >= 0; k--) s[k] = s[k + 1] - rad(list[k + 1]) - rad(list[k]) - 0.012;
+    const maxS = Math.max(...s.map(Math.abs)) || 1, A = 1.15, B = 1.0;
+    const pts = [];
+    list.forEach((i, k) => {
+      const ph = (s[k] / maxS) * 0.82 * Math.PI, p = new THREE.Vector3(A * Math.sin(ph), -B * Math.cos(ph) + 0.4, 0);
+      pts.push(p);
+      if (i === focal) return;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(rad(i), 18, 12), lam({ color: C3(avgColor[i]) }));
+      b.position.copy(p); g.add(b);
+    });
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.006, 4), lam({ color: meanColor() })));
+    const y0 = -B + 0.4;
+    const link = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), lam({ color: meanColor() })); link.position.set(0, y0 - 0.05, 0); g.add(link);
+    const pend = new THREE.Group(); pend.position.set(0, y0 - 0.36, 0);
+    pend.add(new THREE.Mesh(new THREE.CircleGeometry(0.26, 48), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide })));
+    pend.add(new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.022, 10, 64), lam({ color: C3(avgColor[focal]) })));
+    g.add(pend);
+    return g;
+  },
+  folded(){
+    const g = new THREE.Group(), count = 21;
+    const idx = Array.from({ length: count }, (_, k) => Math.round(k * (N - 1) / (count - 1)));
+    let near = 0; idx.forEach((v, k) => { if (Math.abs(v - focal) < Math.abs(idx[near] - focal)) near = k; }); idx[near] = focal;
+    const hgt = 0.62, base = 0.3, aspect = W / H;
+    let x = 0, z = 0, sign = 1;
+    idx.forEach(i => {
+      const isF = i === focal, pw = isF ? hgt * aspect : base;
+      const ang = isF ? 0 : sign * (0.25 + 1.2 * (1 - wt(i, 9))); if (!isF) sign *= -1;
+      const t = tex(frameCanvas(i));
+      const rr = (pw / hgt) / aspect;
+      if (rr <= 1){ t.repeat.set(rr, 1); t.offset.set((1 - rr) / 2, 0); } else { t.repeat.set(1, 1 / rr); t.offset.set(0, (1 - 1 / rr) / 2); }
+      const geo = new THREE.PlaneGeometry(pw, hgt); geo.translate(pw / 2, 0, 0);
+      const m = new THREE.Mesh(geo, lam({ map: t })); m.position.set(x, 0, z); m.rotation.y = ang; g.add(m);
+      x += pw * Math.cos(ang); z += -pw * Math.sin(ang);
+    });
+    return g;
+  },
+  shadow(){
+    const g = new THREE.Group(), F = frames[focal];
+    const step = Math.max(1, Math.round(Math.max(W, H) / 95)), k = 2.0 / Math.max(W, H);
+    const pos = [], col = [];
+    for (let py = 0; py < H; py += step) for (let px = 0; px < W; px += step){
+      const hsh = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453, rnd = hsh - Math.floor(hsh);
+      const z = (rnd - 0.5) * 2.2, f = (CAMZ - z) / CAMZ;
+      pos.push((px - W / 2) * k * f, -(py - H / 2) * k * f, z);
+      const q = (py * W + px) * 4; col.push(F[q] / 255, F[q + 1] / 255, F[q + 2] / 255);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: step * k * 1.7, vertexColors: true, sizeAttenuation: true })));
+    return g;
+  },
+  lens(){
+    const g = new THREE.Group(), rc = document.createElement("canvas");
+    drawRings(rc);
+    const R = 1.35, cap = Math.PI * 0.3, Rb = R * Math.sin(cap);
+    const geo = new THREE.SphereGeometry(R, 72, 36, 0, Math.PI * 2, 0, cap);
+    const p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let k = 0; k < p.count; k++){
+      const x = p.getX(k), z = p.getZ(k), rho = Math.min(1, Math.sqrt(x * x + z * z) / Rb), a = Math.atan2(z, x), rr = Math.pow(rho, 1.8);
+      uv.setXY(k, 0.5 + 0.5 * rr * Math.cos(a), 0.5 + 0.5 * rr * Math.sin(a));
+    }
+    geo.translate(0, -R * Math.cos(cap), 0);
+    const m = new THREE.Mesh(geo, lam({ map: tex(rc), transparent: true, alphaTest: 0.02 }));
+    m.rotation.x = Math.PI / 2; g.add(m);
+    return g;
+  },
+  ribbon(){
+    const K = 10; let phi = 0;
+    const m = grid(N, K, (i, j) => {
+      if (j === 0){
+        phi += 0.12 + motionNorm[i] * 0.9;
+        const target = Math.round(phi / (2 * Math.PI)) * 2 * Math.PI, w3 = wt(i, 3);
+        this_ph = phi + (target - phi) * w3; this_w = 0.26 + 0.6 * w3;
+      }
+      const t = i / (N - 1), o = (j / (K - 1) - 0.5) * this_w;
+      const P = [-1.7 + 3.4 * t, 0.3 * Math.sin(t * Math.PI * 2.2), 0.3 * Math.cos(t * Math.PI * 1.3)];
+      return { p: [P[0], P[1] + o * Math.cos(this_ph), P[2] + o * Math.sin(this_ph)], c: colAt(i, 1 - j / (K - 1)) };
+    });
+    const g = new THREE.Group(); g.add(m); return g;
+  },
+  ripple(){
+    const Rn = 70, A = 120, Rmax = 1.45, r0 = 0.3, md = maxDist(), F = frames[focal], s = Math.min(W, H), mc = meanColor();
+    const m = grid(Rn + 1, A + 1, (k, a) => {
+      const r = (k / Rn) * Rmax, ang = (a / A) * Math.PI * 2, x = r * Math.cos(ang), z = r * Math.sin(ang);
+      const y = 0.22 * Math.exp(-Math.pow(r / 0.13, 2)) + 0.06 * Math.cos(r * 26) * Math.exp(-r * 1.4);
+      let c;
+      if (r <= r0) c = pix(F, 0.5 + 0.5 * (x / r0) * (s / W), 0.5 + 0.5 * (z / r0) * (s / H));
+      else { const d = 1 + Math.floor(((r - r0) / (Rmax - r0)) * md); const i = sideFrame(Math.min(d, md), ang < Math.PI); c = i >= 0 ? C3(avgColor[i]) : mc; }
+      return { p: [x, y, z], c };
+    });
+    const g = new THREE.Group(); g.add(m); return g;
+  }
+};
+let this_ph = 0, this_w = 0;
+
+let fr = null, insp = null, formsDirty = false, formsTimer = null;
+function formsInit(){
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(520, 520, false); renderer.setClearColor(0x000000, 0);
+  renderer.domElement.setAttribute("aria-label", "Interactive form; drag to turn");
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.5); dl.position.set(2, 3, 4); scene.add(dl);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100); camera.position.set(0, 0, CAMZ); camera.lookAt(0, 0, 0);
+  const holder = new THREE.Group(); scene.add(holder);
+  fr = { renderer, scene, camera, holder, groups: {} };
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", e => { if (!insp) return; insp.dragging = true; insp.last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove", e => {
+    if (!insp || !insp.dragging) return;
+    insp.ry += (e.clientX - insp.last[0]) * 0.008;
+    insp.rx = Math.max(-1.4, Math.min(1.4, insp.rx + (e.clientY - insp.last[1]) * 0.006));
+    insp.last = [e.clientX, e.clientY];
+  });
+  const end = () => { if (insp) insp.dragging = false; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+}
+function disposeGroup(g){
+  if (!g) return;
+  g.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+  });
+}
+function fit(inner, doFit){
+  const wrap = new THREE.Group(); wrap.add(inner);
+  if (doFit){
+    inner.updateMatrixWorld(true);
+    const sph = new THREE.Box3().setFromObject(inner).getBoundingSphere(new THREE.Sphere());
+    const s = 1.32 / (sph.radius || 1);
+    inner.scale.multiplyScalar(s); inner.position.sub(sph.center.clone().multiplyScalar(s));
+  }
+  return wrap;
+}
+function buildForm(key){ disposeGroup(fr.groups[key]); fr.groups[key] = fit(BUILD[key](), key !== "shadow"); }
+function showGroup(key){ while (fr.holder.children.length) fr.holder.remove(fr.holder.children[0]); fr.holder.add(fr.groups[key]); }
+function renderThumb(key){
+  showGroup(key); fr.holder.rotation.set(ROT[key][0], ROT[key][1], 0);
+  fr.renderer.render(fr.scene, fr.camera);
+  const c = document.getElementById("f-" + key), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height); g.drawImage(fr.renderer.domElement, 0, 0, c.width, c.height);
+}
+function buildForms(){
+  if (!fr) return;
+  if (insp){ formsDirty = true; return; }
+  FORMS.forEach(f => { try { buildForm(f.key); renderThumb(f.key); } catch (e) { console.error(f.key, e); } });
+  formsDirty = false;
+}
+function scheduleForms(){ clearTimeout(formsTimer); formsTimer = setTimeout(buildForms, 260); }
+/* render one form (flat or 3D) into any canvas, without touching the forms on the page */
+function renderStudyTo(key, canvas){
+  if (FLAT[key]){ FLAT[key][1](canvas); return true; }
+  if (!BUILD[key] || !fr) return false;
+  const grp = fit(BUILD[key](), key !== "shadow");
+  while (fr.holder.children.length) fr.holder.remove(fr.holder.children[0]);
+  fr.holder.add(grp); fr.holder.rotation.set(ROT[key][0], ROT[key][1], 0);
+  fr.renderer.render(fr.scene, fr.camera);
+  canvas.width = canvas.height = 520;
+  const g = canvas.getContext("2d"); g.clearRect(0, 0, 520, 520); g.drawImage(fr.renderer.domElement, 0, 0, 520, 520);
+  fr.holder.remove(grp); disposeGroup(grp);
+  return true;
+}
+
+/* inspector */
+const dlg = $("#inspector");
+function inspReadout(){ $("#inReadout").textContent = `${(((focal + 0.5) / N) * duration).toFixed(1)} s of ${duration.toFixed(1)} s`; }
+function sizeInspector(){
+  if (!insp) return;
+  const st = $("#inStage"), w = st.clientWidth, h = st.clientHeight || w;
+  fr.renderer.setSize(w, h, false); fr.camera.aspect = w / h; fr.camera.updateProjectionMatrix();
+}
+function openInspector(key){
+  const f = FORM_BY[key];
+  insp = { key, rx: ROT[key][0], ry: ROT[key][1], spin: !reduceMotion, dragging: false, last: null };
+  $("#inFam").textContent = f.fam; $("#inTitle").textContent = f.title; $("#inRule").textContent = f.rule; $("#inMake").textContent = "Make: " + f.make;
+  const mem = $("#memoryLine").value.trim(); $("#inMemory").textContent = mem ? `“${mem}”` : "";
+  const ir = $("#inFocal"); ir.max = N - 1; ir.value = focal; inspReadout();
+  $("#inFace").hidden = key !== "shadow";
+  $("#inSpin").setAttribute("aria-pressed", String(insp.spin));
+  $("#inStage").appendChild(fr.renderer.domElement);
+  fr.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  showGroup(key);
+  dlg.showModal();
+  requestAnimationFrame(sizeInspector);
+}
+function closeInspector(){
+  if (!insp) return;
+  insp = null;
+  fr.renderer.domElement.remove();
+  fr.renderer.setPixelRatio(1); fr.renderer.setSize(520, 520, false); fr.camera.aspect = 1; fr.camera.updateProjectionMatrix();
+  if (formsDirty) buildForms();
+}
+function renderInspector(){
+  if (!insp) return;
+  if (insp.spin && !insp.dragging) insp.ry += 0.004;
+  fr.holder.rotation.set(insp.rx, insp.ry, 0);
+  fr.renderer.render(fr.scene, fr.camera);
+}
+$("#formsMount").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b && fr) openInspector(b.dataset.open); });
+dlg.addEventListener("close", closeInspector);
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("#inClose").addEventListener("click", () => dlg.close());
+$("#inFace").addEventListener("click", () => { if (!insp) return; insp.rx = 0; insp.ry = 0; insp.spin = false; $("#inSpin").setAttribute("aria-pressed", "false"); });
+$("#inSpin").addEventListener("click", () => { if (!insp) return; insp.spin = !insp.spin; $("#inSpin").setAttribute("aria-pressed", String(insp.spin)); });
+new ResizeObserver(sizeInspector).observe($("#inStage"));
+let inPending = false;
+$("#inFocal").addEventListener("input", e => {
+  focal = +e.target.value; range.value = focal; inspReadout();
+  if (inPending) return; inPending = true;
+  requestAnimationFrame(() => {
+    inPending = false; renderFocal();
+    if (insp){ buildForm(insp.key); showGroup(insp.key); formsDirty = true; }
+  });
+});
+
+/* ---------- wiring ---------- */
+const range = $("#focal"), marker = $("#marker");
+const pad2 = n => String(n).padStart(2, "0");
+function updateReadout(){
+  const secs = ((focal + 0.5) / N) * duration, left = `${((focal + 0.5) / N) * 100}%`;
+  $("#readout").textContent = `${secs.toFixed(1)} s of ${duration.toFixed(1)} s`;
+  marker.style.left = left; $("#marker2").style.left = left;
+  marker.classList.toggle("flip", focal > N * 0.78);
+  $("#markerTag").textContent = `Kept · ${secs.toFixed(1)} s`;
+  $("#capFrame").textContent = `${pad2(focal + 1)} / ${N}`;
+  $("#capTime").textContent = `${secs.toFixed(1)} s of ${duration.toFixed(1)} s`;
+  $("#metaKept").textContent = `${secs.toFixed(1)} s · frame ${pad2(focal + 1)}${endToo ? " + ending" : ""}`;
+  drawReadings();
+}
+/* the ruler and the two readings under the strip, drawn like a chart's axis */
+function sizeTo(c){
+  const d = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  return d;
+}
+function drawReadings(){
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink").trim(), soft = css.getPropertyValue("--soft").trim(), faint = css.getPropertyValue("--faint").trim();
+  const ru = $("#rulerCanvas"); if (!ru || !ru.getBoundingClientRect().width) return;
+  let d = sizeTo(ru), g = ru.getContext("2d");
+  g.clearRect(0, 0, ru.width, ru.height);
+  const steps = [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300], step = steps.find(s => duration / s <= 40) || 600;
+  g.font = `${10 * d}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "top";
+  for (let k = 0, t = 0; t <= duration + 1e-6; k++, t = k * step){
+    const x = Math.round((t / duration) * (ru.width - 1)) + 0.5, major = k % 5 === 0;
+    g.fillStyle = major ? soft : faint; g.fillRect(x - 0.5 * d, 0, d, (major ? 9 : 5) * d);
+    if (major){
+      const lab = step < 1 ? t.toFixed(1) : String(Math.round(t));
+      const tw = g.measureText(lab).width, lx = Math.min(ru.width - tw, Math.max(0, x + 3 * d));
+      g.fillText(lab, lx, 12 * d);
+    }
+  }
+  g.fillStyle = faint; const unit = "s"; g.fillText(unit, ru.width - g.measureText(unit).width, 0);
+  const bars = (c, vals) => {
+    const dd = sizeTo(c), gg = c.getContext("2d"), bw = c.width / N;
+    gg.clearRect(0, 0, c.width, c.height);
+    for (let i = 0; i < N; i++){
+      const v = Math.max(0.03, Math.min(1, vals[i])), h = v * (c.height - 4 * dd);
+      gg.fillStyle = i === focal || (endToo && i === N - 1) ? ink : (Math.abs(i - focal) <= 2 ? soft : faint);
+      gg.fillRect(Math.floor(i * bw) + dd, c.height - h, Math.max(dd, Math.ceil(bw) - 2 * dd), h);
+    }
+  };
+  const lc = $("#lightCanvas"), mc = $("#moveCanvas");
+  if (avgColor.length){ const L = avgColor.map(lumA), mx = Math.max(...L) || 1; bars(lc, L.map(v => v / mx)); }
+  if (motionNorm.length) bars(mc, motionNorm);
+}
+window.addEventListener("resize", () => { clearTimeout(drawReadings.t); drawReadings.t = setTimeout(drawReadings, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawReadings());
+function renderFocal(){
+  drawKept(); drawHeld(); drawColorLine(); drawForgetting(); drawRings(); drawSeam(); drawAbsence();
+  updateReadout();
+  setStackTargets(false);
+  if (stack && stack.layers && !stack.layers.some(l => l.i === focal)) buildStack();
+  if (orb) orb.dirty = true;
+}
+function renderAll(play = true){
+  analyse();
+  range.max = N - 1; range.value = focal;
+  drawStrip(); drawExposure(); drawMotion();
+  renderFocal();
+  if (window.THREE){ buildStack(); buildOrb(); if (!fr) formsInit(); buildForms(); }
+  markSampleChips(); updateKnobs();
+  $("#metaSource").textContent = isDemo ? `Generated sample · ${sampleId}` : `Your video · ${duration.toFixed(1)} s`;
+  $("#sourceNote").textContent = isDemo
+    ? `Showing a generated sample (${SAMPLE_INFO[sampleId].label}) until you add your own. Your video stays on this device; nothing is uploaded.`
+    : "Showing your video. It stays on this device; nothing is uploaded.";
+  if (play) playFall(600);
+}
+let pending = false;
+function queueFocal(){
+  if (pending) return; pending = true;
+  requestAnimationFrame(() => { pending = false; renderFocal(); });
+}
+range.addEventListener("input", () => {
+  focal = +range.value;
+  queueFocal();
+  scheduleForms();
+});
+
+/* ---------- watch it fall away ---------- */
+const spreadFrom = v => Math.pow(2, (v - 40) / 30);
+let fallAnim = null, fallDelay = null;
+function updateKnobs(){
+  $("#fallRange").value = Math.round(fallAmt * 100);
+  $("#fallOut").textContent = fallAmt >= 0.995 ? "what you kept" : fallAmt <= 0.005 ? "what the camera kept" : `${Math.round(fallAmt * 100)}%`;
+  $("#spreadRange").value = Math.round(40 + 30 * Math.log2(spread));
+  $("#spreadOut").textContent = `about ${((4 * spread * duration) / N).toFixed(1)} s either side`;
+  $("#endToo").checked = endToo;
+}
+function setFall(v){
+  fallAmt = clamp01(v);
+  updateKnobs(); queueFocal(); scheduleForms();
+}
+function stopFall(){ cancelAnimationFrame(fallAnim); clearTimeout(fallDelay); fallAnim = null; }
+function playFall(delay = 0){
+  stopFall();
+  if (reduceMotion){ setFall(1); return; }
+  setFall(0);
+  fallDelay = setTimeout(() => {
+    const t0 = performance.now(), dur = 2600;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      setFall(p * p * (3 - 2 * p));
+      fallAnim = p < 1 ? requestAnimationFrame(step) : null;
+    };
+    fallAnim = requestAnimationFrame(step);
+  }, delay);
+}
+$("#fallRange").addEventListener("input", e => { stopFall(); setFall(+e.target.value / 100); });
+$("#spreadRange").addEventListener("input", e => { spread = spreadFrom(+e.target.value); updateKnobs(); queueFocal(); scheduleForms(); });
+$("#endToo").addEventListener("change", e => { endToo = e.target.checked; queueFocal(); scheduleForms(); });
+$("#replayBtn").addEventListener("click", () => playFall(150));
+
+document.querySelectorAll("[data-stack]").forEach(b => b.addEventListener("click", () => {
+  stackMode = b.dataset.stack;
+  document.querySelectorAll("[data-stack]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  setStackTargets(false);
+}));
+document.querySelectorAll("[data-orb]").forEach(b => b.addEventListener("click", () => {
+  orbMode = b.dataset.orb;
+  document.querySelectorAll("[data-orb]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  setOrbTarget();
+}));
+
+async function handleFile(file){
+  if (!file) return;
+  if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm)$/i.test(file.name)){ setStatus("That file isn’t a video. Choose an MP4 or MOV."); return; }
+  $("#pickBtn").disabled = true;
+  try {
+    await loadVideo(file);
+    sampleId = null;
+    // memory first: keep a line the person already wrote; only clear a sample's line
+    const ml = $("#memoryLine");
+    if (Object.values(SAMPLE_INFO).some(s => s.line === ml.value.trim())){ ml.value = ""; ml.placeholder = "Name the memory"; }
+    renderAll();
+  }
+  catch (e){ setStatus(e.message || "This video couldn’t be read. Try an MP4 or MOV."); }
+  finally { $("#pickBtn").disabled = false; }
+}
+$("#pickBtn").addEventListener("click", () => $("#fileInput").click());
+$("#fileInput").addEventListener("change", e => { handleFile(e.target.files[0]); e.target.value = ""; });
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+  makeSample(b.dataset.sample); $("#memoryLine").value = SAMPLE_INFO[sampleId].line; renderAll(); setStatus("");
+}));
+document.addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("dragging"); });
+document.addEventListener("dragleave", e => { if (e.target === document.documentElement || e.clientX <= 0 || e.clientY <= 0) document.body.classList.remove("dragging"); });
+document.addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("dragging"); handleFile(e.dataTransfer.files[0]); });
+
+/* ---------- saving ---------- */
+const toBlob = c => new Promise(r => c.toBlob(r, "image/png"));
+let downloads = null, canSave = false;
+const inClaude = !!(window.claude && typeof window.claude.use === "function");
+async function save(filename, src){
+  if (!canSave) return;
+  const blob = src instanceof Blob ? src : await toBlob(src);
+  if (!downloads){
+    // outside the Claude artifact: an ordinary browser download
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setStatus(`Saved ${filename}`);
+    return;
+  }
+  try {
+    await downloads.save({ filename, data: blob });
+    setStatus(`Saved ${filename}`);
+  } catch (e){
+    if (e && e.code === "declined") return;
+    if (e && e.code === "rate_limited"){ setStatus("A save is already waiting for your answer."); return; }
+    setStatus("Saving isn’t available here.");
+  }
+}
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function stamp(){ return isDemo ? "sample" : `second-${(((focal + 0.5) / N) * duration).toFixed(1)}`; }
+document.querySelectorAll(".study .save").forEach(btn => btn.addEventListener("click", () => {
+  const fig = btn.closest(".study"), c = fig.querySelector("canvas.out");
+  if (c) save(`shape-of-memory_${fig.dataset.key}_${stamp()}.png`, c);
+}));
+async function contactSheet(only){
+  const css = getComputedStyle(document.documentElement);
+  const paper = css.getPropertyValue("--paper").trim() || "#E7EAEC", ink = css.getPropertyValue("--ink").trim() || "#1A1C1E", soft = css.getPropertyValue("--soft").trim() || "#5B6165";
+  const figs = [...document.querySelectorAll(".study")].filter(f => !only || only.has(f.dataset.key)).map(f => ({ c: f.querySelector("canvas.out"), title: f.querySelector("h3").textContent })).filter(x => x.c && x.c.width);
+  const colW = 560, pad = 56, gap = 40, labelH = 46, headH = 120, cols = 2;
+  const cells = figs.map(x => ({ ...x, h: Math.round(colW * x.c.height / x.c.width) }));
+  const rows = []; for (let k = 0; k < cells.length; k += cols) rows.push(cells.slice(k, k + cols));
+  const rowH = rows.map(r => Math.max(...r.map(x => x.h)) + labelH);
+  const sheet = document.createElement("canvas");
+  sheet.width = pad * 2 + cols * colW + (cols - 1) * gap;
+  sheet.height = headH + pad + rowH.reduce((s, v) => s + v + gap, 0);
+  const g = sheet.getContext("2d");
+  g.fillStyle = paper; g.fillRect(0, 0, sheet.width, sheet.height);
+  g.fillStyle = ink; g.font = '500 42px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillText("The Shape of Memory", pad, pad + 40);
+  g.fillStyle = soft; g.font = 'italic 20px Georgia, "Times New Roman", serif';
+  const mem = $("#memoryLine").value.trim();
+  g.fillText(`${mem ? "“" + mem + "”   " : ""}Kept second: ${(((focal + 0.5) / N) * duration).toFixed(1)} s of ${duration.toFixed(1)} s`, pad, pad + 74);
+  let y = headH + pad;
+  rows.forEach((r, ri) => {
+    r.forEach((x, ci) => {
+      const px = pad + ci * (colW + gap);
+      g.fillStyle = "#151515"; g.fillRect(px, y, colW, x.h);
+      g.drawImage(x.c, px, y, colW, x.h);
+      g.fillStyle = ink; g.font = '500 19px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      g.fillText(x.title, px, y + x.h + 30);
+    });
+    y += rowH[ri] + gap;
+  });
+  save(`shape-of-memory_${only ? "shortlist" : "contact-sheet"}_${stamp()}.png`, sheet);
+}
+$("#sheetBtn").addEventListener("click", () => contactSheet());
+$("#shortBtn").addEventListener("click", () => contactSheet(shortlist));
+
+/* ---------- catalogue numbers, 01 to 23, in reading order ---------- */
+document.querySelectorAll(".study").forEach((fig, k) => {
+  const well = fig.querySelector(".well"); if (!well) return;
+  const n = document.createElement("span"); n.className = "no"; n.textContent = pad2(k + 1);
+  well.prepend(n);
+});
+
+/* ---------- shortlist: the 3 or 4 that work best ---------- */
+const SHORT_KEY = "shape-of-memory.shortlist";
+const shortlist = new Set(lsGet(SHORT_KEY, []));
+function updateShortBtn(){
+  const b = $("#shortBtn");
+  b.hidden = !canSave || shortlist.size === 0;
+  b.textContent = `Save shortlist (${shortlist.size})`;
+}
+document.querySelectorAll(".study").forEach(fig => {
+  const cap = fig.querySelector("figcaption"), key = fig.dataset.key;
+  if (!cap || !key) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "pick";
+  const paint = () => { const on = shortlist.has(key); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "■ Shortlisted" : "□ Shortlist"; };
+  b.addEventListener("click", () => { shortlist.has(key) ? shortlist.delete(key) : shortlist.add(key); lsSet(SHORT_KEY, [...shortlist]); paint(); updateShortBtn(); });
+  paint(); cap.appendChild(b);
+});
+
+/* ---------- test set ---------- */
+const store = (() => {
+  let db = null, mem = [];
+  const ready = new Promise(res => {
+    try {
+      const r = indexedDB.open("shape-of-memory", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("memories", { keyPath: "id" });
+      r.onsuccess = () => { db = r.result; res(); };
+      r.onerror = () => res();
+    } catch (e) { res(); }
+  });
+  const tx = (mode, fn) => new Promise((res, rej) => {
+    const t = db.transaction("memories", mode), q = fn(t.objectStore("memories"));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  });
+  return {
+    async all(){ await ready; if (db){ try { return (await tx("readonly", s => s.getAll())) || []; } catch (e) {} } return mem.slice(); },
+    async put(r){ await ready; if (db){ try { await tx("readwrite", s => s.put(r)); return; } catch (e) {} } mem = mem.filter(m => m.id !== r.id).concat(r); },
+    async del(id){ await ready; if (db){ try { await tx("readwrite", s => s.delete(id)); return; } catch (e) {} } mem = mem.filter(m => m.id !== id); },
+    lasting: () => !!db
+  };
+})();
+let setRecords = [];
+const setCache = new Map();
+const secOf = (i, dur) => ((i + 0.5) / N) * dur;
+function snapshot(){ return { W, H, frames, duration, focal, isDemo, sampleId, spread, endToo, fallAmt, avgColor, motionNorm, colProf, exposure, motionImg, fcc: frameCanvasCache }; }
+function restore(s){
+  ({ W, H, frames, duration, focal, isDemo, sampleId, spread, endToo, fallAmt, avgColor, motionNorm, colProf, exposure, motionImg } = s);
+  frameCanvasCache = s.fcc;
+}
+function stateFor(rec){
+  if (setCache.has(rec.id)) return setCache.get(rec.id);
+  const keep = snapshot();
+  W = rec.W; H = rec.H; frames = rec.frames; duration = rec.duration; focal = rec.focal;
+  spread = rec.spread; endToo = rec.endToo; fallAmt = 1; isDemo = false; sampleId = null;
+  frameCanvasCache = new Map(); analyse();
+  const s = snapshot();
+  restore(keep);
+  setCache.set(rec.id, s);
+  return s;
+}
+function withState(s, fn){ const keep = snapshot(); restore(s); try { return fn(); } finally { restore(keep); } }
+function miniStrip(canvas){
+  // every frame's average color; the kept second (and the ending, if kept) at full height
+  canvas.width = N * 2; canvas.height = 13;
+  const g = canvas.getContext("2d");
+  for (let i = 0; i < N; i++){
+    g.fillStyle = rgb(avgColor[i]);
+    const full = i === focal || (endToo && i === N - 1);
+    g.fillRect(i * 2, full ? 0 : 4, 2, full ? 13 : 9);
+  }
+}
+function formTitle(key){ return FLAT[key] ? FLAT[key][0] : (FORM_BY[key] ? FORM_BY[key].title : key); }
+function fillSelects(){
+  const flat = Object.keys(FLAT).map(k => `<option value="${k}">${FLAT[k][0]}</option>`).join("");
+  const forms = window.THREE ? FORMS.map(f => `<option value="${f.key}">${f.title}</option>`).join("") : "";
+  const body = `<optgroup label="Flat studies">${flat}</optgroup>${forms ? `<optgroup label="Forms it could take">${forms}</optgroup>` : ""}`;
+  $("#cmpSelect").innerHTML = body; $("#cmpSelect").value = "held";
+  $("#btSelect").innerHTML = `<option value="any">Any form, at random</option>` + body;
+}
+async function refreshSet(){
+  setRecords = (await store.all()).sort((a, b) => (a.added < b.added ? -1 : 1));
+  const list = $("#setList"), n = setRecords.length;
+  $("#setCount").textContent = n ? `${n} ${n === 1 ? "memory" : "memories"}${store.lasting() ? "" : " · kept for this visit only"}` : "";
+  list.innerHTML = "";
+  if (!n){
+    list.innerHTML = '<p class="empty">Nothing kept yet. Choose a second above, then “Add to test set”.</p>';
+    $("#setTools").hidden = true;
+    return;
+  }
+  setRecords.forEach(rec => {
+    const s = stateFor(rec);
+    const row = document.createElement("div"); row.className = "set-item";
+    const c = document.createElement("canvas"); withState(s, () => miniStrip(c));
+    const t = document.createElement("div"); t.className = "t"; t.textContent = rec.line;
+    const meta = document.createElement("small");
+    meta.textContent = `Kept ${secOf(rec.focal, rec.duration).toFixed(1)} s of ${rec.duration.toFixed(1)} s${rec.endToo ? " · and the ending" : ""} · ${rec.source.startsWith("sample") ? "generated sample" : "your video"}`;
+    t.appendChild(meta);
+    const load = document.createElement("button"); load.className = "linkish"; load.textContent = "Bring back";
+    load.addEventListener("click", () => loadRecord(rec));
+    const del = document.createElement("button"); del.className = "linkish soft"; del.textContent = "Remove";
+    del.addEventListener("click", async () => { await store.del(rec.id); setCache.delete(rec.id); refreshSet(); });
+    row.append(c, t, load, del); list.appendChild(row);
+  });
+  $("#setTools").hidden = false;
+  refreshCompare();
+}
+function loadRecord(rec){
+  stopFall();
+  W = rec.W; H = rec.H; frames = rec.frames.map(f => new Uint8ClampedArray(f)); duration = rec.duration; focal = rec.focal;
+  spread = rec.spread; endToo = rec.endToo;
+  const sm = rec.source.startsWith("sample:") ? rec.source.slice(7) : null;
+  isDemo = !!sm; sampleId = sm;
+  $("#memoryLine").value = rec.line;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  setStatus(`Brought back “${rec.line}”.`);
+}
+$("#setBtn").addEventListener("click", async () => {
+  const rec = {
+    id: `${Date.now()}`, line: $("#memoryLine").value.trim() || "An unnamed memory",
+    W, H, duration, focal, spread, endToo, frames: frames.map(f => new Uint8ClampedArray(f)),
+    source: isDemo ? `sample:${sampleId}` : "video", added: new Date().toISOString()
+  };
+  await store.put(rec);
+  setStatus(`Added to the test set: “${rec.line}”, kept at ${secOf(focal, duration).toFixed(1)} s.`);
+  refreshSet();
+});
+function refreshCompare(){
+  const key = $("#cmpSelect").value, grid = $("#cmpGrid");
+  grid.innerHTML = "";
+  setRecords.forEach(rec => {
+    const fig = document.createElement("figure");
+    fig.innerHTML = '<div class="well"><canvas></canvas></div><figcaption></figcaption>';
+    const ok = withState(stateFor(rec), () => renderStudyTo(key, fig.querySelector("canvas")));
+    const cap = fig.querySelector("figcaption"); cap.textContent = rec.line;
+    const small = document.createElement("small"); small.textContent = ok ? `Kept ${secOf(rec.focal, rec.duration).toFixed(1)} s of ${rec.duration.toFixed(1)} s` : "This form needs the 3D library to load.";
+    cap.appendChild(small); grid.appendChild(fig);
+  });
+}
+$("#cmpSelect").addEventListener("change", refreshCompare);
+
+/* ---------- blind test: can someone find the kept second? ---------- */
+const LOG_KEY = "shape-of-memory.blind";
+let btLog = lsGet(LOG_KEY, []), bt = null;
+$("#btStart").addEventListener("click", () => {
+  if (!setRecords.length) return;
+  let key = $("#btSelect").value;
+  if (key === "any"){ const keys = [...$("#btSelect").querySelectorAll("optgroup option")].map(o => o.value); key = keys[Math.floor(Math.random() * keys.length)]; }
+  const rec = setRecords[Math.floor(Math.random() * setRecords.length)];
+  withState(stateFor(rec), () => { renderStudyTo(key, $("#btCanvas")); drawStrip($("#btStrip")); });
+  bt = { key, rec, done: false };
+  $("#btStage").hidden = false; $("#btGuess").hidden = true; $("#btTrue").hidden = true;
+  $("#btFam").textContent = formTitle(key);
+  $("#btAsk").textContent = "Where is the kept second? Click the strip.";
+  $("#btResult").textContent = "";
+  $("#btStage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+});
+$("#btTrack").addEventListener("click", e => {
+  if (!bt || bt.done) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const gi = Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - r.left) / r.width) * N)));
+  bt.done = true;
+  const rec = bt.rec, gs = secOf(gi, rec.duration), ks = secOf(rec.focal, rec.duration), err = Math.abs(gs - ks);
+  const gm = $("#btGuess"), tm = $("#btTrue");
+  gm.style.left = `${((gi + 0.5) / N) * 100}%`; tm.style.left = `${((rec.focal + 0.5) / N) * 100}%`;
+  gm.hidden = false; tm.hidden = false;
+  $("#btAsk").textContent = `The memory: “${rec.line}”`;
+  $("#btResult").textContent = `Their guess (dashed): ${gs.toFixed(1)} s. The kept second (solid): ${ks.toFixed(1)} s. Off by ${err.toFixed(1)} s, ${Math.round((err / rec.duration) * 100)}% of the video.`;
+  btLog.push({ when: new Date().toISOString(), form: formTitle(bt.key), memory: rec.line, guess_s: +gs.toFixed(2), kept_s: +ks.toFixed(2), error_s: +err.toFixed(2), error_pct: +((err / rec.duration) * 100).toFixed(1), duration_s: +rec.duration.toFixed(2) });
+  lsSet(LOG_KEY, btLog); renderLog();
+});
+function renderLog(){
+  $("#btLogWrap").hidden = !btLog.length;
+  if (!btLog.length) return;
+  const byForm = {};
+  btLog.forEach(r => { (byForm[r.form] = byForm[r.form] || []).push(r.error_pct); });
+  const rows = Object.entries(byForm).map(([f, a]) => [f, a.length, a.reduce((s, v) => s + v, 0) / a.length]).sort((a, b) => a[2] - b[2]);
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  $("#btSummary").innerHTML = `<caption>By form, easiest to read first</caption><tr><th>Form</th><th>Rounds</th><th>Average miss</th></tr>` +
+    rows.map(([f, n, m]) => `<tr><td>${esc(f)}</td><td>${n}</td><td>${m.toFixed(1)}% of the video</td></tr>`).join("");
+  $("#btLog").innerHTML = `<caption>Every round, newest first</caption><tr><th>Form</th><th>Memory</th><th>Guess</th><th>Kept</th><th>Miss</th></tr>` +
+    btLog.slice().reverse().slice(0, 40).map(r => `<tr><td>${esc(r.form)}</td><td><i>${esc(r.memory)}</i></td><td>${r.guess_s.toFixed(1)} s</td><td>${r.kept_s.toFixed(1)} s</td><td>${r.error_s.toFixed(1)} s</td></tr>`).join("");
+}
+$("#btCsv").addEventListener("click", () => {
+  const cols = ["when", "form", "memory", "guess_s", "kept_s", "error_s", "error_pct", "duration_s"];
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...btLog.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+  save("shape-of-memory_blind-test.csv", new Blob([csv], { type: "text/csv" }));
+});
+$("#btClear").addEventListener("click", () => { btLog = []; lsSet(LOG_KEY, btLog); renderLog(); });
+
+(async () => {
+  try {
+    if (inClaude){
+      downloads = await window.claude.use("downloads");
+      canSave = !!downloads;
+    } else canSave = true;
+  } catch (e) { downloads = null; canSave = false; }
+  if (canSave){
+    document.querySelectorAll(".save").forEach(b => b.hidden = false);
+    $("#sheetBtn").hidden = false;
+    $("#btCsv").hidden = false;
+  } else $("#btCsv").hidden = true;
+  updateShortBtn();
+})();
+
+/* ---------- start ---------- */
+makeSample("concert");
+renderAll();
+fillSelects();
+refreshSet();
+renderLog();
+if (window.THREE) requestAnimationFrame(loop);
+else {
+  document.querySelectorAll(".three").forEach(f => { f.querySelector(".well").innerHTML = '<p style="padding:24px;color:var(--soft)">The 3D studies need a connection to load. Reload the page to try again.</p>'; });
+}
+})();
+</script>
+</body>
+</html>
