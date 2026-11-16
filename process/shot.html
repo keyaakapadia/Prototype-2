@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture</title>
+<!-- Capture helper for the process frames: loads a draft, optionally fills the
+     test set with the four generated samples, then scrolls to a section.
+     Used by process/capture.sh with headless Chrome. -->
+<style>html,body{margin:0;background:#0B0B0B;overflow:hidden}iframe{border:0;width:100vw;height:100vh;display:block}</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const f = document.getElementById("f");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+f.onload = async () => {
+  await wait(+q.get("wait") || 4500);
+  const w = f.contentWindow, d = f.contentDocument;
+  if (q.get("fill")){
+    for (const s of ["concert", "beach", "candles", "rain"]){
+      d.querySelector(`[data-sample=${s}]`).click(); await wait(400);
+      d.querySelector("#setBtn").click(); await wait(900);
+    }
+    const sel = d.querySelector("#cmpSelect");
+    sel.value = q.get("fill"); sel.dispatchEvent(new Event("change"));
+    await wait(800);
+  }
+  const target = q.get("sel") && d.querySelector(q.get("sel"));
+  if (target) w.scrollTo(0, target.getBoundingClientRect().top + w.scrollY - (+q.get("off") || 0));
+};
+f.src = q.get("src");
+</script>
+</body>
+</html>

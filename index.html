@@ -229,6 +229,50 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
   footer{grid-template-columns:1fr}
   footer span:nth-child(2),footer span:last-child{text-align:left}
 }
+
+/* ---------- draft 3: steps, a cleaner scrubber, the weight chart, form captions ---------- */
+.stepno{font-family:var(--mono); font-weight:400; color:var(--yellow); margin-right:10px}
+.chooser-head h2 .stepno{font-size:10.5px}
+.steplab{margin:0 0 8px; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft)}
+.howto{margin:-12px 0 18px; font-size:12.5px; color:var(--soft); max-width:70ch}
+.howto kbd{font-family:var(--mono); font-size:10px; color:var(--ink); border:1px solid var(--rule); padding:1px 5px}
+.stepper{display:flex; align-items:center; gap:4px}
+.stepper .readout{margin-right:10px}
+.stepper button{font-family:var(--mono); font-size:14px; line-height:1; width:28px; height:24px; background:transparent; color:var(--ink); border:1px solid var(--rule); border-radius:0; cursor:pointer}
+.stepper button:hover{border-color:var(--yellow); color:var(--yellow)}
+.track.scrub{height:116px; cursor:pointer; touch-action:none; background:#000}
+.track.scrub canvas.film{top:0; bottom:auto; height:54px}
+.track.scrub canvas.colors{top:58px; bottom:auto; height:calc(100% - 58px)}
+.track.scrub input{pointer-events:none}
+.track.scrub:focus-within{outline:1px solid var(--yellow); outline-offset:5px}
+.marker.ghost{background:none; border-left:1px dashed var(--soft); margin-left:0; width:0; top:0}
+.marker.ghost::after{display:none}
+.preview{position:absolute; bottom:calc(100% + 26px); width:220px; background:var(--bg); border:1px solid var(--rule); padding:5px; pointer-events:none; z-index:6}
+.preview canvas{position:static !important; display:block; width:100% !important; height:auto !important}
+.preview span{display:flex; justify-content:space-between; margin-top:5px; font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft)}
+.preview span b{font-weight:400; color:var(--ink)}
+.preview span i{font-style:normal}
+.weights{margin-top:28px}
+.weights canvas{display:block; width:100%; height:58px}
+.weights .ends{display:flex; justify-content:space-between; gap:16px; margin-top:8px; font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint)}
+.weights .ends span:nth-child(2){color:var(--soft); text-align:center}
+.key{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 20px; margin:-6px 0 40px}
+.key div{border-top:1px solid var(--rule); padding-top:8px}
+.key b{display:block; font-family:var(--mono); font-weight:400; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); margin-bottom:4px}
+.key span{font-size:12.5px; line-height:1.4; color:var(--soft)}
+dl.logic{grid-column:1; display:grid; grid-template-columns:86px minmax(0,1fr); gap:4px 10px; margin:6px 0 0}
+dl.logic dt{font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); padding-top:2px}
+dl.logic dd{margin:0; font-size:12.5px; line-height:1.4; color:var(--soft)}
+dl.logic dd em{font-family:var(--voice); font-style:italic; font-size:14px; color:var(--fam,var(--ink))}
+.in-logic{margin:0 0 12px}
+.in-logic dl.logic dd{font-size:14px}
+.camtag{display:inline-block; margin-left:10px; padding:1px 6px; border:1px solid var(--rule); font-family:var(--mono); font-size:9.5px; font-weight:400; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); vertical-align:2px}
+.keep{margin:96px 0 0; padding-top:12px; border-top:1px solid var(--rule)}
+@media (max-width:820px){
+  .key{grid-template-columns:1fr 1fr; gap:14px 16px}
+  .weights .ends span:nth-child(2){display:none}
+  .preview{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -257,12 +301,10 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
         <li><span>04</span>Watch the rest fall away.</li>
         <li><span>05</span>Keep it.</li>
       </ol>
-      <label class="memory"><span>The memory, in one line</span><input id="memoryLine" type="text" maxlength="90" value="A concert, the second the lights burst" autocomplete="off"></label>
+      <label class="memory"><span><b class="stepno">01</b>Think of a memory: name it in one line</span><input id="memoryLine" type="text" maxlength="90" value="A concert, the second the lights burst" autocomplete="off"></label>
+      <p class="steplab"><b class="stepno">02</b>Find the video that holds it</p>
       <div class="actions">
         <button class="btn" id="pickBtn">Use my video</button>
-        <button class="btn quiet" id="setBtn">Add to test set</button>
-        <button class="btn quiet" id="sheetBtn" hidden>Save contact sheet</button>
-        <button class="btn quiet" id="shortBtn" hidden>Save shortlist</button>
         <input type="file" id="fileInput" accept="video/*" hidden>
       </div>
       <div class="samples" role="group" aria-label="Generated samples">
@@ -279,13 +321,17 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
 
   <section class="chooser" aria-labelledby="chooseTitle">
     <div class="chooser-head">
-      <h2 id="chooseTitle">The second you’d keep</h2>
-      <span class="readout" id="readout"></span>
+      <h2 id="chooseTitle"><span class="stepno">03</span>Choose the second you’d keep</h2>
+      <span class="stepper"><span class="readout" id="readout"></span><button type="button" id="prevF" aria-label="One frame back">‹</button><button type="button" id="nextF" aria-label="One frame forward">›</button></span>
     </div>
-    <div class="track">
-      <canvas id="stripCanvas" aria-hidden="true"></canvas>
+    <p class="howto">Move across the strip to preview any moment. Click or drag to keep it. <kbd>←</kbd> <kbd>→</kbd> step one frame.</p>
+    <div class="track scrub" id="scrub">
+      <canvas id="filmCanvas" class="film" aria-hidden="true"></canvas>
+      <canvas id="stripCanvas" class="colors" aria-hidden="true"></canvas>
       <input type="range" id="focal" min="0" max="95" value="58" aria-label="Choose the second you’d keep">
+      <div class="marker ghost" id="ghost" hidden></div>
       <div class="marker" id="marker"><span class="tag" id="markerTag"></span></div>
+      <div class="preview" id="preview" hidden><canvas id="previewCanvas"></canvas><span><b id="previewTime"></b><i id="previewFrame"></i></span></div>
     </div>
     <div class="readings" aria-hidden="true">
       <div class="row"><canvas class="ruler" id="rulerCanvas"></canvas></div>
@@ -297,7 +343,7 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
 
   <section class="fall" aria-labelledby="fallTitle">
     <div class="chooser-head">
-      <h2 id="fallTitle">Watch it fall away</h2>
+      <h2 id="fallTitle"><span class="stepno">04</span>Watch it fall away</h2>
       <button class="btn quiet" id="replayBtn">Play it again</button>
     </div>
     <div class="knobs">
@@ -308,6 +354,10 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
         <input type="range" class="hair" id="spreadRange" min="0" max="100" value="40">
         <span class="ends"><span>Only the second</span><span>A few seconds</span></span></label>
       <label class="check"><input type="checkbox" id="endToo"><span>Keep the ending too<small>Peak and end: the last moment also escapes the averaging.</small></span></label>
+    </div>
+    <div class="weights">
+      <canvas id="weightCanvas" aria-label="How much of each frame stays"></canvas>
+      <div class="ends"><span>Start</span><span>Each bar is one of the 96 frames. Tall bars stay; short ones fall away into the video’s average color.</span><span>End</span></div>
     </div>
   </section>
 
@@ -320,7 +370,7 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
   <div class="sheet">
     <figure class="study" style="--span:6" data-key="exposure">
       <div class="well"><canvas class="out" id="c-exposure"></canvas></div>
-      <figcaption><h3>Exposure</h3><p>Every frame averaged into one image. The whole video at once, and nothing in particular.</p><button class="save" hidden>Save image</button>
+      <figcaption><h3>Exposure<span class="camtag">Camera’s version</span></h3><p>Every frame averaged into one image. The whole video at once, and nothing in particular.</p><button class="save" hidden>Save image</button>
         <div class="dial" style="--pos:.04" aria-label="Mostly stripped down"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
     </figure>
     <figure class="study" style="--span:6" data-key="held">
@@ -353,7 +403,7 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
     </figure>
     <figure class="study" style="--span:6" data-key="motion">
       <div class="well open"><canvas class="out" id="c-motion"></canvas></div>
-      <figcaption><h3>Motion only</h3><p>Only what moved, colored by what it was. Anything that stayed still disappears.</p><button class="save" hidden>Save image</button>
+      <figcaption><h3>Motion only<span class="camtag">Camera’s version</span></h3><p>Only what moved, colored by what it was. Anything that stayed still disappears.</p><button class="save" hidden>Save image</button>
         <div class="dial" style="--pos:.34" aria-label="Leaning stripped"><span>Stripped</span><i></i><span>Intensified</span></div></figcaption>
     </figure>
 
@@ -395,7 +445,24 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
     <h2>Forms it could take</h2>
     <span class="readout">Six behaviors of memory · tap a form to turn it</span>
   </div>
+  <div class="key" aria-label="How to read a form">
+    <div><b>Time</b><span>Where the 96 frames go.</span></div>
+    <div><b>Your second</b><span>Where the kept frame appears. Only it stays a picture.</span></div>
+    <div><b>Forgetting</b><span>The one thing distance does to the shape.</span></div>
+    <div><b>Reading</b><span>One small detail from brightness or change.</span></div>
+    <div><b>Camera</b><span>What the form becomes at “what the camera kept”.</span></div>
+  </div>
   <div id="formsMount"></div>
+
+  <section class="keep" aria-labelledby="keepTitle">
+    <div class="chooser-head"><h2 id="keepTitle"><span class="stepno">05</span>Keep it</h2></div>
+    <p class="howto">Save single forms from their cards (☐ shortlist the ones that work), a contact sheet of everything, or only your shortlist. Add the memory to the test set to compare it with others.</p>
+    <div class="actions">
+      <button class="btn" id="sheetBtn" hidden>Save contact sheet</button>
+      <button class="btn quiet" id="shortBtn" hidden>Save shortlist</button>
+      <button class="btn quiet" id="setBtn">Add to test set</button>
+    </div>
+  </section>
 
   <div class="section-head" style="margin-top:96px">
     <span class="idx">D</span>
@@ -447,7 +514,7 @@ body.dragging .page{outline:1px dashed var(--yellow); outline-offset:-10px}
     <div class="in-side">
       <p class="in-fam" id="inFam"></p>
       <h2 id="inTitle"></h2>
-      <p id="inRule"></p>
+      <div id="inRule" class="in-logic"></div>
       <p class="make" id="inMake"></p>
       <p class="in-memory" id="inMemory"></p>
       <label class="in-range"><span>The second you’d keep <b id="inReadout"></b></span><input type="range" class="hair" id="inFocal" min="0" max="95"></label>
@@ -873,18 +940,20 @@ function drawRings(c = $("#c-rings")){
     const m = a !== null && b !== null ? (a + b) / 2 : (a !== null ? a : b);
     th.push(0.35 + m);
   }
-  const scale = (R - r0) / th.reduce((s, v) => s + v, 0);
+  const scale = (R - r0) / th.reduce((s, v) => s + v, 0), m = meanArr();
   let r = r0;
   for (let d = 1; d <= maxD; d++){
     const t = th[d - 1] * scale, mid = r + t / 2;
     g.lineWidth = t > 3 ? t - 1.4 : t + 0.6;
-    if (focal - d >= 0){ g.strokeStyle = rgb(avgColor[focal - d]); g.beginPath(); g.arc(cx, cy, mid, Math.PI, Math.PI * 2); g.stroke(); }
-    if (focal + d < N){ g.strokeStyle = rgb(avgColor[focal + d]); g.beginPath(); g.arc(cx, cy, mid, 0, Math.PI); g.stroke(); }
+    // each ring dissolves toward the average the further it is from your second
+    if (focal - d >= 0){ g.strokeStyle = rgb(fadeA(focal - d, 6, m)); g.beginPath(); g.arc(cx, cy, mid, Math.PI, Math.PI * 2); g.stroke(); }
+    if (focal + d < N){ g.strokeStyle = rgb(fadeA(focal + d, 6, m)); g.beginPath(); g.arc(cx, cy, mid, 0, Math.PI); g.stroke(); }
     r += t;
   }
   g.save(); g.beginPath(); g.arc(cx, cy, r0, 0, Math.PI * 2); g.clip();
+  g.fillStyle = rgb(avgColor[focal]); g.fillRect(cx - r0, cy - r0, 2 * r0, 2 * r0);
   const s = Math.max((2 * r0) / W, (2 * r0) / H);
-  g.imageSmoothingQuality = "high";
+  g.imageSmoothingQuality = "high"; g.globalAlpha = fallAmt;   // the picture appears only as the second is kept
   g.drawImage(frameCanvas(focal), cx - (W * s) / 2, cy - (H * s) / 2, W * s, H * s);
   g.restore();
 }
@@ -1063,25 +1132,29 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
-/* ---------- forms it could take ---------- */
+/* ---------- forms it could take: draft 3 follows the shape logic ----------
+   Every form answers the same questions: where time goes, where your second is,
+   one verb of forgetting driven by distance, at most one second reading, and
+   what it becomes when every frame counts the same (the camera's version). */
 const FORMS = [
-  { key:"vessel", fam:"Memory as a container", title:"Vessel", rule:"Turned like a pot. Time runs bottom to top; the width at each height comes from that frame’s brightness. Your second is the widest point.", make:"3D print or ceramic" },
-  { key:"hourglass", fam:"Memory as a container", title:"Hourglass", rule:"Before falls from the top, after collects below. Your second is the pinch that everything passes through.", make:"Two printed halves" },
-  { key:"geode", fam:"Memory hidden inside", title:"Geode", rule:"The rough outside is the average of everything. Crack it open and your second is the face inside.", make:"3D print in two halves that open" },
-  { key:"treerings", fam:"Memory hidden inside", title:"Tree rings", rule:"Your second is the core of a cut log. Each ring outward is one frame further away, thicker where more moved.", make:"Stacked laser-cut discs" },
-  { key:"cocoon", fam:"Memory hidden inside", title:"Cocoon", rule:"One thread wound outward from your second, frame by frame, until the whole video is a ball of yarn around it.", make:"Printed thread around a core" },
-  { key:"pebble", fam:"Memory as erosion", title:"Pebble", rule:"Far frames are worn thin and fade toward the average color. Your second stays as the fullest part of the stone.", make:"3D print, sanded" },
-  { key:"terrain", fam:"Memory as erosion", title:"Terrain", rule:"Frames laid out as land, front to back in time, height from brightness. Your second rises as the summit.", make:"CNC or printed topography" },
-  { key:"beads", fam:"Memory you carry", title:"Bead strand", rule:"One bead per moment, colored by its average and shrinking with distance. Your second hangs as the pendant.", make:"Printed beads on cord" },
-  { key:"folded", fam:"Memory you carry", title:"Folded strip", rule:"The frames on one pleated strip. Far frames fold tight and narrow; your second opens flat.", make:"Paper, by hand" },
-  { key:"shadow", fam:"Memory as a point of view", title:"Shadow form", rule:"A loose cloud of the video’s light that only becomes your second from one exact angle. Turn it and it scatters.", make:"3D print and a single light" },
-  { key:"lens", fam:"Memory as a point of view", title:"Lens", rule:"Your second sits under a dome that magnifies it; the rest of the video is pressed out toward the edge.", make:"Resin dome over a print" },
-  { key:"ribbon", fam:"Memory as flow", title:"Ribbon", rule:"The video as a band of its colors. It twists where things moved and widens to face you at your second.", make:"Printed fabric strip" },
-  { key:"ripple", fam:"Memory as flow", title:"Ripple", rule:"Your second is a drop in still water; the rest of the video spreads out as rings that flatten with distance.", make:"Printed relief" }
+  { key:"vessel", fam:"Memory as a container", title:"Vessel", time:"Rises from the base (start) to the rim (end).", second:"The widest point. Its frame lies inside as a disc at that height.", verb:"narrows", forget:"the wall narrows the further a moment is from your second.", reading:"Change: throwing ridges on the wall.", camera:"A straight cylinder.", make:"3D print or ceramic" },
+  { key:"hourglass", fam:"Memory as a container", title:"Hourglass", time:"Before fills the top bulb, after fills the bottom.", second:"The pinch everything passes through, with its frame as a coin.", verb:"settles", forget:"far moments settle into wide layers of average color.", reading:"Change: thicker layers where more moved.", camera:"A straight, narrow tube of layers.", make:"Two printed halves" },
+  { key:"geode", fam:"Memory hidden inside", title:"Geode", time:"From the crust inward: the further in, the closer to your second.", second:"The hollow at the center, seen only when it’s open.", verb:"crusts over", forget:"far moments harden into the crust, the whole video averaged.", reading:"Change: bigger crystals around the hollow.", camera:"A solid stone of even bands, no hollow.", make:"3D print in two halves that open" },
+  { key:"treerings", fam:"Memory hidden inside", title:"Tree rings", time:"Outward from the center: before in the top half, after in the bottom.", second:"The center of the log.", verb:"compresses", forget:"far moments crush into fine rings under the bark.", reading:"Change: darker ring edges where more moved.", camera:"Even rings, every moment the same width.", make:"Stacked laser-cut discs" },
+  { key:"cocoon", fam:"Memory hidden inside", title:"Cocoon", time:"One thread wound outward from your second.", second:"The core, glimpsed through gaps.", verb:"wraps", forget:"far moments are outer layers, in average color.", reading:"Change: thinner thread, wider gaps.", camera:"An even ball of thread, no core showing.", make:"Printed thread around a core" },
+  { key:"pebble", fam:"Memory as erosion", title:"Pebble", time:"Along the stone’s long axis.", second:"The fullest part, the only place with true color.", verb:"wears away", forget:"far ends are worn thin and weathered to the average.", reading:"Change: rough grain where things moved; still moments wear smooth.", camera:"An even egg.", make:"3D print, sanded" },
+  { key:"terrain", fam:"Memory as erosion", title:"Terrain", time:"From the back (start) to the front (end); across each row, that frame’s colors.", second:"The summit.", verb:"erodes", forget:"far rows flatten into a plain of average color.", reading:"Brightness: bright parts stand higher.", camera:"A whole mountain range.", make:"CNC or printed topography" },
+  { key:"beads", fam:"Memory you carry", title:"Bead strand", time:"Along the string, one bead per frame, all 96.", second:"The pendant, the only bead with a picture.", verb:"shrinks", forget:"beads shrink and dull the further they are from your second.", reading:"Change: faceted beads where things moved.", camera:"96 equal beads, no pendant.", make:"Printed beads on cord" },
+  { key:"folded", fam:"Memory you carry", title:"Folded strip", time:"Left to right along a strip of all 96 frames.", second:"The one panel that lies open, whole and flat.", verb:"folds", forget:"far frames close into pleats: hidden, not deleted.", reading:"None. The folds are the idea.", camera:"The strip lying fully open.", make:"Paper, by hand" },
+  { key:"shadow", fam:"Memory as a point of view", title:"Shadow form", time:"Depth: before sits behind, after in front.", second:"From one exact angle the points line up into its picture.", verb:"scatters", forget:"far moments drift off the picture plane.", reading:"Brightness: only the darker pixels become points.", camera:"A flat panel of the average, nothing scattered.", make:"3D print and a single light" },
+  { key:"lens", fam:"Memory as a point of view", title:"Lens", time:"From the center out: before on top, after below.", second:"Magnified under the dome.", verb:"pushed to the edge", forget:"far moments squeeze into thin rings at the rim.", reading:"Change: thicker rings where more moved.", camera:"A flat disc, nothing magnified.", make:"Resin dome over a print" },
+  { key:"ribbon", fam:"Memory as flow", title:"Ribbon", time:"Along its length; across it, each frame’s colors.", second:"The one place it lies flat and faces you, at its widest.", verb:"turns away", forget:"the band narrows and twists edge-on.", reading:"Change: twists faster where things moved.", camera:"A straight, flat band of even width.", make:"Printed fabric strip" },
+  { key:"ripple", fam:"Memory as flow", title:"Ripple", time:"Outward from the drop: before on one half, after on the other.", second:"The drop at the center.", verb:"calms", forget:"far rings flatten into still water of average color.", reading:"Change: choppier waves where more moved.", camera:"Evenly rippled water, no drop.", make:"Printed relief" }
 ];
 const FORM_BY = Object.fromEntries(FORMS.map(f => [f.key, f]));
-const ROT = { vessel:[0.28,-0.5], hourglass:[0.22,-0.5], geode:[0.3,0], treerings:[0.7,-0.4], cocoon:[0.3,-0.6], pebble:[0.5,-0.5], terrain:[0.6,-0.5], beads:[0.08,0], folded:[0.35,-0.45], shadow:[0,0.65], lens:[0.5,-0.3], ribbon:[0.25,-0.35], ripple:[0.75,-0.4] };
+const ROT = { vessel:[0.45,-0.5], hourglass:[0.18,-0.5], geode:[0.3,0], treerings:[0.7,-0.4], cocoon:[0.3,-0.6], pebble:[0.5,-0.5], terrain:[0.6,-0.5], beads:[0.08,0], folded:[0.5,-1.05], shadow:[0,0.65], lens:[0.5,-0.3], ribbon:[0.25,-0.35], ripple:[0.75,-0.4] };
 const CAMZ = 5.6;
+const logicHTML = f => `<dl class="logic"><dt>Time</dt><dd>${f.time}</dd><dt>Your second</dt><dd>${f.second}</dd><dt>Forgetting</dt><dd><em>${f.verb}</em>: ${f.forget}</dd><dt>Reading</dt><dd>${f.reading}</dd><dt>Camera</dt><dd>${f.camera}</dd></dl>`;
 
 (function mountForms(){
   const mount = $("#formsMount");
@@ -1096,7 +1169,7 @@ const CAMZ = 5.6;
       <div class="sheet">${FORMS.filter(f => f.fam === fam).map(f => `
         <figure class="study form" style="--span:4" data-key="${f.key}">
           <button class="well form-open" data-open="${f.key}" aria-label="Open ${f.title} to turn it"><canvas class="out" id="f-${f.key}" width="520" height="520"></canvas></button>
-          <figcaption><h3>${f.title}</h3><p>${f.rule}</p><p class="make">Make: ${f.make}</p><button class="save" hidden>Save image</button></figcaption>
+          <figcaption><h3>${f.title}</h3>${logicHTML(f)}<p class="make">Make: ${f.make}</p><button class="save" hidden>Save image</button></figcaption>
         </figure>`).join("")}</div>
     </section>`).join("");
 })();
@@ -1114,6 +1187,11 @@ function tex(canvas){ const t = new THREE.CanvasTexture(canvas); t.minFilter = T
 const lam = (o = {}) => new THREE.MeshLambertMaterial(Object.assign({ side: THREE.DoubleSide }, o));
 const maxDist = () => Math.max(focal, N - 1 - focal) || 1;
 const sideFrame = (d, before) => { let i = before ? focal - d : focal + d; if (i < 0 || i >= N) i = before ? focal + d : focal - d; return (i >= 0 && i < N) ? i : -1; };
+/* rule 3: away from your second, a moment's color dissolves toward the average of the whole video */
+const fade = (c, i, s, mc) => c.clone().lerp(mc, 1 - nearness(i, s));
+const fadeA = (i, s, m) => { const t = 1 - nearness(i, s), c = avgColor[i]; return [c[0] + (m[0] - c[0]) * t, c[1] + (m[1] - c[1]) * t, c[2] + (m[2] - c[2]) * t]; };
+function meanArr(){ const m = [0, 0, 0]; avgColor.forEach(c => { m[0] += c[0]; m[1] += c[1]; m[2] += c[2]; }); return m.map(v => v / N); }
+function hash(a, b){ const h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return h - Math.floor(h); }
 function meshFrom(pos, col, idx, mat){
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -1121,56 +1199,116 @@ function meshFrom(pos, col, idx, mat){
   g.setIndex(idx); g.computeVertexNormals();
   return new THREE.Mesh(g, mat || lam({ vertexColors: true }));
 }
+/* turned profile; radii may be an array per row or a function (row, u) */
 function revolve(radii, ys, colorFn, seg = 72){
-  const pos = [], col = [], idx = [], rows = radii.length;
+  const pos = [], col = [], idx = [], rows = ys.length;
+  const rad = typeof radii === "function" ? radii : r => radii[r];
   for (let r = 0; r < rows; r++) for (let s = 0; s <= seg; s++){
-    const a = (s / seg) * Math.PI * 2;
-    pos.push(Math.cos(a) * radii[r], ys[r], Math.sin(a) * radii[r]);
+    const a = (s / seg) * Math.PI * 2, rr = rad(r, (s % seg) / seg);
+    pos.push(Math.cos(a) * rr, ys[r], Math.sin(a) * rr);
     const c = colorFn(r, s / seg); col.push(c.r, c.g, c.b);
   }
   for (let r = 0; r < rows - 1; r++) for (let s = 0; s < seg; s++){ const a = r * (seg + 1) + s, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   return meshFrom(pos, col, idx);
 }
-function grid(rows, cols, fn, wrapCols){
+function grid(rows, cols, fn){
   const pos = [], col = [], idx = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){ const o = fn(r, c); pos.push(o.p[0], o.p[1], o.p[2]); col.push(o.c.r, o.c.g, o.c.b); }
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++){ const a = r * cols + c, b = a + cols; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   return meshFrom(pos, col, idx);
 }
+const picture = (geo, i = focal) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex(squareCanvas(i)), side: THREE.DoubleSide }));
 
 const BUILD = {
+  /* container: narrows */
   vessel(){
-    const br = smoothArr(avgColor.map(lumA), 3), radii = [0], ys = [-1.15];
-    for (let i = 0; i < N; i++){ const t = i / (N - 1), env = 0.5 + 0.5 * Math.sin(Math.PI * (0.12 + 0.8 * t)); radii.push(env * (0.38 + 0.5 * br[i]) + 0.32 * wt(i, 9)); ys.push(-1.15 + 2.3 * t); }
-    const g = new THREE.Group(); g.add(revolve(radii, ys, (r, u) => colAt(Math.max(0, r - 1), u))); return g;
-  },
-  hourglass(){
-    const br = smoothArr(avgColor.map(lumA), 3), md = maxDist(), radii = [0], ys = [-1.15];
-    for (let i = 0; i < N; i++){ radii.push(0.05 + 0.85 * Math.pow(Math.abs(i - focal) / md, 0.65) * (0.7 + 0.3 * br[i])); ys.push(-1.15 + 2.3 * (1 - i / (N - 1))); }
-    radii.push(0); ys.push(ys[ys.length - 1]);
+    const mc = meanColor(), H2 = 2.3, radii = [0], ys = [-H2 / 2];
+    for (let i = 0; i < N; i++){
+      const ridge = 0.045 * motionNorm[i] * Math.sin(i * 2.2);
+      radii.push(0.3 + 0.62 * nearness(i, 7) + ridge);
+      ys.push(-H2 / 2 + 0.03 + (H2 - 0.03) * (i / (N - 1)));
+    }
     const g = new THREE.Group();
-    g.add(revolve(radii, ys, (r, u) => { const i = Math.min(N - 1, Math.max(0, r - 1)); return Math.abs(i - focal) <= 1 ? colAt(i, u) : C3(avgColor[i]); }));
+    g.add(revolve(radii, ys, (r, u) => { const i = Math.max(0, r - 1); return fade(colAt(i, u), i, 7, mc); }));
+    if (fallAmt > 0.05){
+      const disc = picture(new THREE.CircleGeometry(radii[focal + 1] * 0.9 * fallAmt, 48));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = ys[focal + 1]; g.add(disc);
+    }
     return g;
   },
-  geode(){
+  /* container: settles */
+  hourglass(){
+    const mc = meanColor(), Hh = 2.4, R = 0.95;
+    const th = Array.from({ length: N }, (_, i) => 0.45 + motionNorm[i]), tot = th.reduce((a, b) => a + b, 0);
+    // each bulb is widest in its middle; at "what the camera kept" it straightens into a tube
+    const env = i => { const b = i < focal ? (focal ? i / focal : 0) : (N - 1 > focal ? (i - focal) / (N - 1 - focal) : 0); return Math.sin(Math.PI * Math.min(1, Math.max(0, b))); };
+    const rs = smoothArr(Array.from({ length: N }, (_, i) => Math.max(0.06, R * (1 - 0.88 * nearness(i, 8)) * (1 - 0.35 * fallAmt * (1 - env(i))))), 5);
+    const radii = [0], ys = [Hh / 2], of = [0];
+    let y = Hh / 2, yKept = 0;
+    for (let i = 0; i < N; i++){
+      const h = (th[i] / tot) * Hh;
+      radii.push(rs[i]); ys.push(y); of.push(i);
+      if (i === focal) yKept = y - h / 2;
+      y -= h;
+      radii.push(rs[i]); ys.push(y); of.push(i);
+    }
+    radii.push(0); ys.push(-Hh / 2); of.push(N - 1);
     const g = new THREE.Group();
+    g.add(revolve(radii, ys, r => fade(C3(avgColor[of[r]]), of[r], 5, mc)));
+    const capC = mc.clone().multiplyScalar(0.55);
+    for (const cy of [Hh / 2 + 0.035, -Hh / 2 - 0.035]){
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.08, R * 1.08, 0.07, 48), lam({ color: capC }));
+      cap.position.y = cy; g.add(cap);
+    }
+    if (fallAmt > 0.05){ const coin = picture(new THREE.CircleGeometry(0.2 * fallAmt, 40)); coin.position.y = yKept; g.add(coin); }
+    return g;
+  },
+  /* hidden inside: crusts over */
+  geode(){
+    const g = new THREE.Group(), mc = meanColor(), m = meanArr(), md = maxDist(), hollow = 0.36 * fallAmt;
+    // the cut face: bands from the rim (far from your second) inward to the hollow (your second)
+    const S = 512, fc = document.createElement("canvas"); fc.width = fc.height = S;
+    const fg = fc.getContext("2d"), cx = S / 2, Rp = cx * 0.95, bands = [];
+    for (let d = md; d >= 1; d--){
+      const ids = [focal - d, focal + d].filter(i => i >= 0 && i < N);
+      const cs = ids.map(i => fadeA(i, 6, m));
+      bands.push({ w: 0.12 + Math.max(...ids.map(i => nearness(i, 6))), c: [0, 1, 2].map(k => cs.reduce((s, c) => s + c[k], 0) / cs.length) });
+    }
+    const tot = bands.reduce((s, b) => s + b.w, 0);
+    let r = 1;
+    bands.forEach((b, k) => {
+      fg.fillStyle = rgb(b.c); fg.beginPath();
+      for (let s = 0; s <= 120; s++){ const t = (s / 120) * Math.PI * 2, rr = r * (1 + 0.025 * Math.sin(5 * t + k * 0.7)) * Rp; if (s) fg.lineTo(cx + Math.cos(t) * rr, cx + Math.sin(t) * rr); else fg.moveTo(cx + Math.cos(t) * rr, cx + Math.sin(t) * rr); }
+      fg.fill();
+      r -= (b.w / tot) * (1 - hollow);
+    });
+    const near = [-3, -2, -1, 0, 1, 2, 3].map(o => focal + o).filter(i => i >= 0 && i < N), chNear = near.reduce((s, i) => s + motionNorm[i], 0) / near.length;
+    const crust = new THREE.Color(); { let rr = 0, gg = 0, bb = 0; for (let p = 0; p < exposure.length; p += 4){ rr += exposure[p]; gg += exposure[p + 1]; bb += exposure[p + 2]; } const n = exposure.length / 4; crust.setRGB(rr / n / 255, gg / n / 255, bb / n / 255); }
     const makeHalf = mirror => {
       const half = new THREE.Group();
       const geo = new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
       const p = geo.attributes.position, cols = [];
-      for (let k = 0; k < p.count; k++){
-        const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+      for (let q = 0; q < p.count; q++){
+        const x = p.getX(q), y = p.getY(q), z = p.getZ(q);
         const u = Math.atan2(z, x) / (2 * Math.PI) + 0.5, v = Math.acos(Math.max(-1, Math.min(1, y))) / (Math.PI / 2);
         const c = pix(exposure, u, v); cols.push(c.r, c.g, c.b);
         const n = 1 + 0.05 * Math.sin(x * 13.1 + y * 7.7) * Math.cos(z * 11.3 + x * 5.1);
-        p.setXYZ(k, x * n, y * n, z * n);
+        p.setXYZ(q, x * n, y * n, z * n);
       }
       geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
       half.add(new THREE.Mesh(geo, lam({ vertexColors: true })));
-      const face = new THREE.Mesh(new THREE.CircleGeometry(0.9, 64), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide }));
-      face.rotation.x = Math.PI / 2; if (mirror) face.scale.x = -1; half.add(face);
-      const rim = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 64), lam({ color: meanColor() }));
-      rim.rotation.x = Math.PI / 2; half.add(rim);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(1.0, 96), new THREE.MeshBasicMaterial({ map: tex(fc), side: THREE.DoubleSide }));
+      face.rotation.x = Math.PI / 2; if (mirror) face.scale.x = -1;
+      const rim = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.07, 96), lam({ color: crust })); rim.position.z = 0.001; face.add(rim);
+      if (hollow > 0.02){
+        const hole = picture(new THREE.CircleGeometry(hollow * 0.9, 48)); hole.position.z = 0.004; face.add(hole);
+        const size = (0.04 + 0.09 * chNear) * fallAmt, cone = new THREE.ConeGeometry(size * 0.38, size, 5);
+        for (let q = 0; q < 26; q++){
+          const a = (q / 26) * Math.PI * 2 + hash(q, 3) * 0.2, cr = new THREE.Mesh(cone, lam({ color: fade(C3(avgColor[near[q % near.length]]), near[q % near.length], 6, mc).lerp(new THREE.Color(1, 1, 1), 0.25) }));
+          cr.position.set(Math.cos(a) * hollow * 0.95, Math.sin(a) * hollow * 0.95, 0.02); cr.rotation.z = a + Math.PI / 2; face.add(cr);
+        }
+      }
+      half.add(face);
       half.rotation.x = -Math.PI / 2;
       return half;
     };
@@ -1178,174 +1316,214 @@ const BUILD = {
     const b = new THREE.Group(); b.add(makeHalf(true)); b.position.x = 1.05; b.rotation.y = -0.35;
     g.add(a); g.add(b); return g;
   },
+  /* hidden inside: compresses */
   treerings(){
-    const g = new THREE.Group(), md = maxDist(), r0 = 0.22, R = 1.05, h = 0.5;
-    const th = [];
+    const g = new THREE.Group(), mc = meanColor(), m = meanArr(), md = maxDist(), R = 1.05, h = 0.5;
+    const S = 1024, c = document.createElement("canvas"); c.width = c.height = S;
+    const cg = c.getContext("2d"), cx = S / 2, Rp = cx * 0.995, core = 0.08 + 0.14 * fallAmt, rings = [];
     for (let d = 1; d <= md; d++){
-      const a = focal - d >= 0 ? motionNorm[focal - d] : null, b = focal + d < N ? motionNorm[focal + d] : null;
-      th.push(0.35 + (a !== null && b !== null ? (a + b) / 2 : (a !== null ? a : b)));
+      const b = sideFrame(d, true), a = sideFrame(d, false), ids = [b, a].filter(i => i >= 0);
+      rings.push({ b, a, w: 0.12 + Math.max(...ids.map(i => nearness(i, 6))), ch: ids.reduce((s, i) => s + motionNorm[i], 0) / ids.length });
     }
-    const sc = (R - r0) / th.reduce((s, v) => s + v, 0);
-    let r = r0;
-    for (let d = 1; d <= md; d++){
-      const t = th[d - 1] * sc;
-      [[sideFrame(d, true), 0], [sideFrame(d, false), Math.PI]].forEach(([i, start]) => {
-        if (i < 0 || i >= N) return;
-        const m = new THREE.Mesh(new THREE.RingGeometry(r, r + t, 64, 1, start, Math.PI), lam({ color: C3(avgColor[i]) }));
-        m.rotation.x = -Math.PI / 2; m.position.y = h / 2; g.add(m);
+    const tot = rings.reduce((s, r) => s + r.w, 0);
+    cg.fillStyle = rgb(m.map(v => v * 0.6)); cg.beginPath(); cg.arc(cx, cx, Rp, 0, Math.PI * 2); cg.fill();
+    let r = core;
+    rings.forEach(ring => {
+      const t = (ring.w / tot) * (1 - core), r1 = r + t;
+      [[ring.b, Math.PI, Math.PI * 2], [ring.a, 0, Math.PI]].forEach(([i, a0, a1]) => {
+        if (i < 0) return;
+        cg.fillStyle = rgb(fadeA(i, 6, m)); cg.beginPath(); cg.arc(cx, cx, r1 * Rp, a0, a1); cg.arc(cx, cx, r * Rp, a1, a0, true); cg.closePath(); cg.fill();
       });
-      r += t;
-    }
-    const core = new THREE.Mesh(new THREE.CircleGeometry(r0, 48), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide }));
-    core.rotation.x = -Math.PI / 2; core.position.y = h / 2 + 0.001; g.add(core);
-    const bark = new THREE.CylinderGeometry(R, R, h, 72, 1, true);
-    const bp = bark.attributes.position, bc = [];
-    const before = sideFrame(md, true), after = sideFrame(md, false);
-    for (let k = 0; k < bp.count; k++){ const c = C3(avgColor[bp.getZ(k) < 0 ? (before >= 0 ? before : after) : (after >= 0 ? after : before)]); bc.push(c.r, c.g, c.b); }
-    bark.setAttribute("color", new THREE.Float32BufferAttribute(bc, 3));
-    g.add(new THREE.Mesh(bark, lam({ vertexColors: true })));
+      const lw = Math.max(1, t * Rp * 0.2);
+      cg.strokeStyle = `rgba(0,0,0,${0.1 + 0.6 * ring.ch})`; cg.lineWidth = lw; cg.beginPath(); cg.arc(cx, cx, Math.max(0, r1 * Rp - lw / 2), 0, Math.PI * 2); cg.stroke();
+      r = r1;
+    });
+    cg.save(); cg.beginPath(); cg.arc(cx, cx, core * Rp, 0, Math.PI * 2); cg.clip();
+    cg.fillStyle = rgb(avgColor[focal]); cg.fillRect(0, 0, S, S);
+    cg.globalAlpha = fallAmt; cg.drawImage(squareCanvas(focal), cx - core * Rp, cx - core * Rp, 2 * core * Rp, 2 * core * Rp); cg.restore();
+    const top = new THREE.Mesh(new THREE.CircleGeometry(R, 96), lam({ map: tex(c) })); top.rotation.x = -Math.PI / 2; top.position.y = h / 2; g.add(top);
+    const bark = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 96, 1, true), lam({ color: mc.clone().multiplyScalar(0.5) })); g.add(bark);
+    const bot = new THREE.Mesh(new THREE.CircleGeometry(R, 96), lam({ color: mc.clone().multiplyScalar(0.45) })); bot.rotation.x = Math.PI / 2; bot.position.y = -h / 2; g.add(bot);
     return g;
   },
+  /* hidden inside: wraps */
   cocoon(){
-    const g = new THREE.Group(), md = maxDist();
+    const g = new THREE.Group(), md = maxDist(), mc = meanColor();
     class Yarn extends THREE.Curve {
       getPoint(t, target = new THREE.Vector3()){
-        const R = 0.14 + 0.86 * Math.pow(t, 0.55), th = Math.PI / 2 + 1.3 * Math.sin(t * 2 * Math.PI * 9.17), ph = t * 2 * Math.PI * 61;
+        const R = 0.16 + 0.84 * Math.pow(t, 0.55), th = Math.PI / 2 + 1.3 * Math.sin(t * 2 * Math.PI * 9.17), ph = t * 2 * Math.PI * 61;
         return target.set(R * Math.sin(th) * Math.cos(ph), R * Math.cos(th), R * Math.sin(th) * Math.sin(ph));
       }
     }
-    const segs = 2400, rad = 6;
-    const geo = new THREE.TubeGeometry(new Yarn(), segs, 0.024, rad, false);
-    const cols = [];
+    const segs = 2400, rad = 6, path = new Yarn(), geo = new THREE.TubeGeometry(path, segs, 0.026, rad, false);
+    const pos = geo.attributes.position, cols = [], ctr = new THREE.Vector3();
     for (let j = 0; j <= segs; j++){
       const t = j / segs, d = Math.round(t * md), before = Math.floor(j / 40) % 2 === 0;
       const i = d === 0 ? focal : sideFrame(d, before);
-      const c = i >= 0 ? C3(avgColor[i]) : meanColor();
-      for (let k = 0; k <= rad; k++) cols.push(c.r, c.g, c.b);
+      const c = i >= 0 ? fade(C3(avgColor[i]), i, 8, mc) : mc;
+      const thin = i >= 0 ? 1 - 0.6 * motionNorm[i] : 1;
+      path.getPointAt(t, ctr);
+      for (let k = 0; k <= rad; k++){
+        const q = j * (rad + 1) + k;
+        pos.setXYZ(q, ctr.x + (pos.getX(q) - ctr.x) * thin, ctr.y + (pos.getY(q) - ctr.y) * thin, ctr.z + (pos.getZ(q) - ctr.z) * thin);
+        cols.push(c.r, c.g, c.b);
+      }
     }
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, lam({ vertexColors: true })));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 32, 16), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)) })));
+    const core = fallAmt > 0.05 ? picture(new THREE.SphereGeometry(0.06 + 0.12 * fallAmt, 32, 16)) : new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 8), lam({ color: mc }));
+    g.add(core);
     return g;
   },
+  /* erosion: wears away */
   pebble(){
-    const mc = meanColor(), radii = [], ys = [];
-    for (let i = 0; i < N; i++){ const t = i / (N - 1); radii.push(Math.pow(Math.sin(Math.PI * (0.01 + 0.98 * t)), 0.6) * (0.45 + 0.55 * wt(i, 12))); ys.push(-1.25 + 2.5 * t); }
-    const m = revolve(radii, ys, r => C3(avgColor[r]).lerp(mc, 1 - wt(r, 10)));
+    const mc = meanColor(), env = [], ys = [];
+    for (let i = 0; i < N; i++){ const t = i / (N - 1); env.push(Math.pow(Math.sin(Math.PI * (0.01 + 0.98 * t)), 0.6) * (0.42 + 0.58 * nearness(i, 12))); ys.push(-1.25 + 2.5 * t); }
+    const m = revolve((r, u) => env[r] * (1 + 0.09 * motionNorm[r] * (hash(r, Math.round(u * 72)) - 0.5)), ys, r => fade(C3(avgColor[r]), r, 10, mc));
     m.rotation.z = Math.PI / 2; m.scale.z = 0.62;
     const g = new THREE.Group(); g.add(m); return g;
   },
+  /* erosion: erodes */
   terrain(){
-    const cols = 56;
+    const cols = 56, mc = meanColor();
     const m = grid(N, cols, (r, c) => {
-      const u = c / (cols - 1), col = colAt(r, u);
-      const hgt = 0.04 + 0.3 * lumC(col) + 0.6 * wt(r, 3) * Math.pow(Math.sin(Math.PI * u), 1.5);
-      return { p: [-1.2 + 2.4 * u, hgt, -1.2 + 2.4 * r / (N - 1)], c: col };
+      const u = c / (cols - 1), raw = colAt(r, u), edge = Math.pow(Math.sin(Math.PI * u), 0.4);
+      const hgt = 0.02 + nearness(r, 4) * (0.1 + 0.7 * lumC(raw)) * edge;
+      return { p: [-1.2 + 2.4 * u, hgt, -1.2 + 2.4 * r / (N - 1)], c: fade(raw, r, 4, mc) };
     });
     const g = new THREE.Group(); g.add(m); return g;
   },
+  /* carry: shrinks */
   beads(){
-    const g = new THREE.Group(), list = [];
-    for (let i = focal % 2; i < N; i += 2) list.push(i);
-    const rad = i => i === focal ? 0.05 : 0.024 + 0.07 * Math.pow(wt(i, 7), 0.6);
-    const f = list.indexOf(focal), s = new Array(list.length).fill(0);
-    for (let k = f + 1; k < list.length; k++) s[k] = s[k - 1] + rad(list[k - 1]) + rad(list[k]) + 0.012;
-    for (let k = f - 1; k >= 0; k--) s[k] = s[k + 1] - rad(list[k + 1]) - rad(list[k]) - 0.012;
-    const maxS = Math.max(...s.map(Math.abs)) || 1, A = 1.15, B = 1.0;
-    const pts = [];
-    list.forEach((i, k) => {
-      const ph = (s[k] / maxS) * 0.82 * Math.PI, p = new THREE.Vector3(A * Math.sin(ph), -B * Math.cos(ph) + 0.4, 0);
+    const g = new THREE.Group(), mc = meanColor(), list = Array.from({ length: N }, (_, i) => i);
+    const rad = i => i === focal ? Math.max(0.008, (0.012 + 0.045) * (1 - fallAmt)) : 0.012 + 0.045 * Math.pow(nearness(i, 7), 0.8);
+    const f = focal, s = new Array(N).fill(0);
+    for (let k = f + 1; k < N; k++) s[k] = s[k - 1] + rad(k - 1) + rad(k) + 0.006;
+    for (let k = f - 1; k >= 0; k--) s[k] = s[k + 1] - rad(k + 1) - rad(k) - 0.006;
+    const maxS = Math.max(...s.map(Math.abs)) || 1, A = 1.15, B = 1.0, pts = [];
+    list.forEach(i => {
+      const ph = (s[i] / maxS) * 0.82 * Math.PI, p = new THREE.Vector3(A * Math.sin(ph), -B * Math.cos(ph) + 0.4, 0);
       pts.push(p);
-      if (i === focal) return;
-      const b = new THREE.Mesh(new THREE.SphereGeometry(rad(i), 18, 12), lam({ color: C3(avgColor[i]) }));
-      b.position.copy(p); g.add(b);
+      const r = rad(i);
+      if (i === focal && fallAmt > 0.95) return;
+      const geo = motionNorm[i] > 0.45 ? new THREE.IcosahedronGeometry(r, 0) : new THREE.SphereGeometry(r, 14, 10);
+      const b = new THREE.Mesh(geo, lam({ color: fade(C3(avgColor[i]), i, 7, mc) })); b.position.copy(p); g.add(b);
     });
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.006, 4), lam({ color: meanColor() })));
-    const y0 = -B + 0.4;
-    const link = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), lam({ color: meanColor() })); link.position.set(0, y0 - 0.05, 0); g.add(link);
-    const pend = new THREE.Group(); pend.position.set(0, y0 - 0.36, 0);
-    pend.add(new THREE.Mesh(new THREE.CircleGeometry(0.26, 48), new THREE.MeshBasicMaterial({ map: tex(squareCanvas(focal)), side: THREE.DoubleSide })));
-    pend.add(new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.022, 10, 64), lam({ color: C3(avgColor[focal]) })));
-    g.add(pend);
-    return g;
-  },
-  folded(){
-    const g = new THREE.Group(), count = 21;
-    const idx = Array.from({ length: count }, (_, k) => Math.round(k * (N - 1) / (count - 1)));
-    let near = 0; idx.forEach((v, k) => { if (Math.abs(v - focal) < Math.abs(idx[near] - focal)) near = k; }); idx[near] = focal;
-    const hgt = 0.62, base = 0.3, aspect = W / H;
-    let x = 0, z = 0, sign = 1;
-    idx.forEach(i => {
-      const isF = i === focal, pw = isF ? hgt * aspect : base;
-      const ang = isF ? 0 : sign * (0.25 + 1.2 * (1 - wt(i, 9))); if (!isF) sign *= -1;
-      const t = tex(frameCanvas(i));
-      const rr = (pw / hgt) / aspect;
-      if (rr <= 1){ t.repeat.set(rr, 1); t.offset.set((1 - rr) / 2, 0); } else { t.repeat.set(1, 1 / rr); t.offset.set(0, (1 - 1 / rr) / 2); }
-      const geo = new THREE.PlaneGeometry(pw, hgt); geo.translate(pw / 2, 0, 0);
-      const m = new THREE.Mesh(geo, lam({ map: t })); m.position.set(x, 0, z); m.rotation.y = ang; g.add(m);
-      x += pw * Math.cos(ang); z += -pw * Math.sin(ang);
-    });
-    return g;
-  },
-  shadow(){
-    const g = new THREE.Group(), F = frames[focal];
-    const step = Math.max(1, Math.round(Math.max(W, H) / 95)), k = 2.0 / Math.max(W, H);
-    const pos = [], col = [];
-    for (let py = 0; py < H; py += step) for (let px = 0; px < W; px += step){
-      const hsh = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453, rnd = hsh - Math.floor(hsh);
-      const z = (rnd - 0.5) * 2.2, f = (CAMZ - z) / CAMZ;
-      pos.push((px - W / 2) * k * f, -(py - H / 2) * k * f, z);
-      const q = (py * W + px) * 4; col.push(F[q] / 255, F[q + 1] / 255, F[q + 2] / 255);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.005, 4), lam({ color: mc })));
+    if (fallAmt > 0.05){
+      const y0 = -B + 0.4, pend = new THREE.Group(); pend.position.set(0, y0 - 0.36 * fallAmt, 0); pend.scale.setScalar(fallAmt);
+      const link = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), lam({ color: mc })); link.position.set(0, 0.31, 0); pend.add(link);
+      pend.add(picture(new THREE.CircleGeometry(0.26, 48)));
+      pend.add(new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.022, 10, 64), lam({ color: C3(avgColor[focal]) })));
+      g.add(pend);
     }
+    return g;
+  },
+  /* carry: folds */
+  folded(){
+    const g = new THREE.Group(), m = meanArr(), hgt = 0.62, aspect = W / H, pw = hgt * 0.55;
+    // one sheet of all 96 frames, each dissolved toward the average by its distance
+    const cols = 12, rows = Math.ceil(N / cols), at = document.createElement("canvas"); at.width = cols * W; at.height = rows * H;
+    const ag = at.getContext("2d");
+    for (let i = 0; i < N; i++){
+      const x = (i % cols) * W, y = Math.floor(i / cols) * H;
+      ag.globalAlpha = 1; ag.drawImage(frameCanvas(i), x, y);
+      ag.globalAlpha = 1 - nearness(i, 9); ag.fillStyle = rgb(m); ag.fillRect(x, y, W, H);
+    }
+    ag.globalAlpha = 1;
+    const mat = lam({ map: tex(at) });
+    let x = 0, z = 0;
+    for (let i = 0; i < N; i++){
+      const open = Math.pow(nearness(i, 4), 1.5), ang = (i % 2 ? 1 : -1) * (Math.PI / 2) * 0.97 * (1 - open);
+      const w = i === focal ? pw + (hgt * aspect - pw) * fallAmt : pw, crop = Math.min(1, (w / hgt) / aspect);
+      const geo = new THREE.PlaneGeometry(w, hgt); geo.translate(w / 2, 0, 0);
+      const uv = geo.attributes.uv, u0 = (i % cols) / cols, v0 = 1 - (Math.floor(i / cols) + 1) / rows;
+      for (let q = 0; q < uv.count; q++) uv.setXY(q, u0 + ((1 - crop) / 2 + uv.getX(q) * crop) / cols, v0 + uv.getY(q) / rows);
+      const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, 0, z); mesh.rotation.y = ang; g.add(mesh);
+      x += w * Math.cos(ang); z += -w * Math.sin(ang);
+    }
+    return g;
+  },
+  /* point of view: scatters */
+  shadow(){
+    const g = new THREE.Group(), mc = meanColor(), step = Math.max(1, Math.round(Math.max(W, H) / 90)), k = 2.0 / Math.max(W, H);
+    // the picture the points line up into: your second, or the average when every frame counts the same
+    const ws = Array.from({ length: N }, (_, i) => nearness(i, 6)), wsum = ws.reduce((a, b) => a + b, 0), pts = [];
+    for (let py = 0; py < H; py += step) for (let px = 0; px < W; px += step){
+      const q = (py * W + px) * 4; let r = 0, gg = 0, b = 0;
+      for (let i = 0; i < N; i++){ const w = ws[i]; if (w < 0.01) continue; const f = frames[i]; r += f[q] * w; gg += f[q + 1] * w; b += f[q + 2] * w; }
+      const c = [r / wsum, gg / wsum, b / wsum]; pts.push({ px, py, c, l: lumA(c) });
+    }
+    const cut = pts.map(p => p.l).sort((a, b) => a - b)[Math.floor(pts.length * 0.72)];
+    const pos = [], col = [];
+    pts.forEach(p => {
+      if (p.l > cut) return;
+      const j = Math.min(N - 1, Math.floor(hash(p.px, p.py) * N)), near = nearness(j, 6);
+      const z = Math.sign(j - focal) * (1 - near) * (1.0 + 1.2 * hash(p.py, p.px)), f = (CAMZ - z) / CAMZ;
+      pos.push((p.px - W / 2) * k * f, -(p.py - H / 2) * k * f, z);
+      const c = C3(p.c).lerp(mc, (1 - near) * 0.65); col.push(c.r, c.g, c.b);
+    });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: step * k * 1.7, vertexColors: true, sizeAttenuation: true })));
     return g;
   },
+  /* point of view: pushed to the edge */
   lens(){
-    const g = new THREE.Group(), rc = document.createElement("canvas");
-    drawRings(rc);
-    const R = 1.35, cap = Math.PI * 0.3, Rb = R * Math.sin(cap);
+    const g = new THREE.Group(), rc = document.createElement("canvas"); drawRings(rc);
+    const Rb = 1.25, cap = Math.PI * (0.035 + 0.27 * fallAmt), R = Rb / Math.sin(cap), mag = 1 + 0.9 * fallAmt;
     const geo = new THREE.SphereGeometry(R, 72, 36, 0, Math.PI * 2, 0, cap);
     const p = geo.attributes.position, uv = geo.attributes.uv;
-    for (let k = 0; k < p.count; k++){
-      const x = p.getX(k), z = p.getZ(k), rho = Math.min(1, Math.sqrt(x * x + z * z) / Rb), a = Math.atan2(z, x), rr = Math.pow(rho, 1.8);
-      uv.setXY(k, 0.5 + 0.5 * rr * Math.cos(a), 0.5 + 0.5 * rr * Math.sin(a));
+    for (let q = 0; q < p.count; q++){
+      const x = p.getX(q), z = p.getZ(q), rho = Math.min(1, Math.sqrt(x * x + z * z) / Rb), a = Math.atan2(z, x), rr = Math.pow(rho, mag);
+      uv.setXY(q, 0.5 + 0.5 * rr * Math.cos(a), 0.5 + 0.5 * rr * Math.sin(a));
     }
     geo.translate(0, -R * Math.cos(cap), 0);
     const m = new THREE.Mesh(geo, lam({ map: tex(rc), transparent: true, alphaTest: 0.02 }));
     m.rotation.x = Math.PI / 2; g.add(m);
     return g;
   },
+  /* flow: turns away */
   ribbon(){
-    const K = 10; let phi = 0;
+    const K = 10, mc = meanColor(), phi = [], wd = [];
+    let acc = 0;
+    for (let i = 0; i < N; i++){ acc += 0.1 + motionNorm[i] * 0.9; phi.push(acc); }
+    const flat = Math.round(phi[focal] / (2 * Math.PI)) * 2 * Math.PI, ph = [];
+    for (let i = 0; i < N; i++){ const w = nearness(i, 4); ph.push(flat + (phi[i] - phi[focal]) * (1 - w)); wd.push(0.12 + 0.6 * w); }
     const m = grid(N, K, (i, j) => {
-      if (j === 0){
-        phi += 0.12 + motionNorm[i] * 0.9;
-        const target = Math.round(phi / (2 * Math.PI)) * 2 * Math.PI, w3 = wt(i, 3);
-        this_ph = phi + (target - phi) * w3; this_w = 0.26 + 0.6 * w3;
-      }
-      const t = i / (N - 1), o = (j / (K - 1) - 0.5) * this_w;
-      const P = [-1.7 + 3.4 * t, 0.3 * Math.sin(t * Math.PI * 2.2), 0.3 * Math.cos(t * Math.PI * 1.3)];
-      return { p: [P[0], P[1] + o * Math.cos(this_ph), P[2] + o * Math.sin(this_ph)], c: colAt(i, 1 - j / (K - 1)) };
+      const t = i / (N - 1), o = (j / (K - 1) - 0.5) * wd[i];
+      const P = [-1.7 + 3.4 * t, 0.3 * fallAmt * Math.sin(t * Math.PI * 2.2), 0.3 * fallAmt * Math.cos(t * Math.PI * 1.3)];
+      return { p: [P[0], P[1] + o * Math.cos(ph[i]), P[2] + o * Math.sin(ph[i])], c: fade(colAt(i, 1 - j / (K - 1)), i, 4, mc) };
     });
     const g = new THREE.Group(); g.add(m); return g;
   },
+  /* flow: calms */
   ripple(){
-    const Rn = 70, A = 120, Rmax = 1.45, r0 = 0.3, md = maxDist(), F = frames[focal], s = Math.min(W, H), mc = meanColor();
+    const Rn = 90, A = 120, Rmax = 1.45, md = maxDist(), F = frames[focal], s = Math.min(W, H), mc = meanColor();
+    const r0 = 0.05 + 0.25 * fallAmt, info = [];
+    let phase = 0;
+    for (let k = 0; k <= Rn; k++){
+      const r = (k / Rn) * Rmax;
+      if (r <= r0){ info.push(null); continue; }
+      const d = Math.min(md, 1 + Math.floor(((r - r0) / (Rmax - r0)) * md));
+      const ib = sideFrame(d, true), ia = sideFrame(d, false), ids = [ib, ia].filter(i => i >= 0);
+      const near = Math.max(...ids.map(i => nearness(i, 6))), ch = ids.reduce((t, i) => t + motionNorm[i], 0) / ids.length;
+      phase += (Rmax / Rn) * (14 + 30 * ch);
+      info.push({ ib, ia, near, phase });
+    }
     const m = grid(Rn + 1, A + 1, (k, a) => {
-      const r = (k / Rn) * Rmax, ang = (a / A) * Math.PI * 2, x = r * Math.cos(ang), z = r * Math.sin(ang);
-      const y = 0.22 * Math.exp(-Math.pow(r / 0.13, 2)) + 0.06 * Math.cos(r * 26) * Math.exp(-r * 1.4);
-      let c;
-      if (r <= r0) c = pix(F, 0.5 + 0.5 * (x / r0) * (s / W), 0.5 + 0.5 * (z / r0) * (s / H));
-      else { const d = 1 + Math.floor(((r - r0) / (Rmax - r0)) * md); const i = sideFrame(Math.min(d, md), ang < Math.PI); c = i >= 0 ? C3(avgColor[i]) : mc; }
-      return { p: [x, y, z], c };
+      const r = (k / Rn) * Rmax, ang = (a / A) * Math.PI * 2, x = r * Math.cos(ang), z = r * Math.sin(ang), it = info[k];
+      if (!it){
+        const c = fallAmt > 0.05 ? pix(F, 0.5 + 0.5 * (x / r0) * (s / W), 0.5 + 0.5 * (z / r0) * (s / H)).lerp(mc, 1 - fallAmt) : mc.clone();
+        return { p: [x, 0.04 * fallAmt, z], c };
+      }
+      const i = ang < Math.PI ? it.ib : it.ia, y = 0.075 * it.near * Math.cos(it.phase) * Math.min(1, (r - r0) / 0.08);
+      return { p: [x, y, z], c: i >= 0 ? fade(C3(avgColor[i]), i, 6, mc) : mc.clone() };
     });
     const g = new THREE.Group(); g.add(m); return g;
   }
 };
-let this_ph = 0, this_w = 0;
 
 let fr = null, insp = null, formsDirty = false, formsTimer = null;
 function formsInit(){
@@ -1353,8 +1531,8 @@ function formsInit(){
   renderer.setPixelRatio(1); renderer.setSize(520, 520, false); renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute("aria-label", "Interactive form; drag to turn");
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const dl = new THREE.DirectionalLight(0xffffff, 0.5); dl.position.set(2, 3, 4); scene.add(dl);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.86));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.62); dl.position.set(2, 3, 4); scene.add(dl);
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100); camera.position.set(0, 0, CAMZ); camera.lookAt(0, 0, 0);
   const holder = new THREE.Group(); scene.add(holder);
   fr = { renderer, scene, camera, holder, groups: {} };
@@ -1400,7 +1578,15 @@ function buildForms(){
   FORMS.forEach(f => { try { buildForm(f.key); renderThumb(f.key); } catch (e) { console.error(f.key, e); } });
   formsDirty = false;
 }
-function scheduleForms(){ clearTimeout(formsTimer); formsTimer = setTimeout(buildForms, 260); }
+/* while the fall-away plays, rebuild the forms every ~half second so they visibly fall away too;
+   otherwise wait until the scrubbing stops */
+let lastForms = 0;
+function scheduleForms(){
+  clearTimeout(formsTimer);
+  const now = performance.now();
+  if (typeof fallAnim !== "undefined" && fallAnim && now - lastForms > 480){ lastForms = now; buildForms(); return; }
+  formsTimer = setTimeout(() => { lastForms = performance.now(); buildForms(); }, 260);
+}
 /* render one form (flat or 3D) into any canvas, without touching the forms on the page */
 function renderStudyTo(key, canvas){
   if (FLAT[key]){ FLAT[key][1](canvas); return true; }
@@ -1426,7 +1612,7 @@ function sizeInspector(){
 function openInspector(key){
   const f = FORM_BY[key];
   insp = { key, rx: ROT[key][0], ry: ROT[key][1], spin: !reduceMotion, dragging: false, last: null };
-  $("#inFam").textContent = f.fam; $("#inTitle").textContent = f.title; $("#inRule").textContent = f.rule; $("#inMake").textContent = "Make: " + f.make;
+  $("#inFam").textContent = f.fam; $("#inTitle").textContent = f.title; $("#inRule").innerHTML = logicHTML(f); $("#inMake").textContent = "Make: " + f.make;
   const mem = $("#memoryLine").value.trim(); $("#inMemory").textContent = mem ? `“${mem}”` : "";
   const ir = $("#inFocal"); ir.max = N - 1; ir.value = focal; inspReadout();
   $("#inFace").hidden = key !== "shadow";
@@ -1519,11 +1705,11 @@ function drawReadings(){
   if (avgColor.length){ const L = avgColor.map(lumA), mx = Math.max(...L) || 1; bars(lc, L.map(v => v / mx)); }
   if (motionNorm.length) bars(mc, motionNorm);
 }
-window.addEventListener("resize", () => { clearTimeout(drawReadings.t); drawReadings.t = setTimeout(drawReadings, 120); });
+window.addEventListener("resize", () => { clearTimeout(drawReadings.t); drawReadings.t = setTimeout(() => { drawReadings(); drawFilm(); drawWeights(); }, 120); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawReadings());
 function renderFocal(){
   drawKept(); drawHeld(); drawColorLine(); drawForgetting(); drawRings(); drawSeam(); drawAbsence();
-  updateReadout();
+  updateReadout(); drawWeights();
   setStackTargets(false);
   if (stack && stack.layers && !stack.layers.some(l => l.i === focal)) buildStack();
   if (orb) orb.dirty = true;
@@ -1531,7 +1717,7 @@ function renderFocal(){
 function renderAll(play = true){
   analyse();
   range.max = N - 1; range.value = focal;
-  drawStrip(); drawExposure(); drawMotion();
+  drawStrip(); drawExposure(); drawMotion(); drawFilm();
   renderFocal();
   if (window.THREE){ buildStack(); buildOrb(); if (!fr) formsInit(); buildForms(); }
   markSampleChips(); updateKnobs();
@@ -1551,6 +1737,57 @@ range.addEventListener("input", () => {
   queueFocal();
   scheduleForms();
 });
+
+/* ---------- 03 · scrubbing: preview on hover, keep on click or drag ---------- */
+const scrub = $("#scrub"), ghost = $("#ghost"), preview = $("#preview");
+let scrubbing = false;
+const idxAt = e => { const r = scrub.getBoundingClientRect(); return Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - r.left) / r.width) * N))); };
+function setFocal(i){ if (i === focal) return; focal = i; range.value = i; queueFocal(); scheduleForms(); }
+function showPreview(i){
+  const r = scrub.getBoundingClientRect(), pw = W >= H ? 220 : 130, px = ((i + 0.5) / N) * r.width;
+  ghost.hidden = false; ghost.style.left = `${((i + 0.5) / N) * 100}%`;
+  preview.hidden = false; preview.style.width = `${pw}px`;
+  preview.style.left = `${Math.max(0, Math.min(r.width - pw, px - pw / 2))}px`;
+  const pc = $("#previewCanvas"); pc.width = W; pc.height = H; pc.getContext("2d").drawImage(frameCanvas(i), 0, 0);
+  $("#previewTime").textContent = `${(((i + 0.5) / N) * duration).toFixed(1)} s`;
+  $("#previewFrame").textContent = i === focal ? "Kept" : `Frame ${pad2(i + 1)} / ${N}`;
+}
+function hidePreview(){ ghost.hidden = true; preview.hidden = true; }
+scrub.addEventListener("pointerdown", e => {
+  scrubbing = true; scrub.setPointerCapture(e.pointerId); range.focus({ preventScroll: true });
+  const i = idxAt(e); setFocal(i); showPreview(i);
+});
+scrub.addEventListener("pointermove", e => { const i = idxAt(e); if (scrubbing) setFocal(i); showPreview(i); });
+scrub.addEventListener("pointerup", e => { scrubbing = false; if (e.pointerType !== "mouse") hidePreview(); else showPreview(idxAt(e)); });
+scrub.addEventListener("pointercancel", () => { scrubbing = false; hidePreview(); });
+scrub.addEventListener("pointerleave", () => { if (!scrubbing) hidePreview(); });
+$("#prevF").addEventListener("click", () => setFocal(Math.max(0, focal - 1)));
+$("#nextF").addEventListener("click", () => setFocal(Math.min(N - 1, focal + 1)));
+/* a filmstrip of real frames above the color strip, so you can see what you are choosing */
+function drawFilm(){
+  const c = $("#filmCanvas"); if (!c || !frames.length || !c.getBoundingClientRect().width) return;
+  const d = sizeTo(c), g = c.getContext("2d"), th = c.height, n = Math.max(1, Math.floor(c.width / Math.max(8, th * W / H))), cw = c.width / n;
+  g.clearRect(0, 0, c.width, th);
+  for (let t = 0; t < n; t++){
+    const i = Math.min(N - 1, Math.floor(((t + 0.5) / n) * N)), ia = W / H, ca = cw / th;
+    let sw = W, sh = H, sx = 0, sy = 0;
+    if (ia > ca){ sw = H * ca; sx = (W - sw) / 2; } else { sh = W / ca; sy = (H - sh) / 2; }
+    g.drawImage(frameCanvas(i), sx, sy, sw, sh, t * cw, 0, cw - d, th);
+  }
+}
+/* 04 · how much of each frame stays: the rule every form follows, drawn once */
+function drawWeights(){
+  const c = $("#weightCanvas"); if (!c || !avgColor.length || !c.getBoundingClientRect().width) return;
+  const d = sizeTo(c), g = c.getContext("2d"), bw = c.width / N, m = meanArr();
+  const yel = getComputedStyle(document.documentElement).getPropertyValue("--yellow").trim() || "#F2CF1D";
+  g.clearRect(0, 0, c.width, c.height);
+  for (let i = 0; i < N; i++){
+    const x = Math.floor(i * bw) + d, w = Math.max(d, Math.ceil(bw) - 2 * d), full = c.height - 6 * d, h = Math.max(2 * d, nearness(i, 6) * full);
+    g.fillStyle = "#171717"; g.fillRect(x, 6 * d, w, full);
+    g.fillStyle = rgb(fadeA(i, 6, m)); g.fillRect(x, c.height - h, w, h);
+    if (i === focal || (endToo && i === N - 1)){ g.fillStyle = yel; g.fillRect(x, 0, w, 3 * d); }
+  }
+}
 
 /* ---------- watch it fall away ---------- */
 const spreadFrom = v => Math.pow(2, (v - 40) / 30);
@@ -1656,7 +1893,7 @@ document.querySelectorAll(".study .save").forEach(btn => btn.addEventListener("c
 async function contactSheet(only){
   const css = getComputedStyle(document.documentElement);
   const paper = css.getPropertyValue("--paper").trim() || "#E7EAEC", ink = css.getPropertyValue("--ink").trim() || "#1A1C1E", soft = css.getPropertyValue("--soft").trim() || "#5B6165";
-  const figs = [...document.querySelectorAll(".study")].filter(f => !only || only.has(f.dataset.key)).map(f => ({ c: f.querySelector("canvas.out"), title: f.querySelector("h3").textContent })).filter(x => x.c && x.c.width);
+  const figs = [...document.querySelectorAll(".study")].filter(f => !only || only.has(f.dataset.key)).map(f => ({ c: f.querySelector("canvas.out"), title: f.querySelector("h3").firstChild.textContent })).filter(x => x.c && x.c.width);
   const colW = 560, pad = 56, gap = 40, labelH = 46, headH = 120, cols = 2;
   const cells = figs.map(x => ({ ...x, h: Math.round(colW * x.c.height / x.c.width) }));
   const rows = []; for (let k = 0; k < cells.length; k += cols) rows.push(cells.slice(k, k + cols));

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shape of Memory · Prototype 2 · Process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Process frames, one per phase of the brief. Each frame is a 1920 x 1080 artboard,
+   scaled to fit on screen; ?frame=n shows one frame at full size for export. */
+:root{
+  --bg:#0B0B0B; --ink:#ECECE6; --body:#CFCFC9; --soft:#8E8E89; --faint:#5A5A55; --line:#232323; --rule:#3A3A38;
+  --pink:#E8458B; --blue:#2E9BDB; --yellow:#F2CF1D; --orange:#F08A24; --red:#E2452B; --teal:#33C2B0;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --voice:Georgia,"Times New Roman",serif;
+  --s:.5;
+}
+*{box-sizing:border-box}
+body{margin:0; background:#050505; color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums}
+.top{max-width:1280px; margin:0 auto; padding:28px 32px 6px; display:flex; justify-content:space-between; align-items:baseline; gap:20px; flex-wrap:wrap}
+.top h1{font:500 28px/1 var(--sans); letter-spacing:-.02em; margin:0}
+.top p{margin:0; font:10.5px/1.5 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--soft)}
+.deck{display:flex; flex-direction:column; align-items:center; gap:36px; padding:28px 0 64px}
+.fwrap{width:calc(1920px * var(--s)); height:calc(1080px * var(--s)); position:relative; flex:none}
+body.solo{background:var(--bg)}
+body.solo .top{display:none}
+body.solo .deck{padding:0; gap:0}
+body.solo .fwrap{--s:1}
+body.solo .fwrap:not(.on){display:none}
+
+.frame{position:absolute; left:0; top:0; width:1920px; height:1080px; transform:scale(var(--s)); transform-origin:0 0;
+  background:var(--bg); overflow:hidden; padding:40px 64px 34px; display:grid; grid-template-rows:auto minmax(0,1fr) auto}
+.mono,.fbar,.ffoot,.lab,.due,.asks li,figcaption,.tag,.tbl th,.step b,.wk b,.mini,.chk li::before{font-family:var(--mono); letter-spacing:.06em; text-transform:uppercase; font-weight:400}
+
+.fbar{display:grid; grid-template-columns:1.1fr 1.1fr 1fr 1fr .8fr; gap:24px; padding-bottom:10px; border-bottom:1px solid var(--rule); font-size:11px; color:var(--soft)}
+.fbar b{display:block; color:var(--ink); font-weight:400; margin-top:3px}
+.fbar span:last-child{text-align:right}
+.fbar .st{color:var(--acc)}
+.ffoot{display:grid; grid-template-columns:1fr 1fr 1fr; padding-top:9px; border-top:1px solid var(--line); font-size:10.5px; color:var(--faint)}
+.ffoot span:nth-child(2){text-align:center}
+.ffoot span:last-child{text-align:right; color:var(--soft)}
+
+.fbody{display:grid; grid-template-columns:340px minmax(0,1fr); gap:54px; padding:28px 0 24px; min-height:0}
+.side{display:flex; flex-direction:column; min-height:0}
+.side .num{font:500 150px/.78 var(--sans); letter-spacing:-.06em; color:var(--acc); margin:0}
+.side h1{font:500 58px/.95 var(--sans); letter-spacing:-.035em; margin:22px 0 10px}
+.due{font-size:11px; color:var(--soft)}
+.due b{color:var(--acc); font-weight:400}
+.side .lede{font-size:17px; line-height:1.45; margin:22px 0 24px; color:var(--ink)}
+.side .lede.voice{font-family:var(--voice); font-style:italic; font-size:21px; line-height:1.35}
+.asks{list-style:none; margin:auto 0 0; padding:0; border-top:1px solid var(--line)}
+.asks li{font-size:11px; color:var(--soft); padding:7px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between}
+.asks li i{font-style:normal; color:var(--acc)}
+.asks .head{color:var(--faint)}
+
+.main{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:22px 26px; align-content:start; min-height:0}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}
+.cell{min-width:0}
+.lab{display:flex; gap:10px; align-items:baseline; font-size:11px; color:var(--soft); padding-top:9px; border-top:1px solid var(--rule); margin-bottom:9px}
+.lab i{font-style:normal; color:var(--acc)}
+.lab em{font-style:normal; margin-left:auto; color:var(--faint)}
+.cell p{margin:0 0 7px; font-size:14.5px; line-height:1.45; color:var(--body)}
+.cell p b,.cell li b{color:var(--ink); font-weight:500}
+.cell ul{margin:0; padding:0; list-style:none}
+.cell li{font-size:14px; line-height:1.4; padding:6px 0; border-bottom:1px solid var(--line); color:var(--body)}
+.cell li:last-child{border-bottom:none}
+.to{color:var(--acc)}
+.voiceq{font-family:var(--voice); font-style:italic; font-size:16.5px; line-height:1.4; color:var(--ink); margin:0 0 4px}
+.who{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); margin:0 0 12px}
+.big{font:500 24px/1.2 var(--sans); letter-spacing:-.015em; color:var(--ink); margin:0}
+.mini,.cell p.mini{font-size:10px; line-height:1.45; color:var(--faint)}
+.cell p.who{font-size:10.5px; line-height:1.5; color:var(--soft)}
+.cell p.voiceq{font-size:16.5px}
+figure{margin:0}
+.shot img{width:100%; display:block; border:1px solid var(--line); object-fit:cover; object-position:top}
+figcaption{font-size:10px; color:var(--soft); margin-top:7px; line-height:1.4}
+figcaption b{color:var(--ink); font-weight:400}
+
+/* frame 1 */
+.pairs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 22px}
+.pair{border-left:1px solid var(--line); padding-left:12px}
+.pair s{display:block; font-size:12.5px; line-height:1.35; color:var(--faint); text-decoration-color:var(--faint); margin-bottom:8px}
+.pair span{display:block; font-size:14px; line-height:1.35; color:var(--ink)}
+.prompt .big{font-size:15px; font-weight:500; margin:0 0 5px}
+svg{display:block}
+
+/* frame 2 */
+.tbl{width:100%; border-collapse:collapse; font-size:13px; line-height:1.35}
+.tbl th{font-size:10px; color:var(--soft); text-align:left; padding:0 14px 7px 0; border-bottom:1px solid var(--rule)}
+.tbl td{padding:7px 14px 7px 0; border-bottom:1px solid var(--line); vertical-align:top; color:var(--body)}
+.tbl td:first-child{color:var(--ink)}
+.tbl td i{font-family:var(--voice)}
+.tbl .n{font-family:var(--mono); font-size:10.5px; color:var(--acc); white-space:nowrap}
+.finding{border-top:1px solid var(--line); padding-top:8px}
+.finding h3{font:500 15px/1.25 var(--sans); margin:0 0 4px; color:var(--ink)}
+.finding p{font-size:13.5px}
+.finding .src{font-family:var(--mono); font-size:10px; letter-spacing:.04em; color:var(--faint); text-transform:uppercase}
+.position{font-family:var(--voice); font-style:italic; font-size:24px; line-height:1.3; color:var(--ink); margin:0}
+
+/* frame 3 */
+.flow{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; position:relative}
+.step{border:1px solid var(--rule); padding:10px 12px 12px; position:relative; min-height:118px}
+.step b{display:block; font-size:10.5px; color:var(--acc); margin-bottom:8px}
+.step strong{display:block; font:500 16px/1.2 var(--sans); color:var(--ink); margin-bottom:6px}
+.step span{font-size:13px; line-height:1.35; color:var(--body)}
+.step:not(:last-child)::after{content:""; position:absolute; right:-15px; top:50%; width:15px; height:1px; background:var(--acc)}
+.branch{margin-top:12px; display:flex; gap:14px; align-items:center; font-size:13.5px; color:var(--body)}
+.branch .tag{font-size:10.5px; color:var(--bg); background:var(--acc); padding:4px 8px}
+.pagemap{display:flex; margin-top:16px; border:1px solid var(--line)}
+.pagemap div{flex:1; padding:8px 10px; border-right:1px solid var(--line); font-size:12.5px; line-height:1.3; color:var(--body)}
+.pagemap div:last-child{border-right:none}
+.pagemap .mono{display:block; font-size:9.5px; color:var(--soft); margin-bottom:4px}
+.weeks{display:grid; gap:0}
+.wk{display:grid; grid-template-columns:150px 1fr 74px; gap:14px; padding:8px 0; border-bottom:1px solid var(--line); align-items:baseline; font-size:13.5px; line-height:1.35; color:var(--body)}
+.wk b{font-size:10.5px; color:var(--ink)}
+.wk b small{display:block; color:var(--soft); font-size:10px; margin-top:2px}
+.wk .stt{font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; text-align:right; color:var(--soft)}
+.wk.now{background:linear-gradient(90deg, color-mix(in srgb, var(--acc) 14%, transparent), transparent 70%)}
+.wk.now .stt{color:var(--acc)}
+.refs li{display:grid; grid-template-columns:54px 1fr; gap:8px}
+.refs li .mono{font-size:10px; color:var(--acc); padding-top:2px}
+
+/* frame 4 */
+.stages{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px}
+.stage .shot img{height:168px}
+.stage h3{font:500 15px/1.2 var(--sans); margin:10px 0 5px; color:var(--ink)}
+.stage h3 .mono{font-size:10px; color:var(--acc); margin-right:8px}
+.stage p{font-size:13px; line-height:1.4; color:var(--body); margin:0}
+.verbs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; border:1px solid var(--line); padding:6px 10px; height:168px; align-content:start}
+.verbs div{display:flex; gap:8px; align-items:baseline; font-size:12px; line-height:1.55; color:var(--body); white-space:nowrap; overflow:hidden}
+.verbs i{width:7px; height:7px; flex:none; display:inline-block; transform:translateY(-1px)}
+.verbs em{font-style:italic; font-family:var(--voice); color:var(--ink)}
+.spec div{display:flex; justify-content:space-between; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); gap:10px}
+.spec .mono{font-size:10px; color:var(--soft)}
+.sw{display:flex; gap:0; margin:4px 0 10px}
+.sw i{flex:1; height:30px}
+.sw + p{font-size:13px}
+.samples li{display:grid; grid-template-columns:1fr auto; gap:10px; font-size:13.5px}
+.samples li .mono{font-size:10px; color:var(--soft); padding-top:2px}
+
+/* frame 5 */
+.days{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px}
+.day{border-top:2px solid var(--acc); padding-top:8px}
+.day b{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); margin-bottom:6px; font-weight:400}
+.day b small{color:var(--soft); margin-left:6px; font-size:10px}
+.day p{font-size:13.5px; line-height:1.4; margin:0}
+.chk li{display:grid; grid-template-columns:22px 1fr; font-size:13.5px}
+.chk li::before{content:"□"; color:var(--acc); font-size:13px}
+.chk li.done::before{content:"■"}
+.q li{display:grid; grid-template-columns:26px 1fr; gap:6px}
+.q li .mono{font-size:10.5px; color:var(--acc)}
+.q li small{display:block; color:var(--soft); font-size:12.5px; margin-top:3px}
+.lock li{display:grid; grid-template-columns:86px 1fr; gap:10px; font-size:13.5px}
+.lock li .mono{font-size:10px; padding-top:2px}
+.lock .y{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The Shape of Memory · Process</h1>
+  <p>Prototype 2 · five frames, one per phase of the brief · 1920 × 1080 each · PNGs in process/frames</p>
+</header>
+
+<main class="deck">
+
+<!-- ====================================================== 01 PROPOSAL -->
+<div class="fwrap" data-n="1"><section class="frame" style="--acc:var(--blue)">
+  <header class="fbar">
+    <span>Project<b>The Shape of Memory</b></span>
+    <span>Prototype 2<b>Keyaa Kapadia</b></span>
+    <span>Phase<b>01 of 05 · Proposal</b></span>
+    <span>Due<b>Fri 10/30</b></span>
+    <span>Status<b class="st">Done</b></span>
+  </header>
+  <div class="fbody">
+    <aside class="side">
+      <p class="num">01</p>
+      <h1>Proposal</h1>
+      <p class="due">Due Fri 10/30 · <b>Done</b> · revised after feedback</p>
+      <p class="lede">The starting point was a website that turns a video into a shape. Feedback from Joe and Dinah asked two questions, what memories and how the shape is decided, and both changed the project.</p>
+      <ul class="asks">
+        <li class="head">The brief asks <i>6 prompts</i></li>
+        <li>Deliverable <i>1.1</i></li><li>Intention <i>1.2</i></li><li>Outcome <i>1.3</i></li>
+        <li>Medium <i>1.4</i></li><li>Audience <i>1.5</i></li><li>Context <i>1.6</i></li>
+      </ul>
+    </aside>
+    <div class="main">
+      <div class="cell c4">
+        <div class="lab"><i>A</i>Initial iteration<em>10/30</em></div>
+        <ul>
+          <li>A website where people upload a video and turn the moment into a shape to explore.</li>
+          <li>Frames stack into a 3D object: aspect ratio sets its proportions, length sets its depth.</li>
+          <li>One image made by averaging every frame, like a long exposure.</li>
+          <li>Rotate the object and move through its layers.</li>
+          <li><b>Constraint: intensify.</b> The whole video in one form, using only its own imagery and color.</li>
+        </ul>
+      </div>
+      <div class="cell c5">
+        <div class="lab"><i>B</i>Feedback<em>Joe Marianek · Dinah Fried</em></div>
+        <p class="voiceq">“What kind of videos are you asking people to share? How do you prompt them to select a memory?”</p>
+        <p class="who">Question 1 · what memories <span class="to">→</span> <span style="color:var(--ink)">memory first: think of it, then find the video</span></p>
+        <p class="voiceq">“How do you determine the shape?”</p>
+        <p class="who">Question 2 · the shape <span class="to">→</span> <span style="color:var(--ink)">by the one second the person chooses</span></p>
+        <p class="voiceq">“‘The Shape of Memory’ is a good thesis title too.”</p>
+        <p class="who" style="margin:0">Joe · the title stays</p>
+      </div>
+      <div class="cell c3">
+        <div class="lab"><i>C</i>How the shape is decided</div>
+        <svg id="dg-before" width="100%" height="64"></svg>
+        <p class="mini" style="margin:6px 0 14px">Before · every frame equal · length sets depth</p>
+        <svg id="dg-after" width="100%" height="64"></svg>
+        <p class="mini" style="margin:6px 0 0">Now · one chosen second · the rest falls away</p>
+      </div>
+
+      <div class="cell c4 prompt"><div class="lab"><i>1.1</i>Deliverable</div>
+        <p>A website: name a memory, upload the video that holds it, and choose the one second that <i>is</i> the memory. It returns <b>8 flat studies, 2 turnable studies and 13 forms</b> built around that second, saved as images now and prints or objects later.</p></div>
+      <div class="cell c4 prompt"><div class="lab"><i>1.2</i>Intention</div>
+        <p>A camera remembers every frame evenly. Memory doesn’t: we keep one moment and the rest blurs into a feeling. The project makes that gap visible. <b>Averaging stands in for forgetting; choosing a second stands in for remembering.</b></p></div>
+      <div class="cell c4 prompt"><div class="lab"><i>1.3</i>Outcome</div>
+        <p>People see a memory as a shape decided by what they chose to keep, not by the file. Over time the results become <b>an archive of kept moments</b>, and a way to talk about why that second mattered.</p></div>
+      <div class="cell c4 prompt"><div class="lab"><i>1.4</i>Medium</div>
+        <p>A browser tool (HTML, Canvas, three.js) that reads 96 frames <b>on the person’s own device</b>; nothing is uploaded. Outputs: image studies and contact sheets now; prints and one made object next.</p></div>
+      <div class="cell c4 prompt"><div class="lab"><i>1.5</i>Audience</div>
+        <p>Anyone holding a video of a moment they want to keep: family, friends, trips, concerts, everyday moments. <b>First test: my own videos, then classmates’</b>, across different emotions.</p></div>
+      <div class="cell c4 prompt"><div class="lab"><i>1.6</i>Context</div>
+        <p>Met as a link on a phone or laptop, in critique as printed sheets, and at home as a kept object. Part of my theme, <b>Making the Ephemeral Permanent</b>, and a counterpart to Residue (Prototype 1).</p></div>
+
+      <div class="cell c12">
+        <div class="lab"><i>D</i>What changed after feedback<em>before → now</em></div>
+        <div class="pairs">
+          <div class="pair"><s>Video first</s><span>Memory first, named in one line</span></div>
+          <div class="pair"><s>Length sets depth</s><span>One chosen second sets the shape</span></div>
+          <div class="pair"><s>Aspect sets proportions</s><span>Every video becomes 96 frames: same size, any length</span></div>
+          <div class="pair"><s>One averaged image</s><span>Averaging is forgetting; the kept second escapes it</span></div>
+          <div class="pair"><s>Move through layers</s><span>Watch it fall away: the camera’s version to yours</span></div>
+        </div>
+      </div>
+      <div class="cell c5">
+        <div class="lab"><i>E</i>The prompt participants get<em>answers question 1</em></div>
+        <p class="voiceq" style="font-size:19px">“Think of a memory you’d want to keep. Find the video that holds it. Name it in one line, then choose the one second that is the memory.”</p>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>F</i>What memories</div>
+        <p>Any memory someone wants to hold onto, as long as a video of it exists: family, friends, trips, concerts, ordinary days. The test set asks for <b>different emotions</b>, so the shapes can be compared.</p>
+      </div>
+      <div class="cell c3">
+        <div class="lab"><i>G</i>What makes it meaningful</div>
+        <p>The person decides. They name it and choose the second; <b>the file only supplies the colors.</b></p>
+      </div>
+    </div>
+  </div>
+  <footer class="ffoot"><span>Making the Ephemeral Permanent</span><span>Built from the video’s own frames and colors only</span><span>01 / 05</span></footer>
+</section></div>
+
+<!-- ====================================================== 02 RESEARCH -->
+<div class="fwrap" data-n="2"><section class="frame" style="--acc:var(--pink)">
+  <header class="fbar">
+    <span>Project<b>The Shape of Memory</b></span>
+    <span>Prototype 2<b>Keyaa Kapadia</b></span>
+    <span>Phase<b>02 of 05 · Research</b></span>
+    <span>Due<b>Fri 11/6</b></span>
+    <span>Status<b class="st">Done</b></span>
+  </header>
+  <div class="fbody">
+    <aside class="side">
+      <p class="num">02</p>
+      <h1>Research</h1>
+      <p class="due">Due Fri 11/6 · <b>Done</b></p>
+      <p class="lede">Setting the context: what psychology says about how memory differs from a recording, whose voices matter, and which artists already work with averaged or sliced time.</p>
+      <p class="lede voice" style="margin-top:0">They all average or slice time evenly. Here, one second, chosen by a person, escapes the averaging.</p>
+      <ul class="asks">
+        <li class="head">The brief asks <i>3 prompts</i></li>
+        <li>Subject matter <i>2.1</i></li><li>People / audience <i>2.2</i></li><li>Projects / texts <i>2.3</i></li>
+      </ul>
+    </aside>
+    <div class="main">
+      <div class="cell c8">
+        <div class="lab"><i>2.1</i>Subject matter · memory is not a recording</div>
+        <div class="main" style="grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 26px">
+          <div class="finding"><h3>Peak-end rule</h3><p>We judge an experience by its most intense moment and how it ends, not by its average.</p><p class="src">Kahneman et al., 1993 <span class="to">→</span> the one kept second; “keep the ending too”</p></div>
+          <div class="finding"><h3>Duration neglect</h3><p>How long something lasted barely changes how we remember it.</p><p class="src">Fredrickson &amp; Kahneman, 1993 <span class="to">→</span> length never sets the size: every video is 96 frames</p></div>
+          <div class="finding"><h3>Photo-taking impairment</h3><p>Photographing things can make us remember them less. Recording is not remembering.</p><p class="src">Henkel, 2014 <span class="to">→</span> memory first: name it before choosing the file</p></div>
+          <div class="finding"><h3>Reconsolidation</h3><p>A memory is rebuilt each time it is recalled, so recalling it changes it.</p><p class="src">Nader, Schafe &amp; LeDoux, 2000 <span class="to">→</span> forms that wear, fold and erode with distance</p></div>
+        </div>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>2.2</i>People / audience · whose voices matter</div>
+        <ul>
+          <li><b>The rememberer.</b> The person who chooses the second is the authority on the memory, not the file. Their one-line name is part of the work.</li>
+          <li><b>Participants.</b> Me, then 4–5 classmates, one video each across emotions: joy, calm, excitement, quiet, loss.</li>
+          <li><b>Viewers.</b> People who see someone else’s form without the video. The blind test asks if they can find the kept second.</li>
+          <li><b>Privacy.</b> Footage never leaves the device; the person decides what is kept or shared.</li>
+        </ul>
+      </div>
+      <div class="cell c12">
+        <div class="lab"><i>2.3</i>Projects / texts · precedents<em>what I take · where I differ</em></div>
+        <table class="tbl">
+          <tr><th style="width:27%">Work</th><th style="width:28%">What it does</th><th style="width:17%">What I take</th><th>Where I differ</th></tr>
+          <tr><td>Hiroshi Sugimoto, <i>Theaters</i> (1976–)</td><td>A whole film exposed onto one photograph; the screen burns white.</td><td><span class="n">01</span> Exposure</td><td>Every frame counts the same; nothing is chosen.</td></tr>
+          <tr><td>Jim Campbell, <i>Illuminated Average #1: Hitchcock’s Psycho</i> (2000)</td><td>Every frame of a film averaged into one image.</td><td><span class="n">01–02</span> Exposure, Held second</td><td>The average is the end point there; here it is where forgetting goes.</td></tr>
+          <tr><td>Jason Salavon, <i>The Top Grossing Film of All Time, 1 x 1</i> (2000)</td><td>Each frame of <i>Titanic</i> reduced to its average color, in a grid.</td><td><span class="n">03</span> Color line</td><td>An even grid; here one line stands full height.</td></tr>
+          <tr><td>Daniel Crooks, <i>Time Slice</i> series</td><td>Video sliced so that time spreads out into space.</td><td><span class="n">06 · 09</span> Seam, Stack</td><td>Even slices; here the slice opens to the full frame at the second.</td></tr>
+          <tr><td>Golan Levin, <i>An Informal Catalogue of Slit-Scan Video Artworks</i> (2005)</td><td>A history of turning time into space.</td><td><span class="n">06 · 22</span> Seam, Ribbon</td><td>A reference for the technique, not the meaning.</td></tr>
+          <tr><td>Daniel Kahneman, <i>Thinking, Fast and Slow</i> (2011)</td><td>The experiencing self and the remembering self.</td><td>The premise</td><td>Turns the idea into something you can hold.</td></tr>
+          <tr><td>Keyaa Kapadia, <i>Residue</i> (Prototype 1)</td><td>My own traces, left behind without choosing, as a book.</td><td>The theme</td><td>Here people actively choose what to keep.</td></tr>
+        </table>
+      </div>
+      <div class="cell c12">
+        <div class="lab"><i>2.4</i>Timeline of the precedents</div>
+        <svg id="timeline" width="100%" height="96"></svg>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>2.5</i>Questions the research raised</div>
+        <p><b>Is one second enough?</b> The peak-end rule says the ending counts too. That is the “keep the ending” option, to test.</p>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>&nbsp;</i>&nbsp;</div>
+        <p><b>Does the camera’s average help or hurt?</b> If recording weakens memory, showing the even version beside yours might too.</p>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>&nbsp;</i>&nbsp;</div>
+        <p><b>Who is the form for?</b> A cue for the person who remembers, or a picture for a stranger. The blind test measures the second; the memory line carries the rest.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="ffoot"><span>Making the Ephemeral Permanent</span><span>Built from the video’s own frames and colors only</span><span>02 / 05</span></footer>
+</section></div>
+
+<!-- ====================================================== 03 SCHEMATIC DESIGN -->
+<div class="fwrap" data-n="3"><section class="frame" style="--acc:var(--yellow)">
+  <header class="fbar">
+    <span>Project<b>The Shape of Memory</b></span>
+    <span>Prototype 2<b>Keyaa Kapadia</b></span>
+    <span>Phase<b>03 of 05 · Schematic design</b></span>
+    <span>Due<b>Fri 11/6</b></span>
+    <span>Status<b class="st">Done</b></span>
+  </header>
+  <div class="fbody">
+    <aside class="side">
+      <p class="num">03</p>
+      <h1>Schematic design</h1>
+      <p class="due">Due Fri 11/6 · <b>Done</b></p>
+      <div class="lab" style="margin-top:22px"><i>3.1</i>Project definition</div>
+      <p class="lede voice" style="margin-top:0">A website that lets someone turn the video of a memory into shapes built around the one second they choose, to keep as images, prints and objects.</p>
+      <ul class="asks">
+        <li class="head">The brief asks <i>6 prompts</i></li>
+        <li>Project definition <i>3.1</i></li><li>Content <i>3.2</i></li><li>Outline <i>3.3</i></li>
+        <li>Process <i>3.4</i></li><li>Reference <i>3.5</i></li><li>Exploratory <i>3.6</i></li>
+      </ul>
+    </aside>
+    <div class="main">
+      <div class="cell c8">
+        <div class="lab"><i>3.3</i>Outline · how a person moves through it</div>
+        <div class="flow">
+          <div class="step"><b>01</b><strong>Think of a memory</strong><span>Name it in one line, before any video.</span></div>
+          <div class="step"><b>02</b><strong>Find the video</strong><span>Upload it; 96 frames are read on the device.</span></div>
+          <div class="step"><b>03</b><strong>Choose the second</strong><span>Drag through the video’s colors to the moment.</span></div>
+          <div class="step"><b>04</b><strong>Watch it fall away</strong><span>The camera’s version turns into yours.</span></div>
+          <div class="step"><b>05</b><strong>Keep it</strong><span>Save images and a contact sheet.</span></div>
+        </div>
+        <div class="branch"><span class="tag">Test set</span>Add the memory to a set of 5–6 · compare one form across memories · blind test · shortlist the 3–4 that work</div>
+        <div class="pagemap">
+          <div><span class="mono">Page</span>The kept frame + the memory line</div>
+          <div><span class="mono">Strip</span>The second you’d keep</div>
+          <div><span class="mono">Controls</span>Watch it fall away</div>
+          <div><span class="mono">A · 01–08</span>Flat studies</div>
+          <div><span class="mono">B · 09–10</span>In three dimensions</div>
+          <div><span class="mono">C · 11–23</span>Forms, 6 families</div>
+          <div><span class="mono">D</span>Test set</div>
+        </div>
+      </div>
+      <div class="cell c4">
+        <div class="lab"><i>3.2</i>Content</div>
+        <ul>
+          <li><b>Written.</b> The memory line; a caption per form (time, your second, forgetting); the shape logic; process notes.</li>
+          <li><b>Visual.</b> 8 flat studies, the Stack and the Orb, 13 forms in 6 families, contact sheets, generated samples.</li>
+          <li><b>Data.</b> 96 frames × 4 readings: average color, colors left to right, brightness, change. Plus each frame’s distance from the kept second.</li>
+        </ul>
+      </div>
+
+      <div class="cell c7">
+        <div class="lab"><i>3.4</i>Process · schedule<em>today: Fri 11/13</em></div>
+        <div class="weeks">
+          <div class="wk"><b>Week 1<small>Oct 26 – 30</small></b><span>Proposal: initial iteration; feedback from Joe and Dinah.</span><span class="stt">Done</span></div>
+          <div class="wk"><b>Week 2<small>Nov 2 – 6</small></b><span>Research and schematic: memory research, precedents, memory-first rewrite, first form studies.</span><span class="stt">Done</span></div>
+          <div class="wk now"><b>Week 3<small>Nov 9 – 13</small></b><span>Design development: draft 1 (fall away, samples, test set), draft 2 (visual system), shape logic.</span><span class="stt">Now</span></div>
+          <div class="wk"><b>Week 4<small>Nov 16 – 20</small></b><span>Production: draft 3, real test set, pick 3–4 forms, prints, rough final.</span><span class="stt">Next</span></div>
+        </div>
+      </div>
+      <div class="cell c5">
+        <div class="lab"><i>3.5</i>Reference · what the look borrows</div>
+        <ul class="refs">
+          <li><span class="mono">Ref 1</span><span>Printed data poster: spectral bars over a gradient landscape, hairline annotations.</span></li>
+          <li><span class="mono">Ref 2</span><span>Generative panels: index numbers, barcode stripes of saturated color.</span></li>
+          <li><span class="mono">Ref 3</span><span>Isometric infographic: color-coded categories on black.</span></li>
+          <li><span class="mono">P1</span><span>Residue: Helvetica Neue, Georgia italic as the person’s voice.</span></li>
+        </ul>
+      </div>
+      <div class="cell c12">
+        <div class="lab"><i>3.6</i>Exploratory · rough first visualizations<em>iteration 0, before feedback was built in</em></div>
+        <div class="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <figure class="shot"><img src="img/d0-hero.png" alt="The first page: the kept frame and the strip" style="height:200px"><figcaption><b>The page.</b> The kept frame large, the memory line, one generated concert.</figcaption></figure>
+          <figure class="shot"><img src="img/d0-flat.png" alt="The first flat studies" style="height:200px"><figcaption><b>Flat studies.</b> Exposure, Held second, Color line, Forgetting, Rings.</figcaption></figure>
+          <figure class="shot"><img src="img/d0-forms.png" alt="The first forms: Vessel and Hourglass" style="height:200px; object-position:0 18%"><figcaption><b>Forms it could take.</b> First Vessel and Hourglass, before the shape logic.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="ffoot"><span>Making the Ephemeral Permanent</span><span>Built from the video’s own frames and colors only</span><span>03 / 05</span></footer>
+</section></div>
+
+<!-- ====================================================== 04 DESIGN DEVELOPMENT -->
+<div class="fwrap" data-n="4"><section class="frame" style="--acc:var(--orange)">
+  <header class="fbar">
+    <span>Project<b>The Shape of Memory</b></span>
+    <span>Prototype 2<b>Keyaa Kapadia</b></span>
+    <span>Phase<b>04 of 05 · Design development</b></span>
+    <span>Due<b>Fri 11/13</b></span>
+    <span>Status<b class="st">In progress, due today</b></span>
+  </header>
+  <div class="fbody">
+    <aside class="side">
+      <p class="num">04</p>
+      <h1>Design development</h1>
+      <p class="due">Due Fri 11/13 · <b>In progress</b></p>
+      <p class="lede">Iterating on how it works, how it looks and how each shape is decided, then generating the content to test it.</p>
+      <div class="lab"><i>4.3</i>What the iterations showed</div>
+      <ul class="cell" style="margin:0; padding:0; list-style:none">
+        <li>Four memories made four clearly different vessels: different memories can make different shapes.</li>
+        <li>Dark memories disappeared on black; a lit backdrop behind the 3D forms fixed it.</li>
+        <li>Seven forms ignore the fall-away, so they have no camera’s version yet. That became the shape logic.</li>
+        <li>The light serif page read as a template; the printed-sheet system reads as designed.</li>
+      </ul>
+      <ul class="asks">
+        <li class="head">The brief asks <i>2 prompts</i></li>
+        <li>Design iteration <i>4.1</i></li><li>Content generation <i>4.2</i></li>
+      </ul>
+    </aside>
+    <div class="main">
+      <div class="cell c12">
+        <div class="lab"><i>4.1</i>Design iteration · four rounds<em>0 → 3</em></div>
+        <div class="stages">
+          <div class="stage"><figure class="shot"><img src="img/d0-hero.png" alt="Iteration 0, the light form studies page"></figure>
+            <h3><span class="mono">0</span>Form studies</h3><p>8 flat studies, Stack, Orb, 13 forms. Light page, serif type, one generated concert.</p></div>
+          <div class="stage"><figure class="shot"><img src="img/d1-hero.png" alt="Draft 1, with sample chips and the test set button"></figure>
+            <h3><span class="mono">1</span>Draft 1 · how it works</h3><p>Fall away (camera’s version to yours), how much stays, keep the ending, 4 samples, test set, blind test, shortlist.</p></div>
+          <div class="stage"><figure class="shot"><img src="img/d2-hero.png" alt="Draft 2, the black printed-sheet design"></figure>
+            <h3><span class="mono">2</span>Draft 2 · how it looks</h3><p>Black field, hairlines, numbered 01–23, mono labels, color-coded families, ruler and readings under the strip.</p></div>
+          <div class="stage"><div class="verbs" id="verbs"></div>
+            <h3><span class="mono">3</span>Shape logic · how it’s decided</h3><p>8 rules for every form; one verb of forgetting each; every form gets a camera’s version.</p></div>
+        </div>
+      </div>
+
+      <div class="cell c3">
+        <div class="lab"><i>A</i>Type</div>
+        <div class="spec">
+          <div><span style="font:500 22px var(--sans); letter-spacing:-.02em">Helvetica Neue</span><span class="mono">Titles</span></div>
+          <div><span style="font:400 15px var(--mono)">IBM Plex Mono</span><span class="mono">Labels, data</span></div>
+          <div><span style="font:italic 19px var(--voice)">Georgia italic</span><span class="mono">The person’s voice</span></div>
+        </div>
+      </div>
+      <div class="cell c3">
+        <div class="lab"><i>B</i>Color</div>
+        <div class="sw"><i style="background:#0B0B0B; outline:1px solid var(--rule)"></i><i style="background:var(--ink)"></i><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:var(--orange)"></i><i style="background:var(--red)"></i><i style="background:var(--blue)"></i><i style="background:var(--teal)"></i></div>
+        <p>Black field and off-white ink. Color only for the six families, plus yellow for what you keep.</p>
+      </div>
+      <div class="cell c3">
+        <div class="lab"><i>C</i>Ways of making</div>
+        <p>3D print or ceramic · two printed halves · stacked laser-cut discs · beads on cord · folded paper · resin dome over a print · printed fabric · printed relief · a single light.</p>
+      </div>
+      <div class="cell c3">
+        <div class="lab"><i>4.2</i>Content generation</div>
+        <ul class="samples">
+          <li>Concert, the lights burst <span class="mono">Excited · 12 s</span></li>
+          <li>Dusk at the beach <span class="mono">Calm · 24 s</span></li>
+          <li>Birthday candles, upright <span class="mono">Joy · 16 s</span></li>
+          <li>Rain on the window <span class="mono">Quiet · 20 s</span></li>
+        </ul>
+        <p class="mini" style="margin-top:6px">Generated stand-ins, not footage. Next: 5–6 real videos.</p>
+      </div>
+      <div class="cell c12" style="margin-top:-6px">
+        <figure class="shot"><img src="img/d2-compare.png" alt="The compare view: four vessels for four memories" style="height:300px; object-position:0 13.5%"><figcaption><b>Compare view, draft 2.</b> The same form, Vessel, across the four generated memories: four different shapes.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <footer class="ffoot"><span>Making the Ephemeral Permanent</span><span>Built from the video’s own frames and colors only</span><span>04 / 05</span></footer>
+</section></div>
+
+<!-- ====================================================== 05 DESIGN PRODUCTION -->
+<div class="fwrap" data-n="5"><section class="frame" style="--acc:var(--teal)">
+  <header class="fbar">
+    <span>Project<b>The Shape of Memory</b></span>
+    <span>Prototype 2<b>Keyaa Kapadia</b></span>
+    <span>Phase<b>05 of 05 · Design production</b></span>
+    <span>Due<b>Fri 11/20</b></span>
+    <span>Status<b class="st">Next</b></span>
+  </header>
+  <div class="fbody">
+    <aside class="side">
+      <p class="num">05</p>
+      <h1>Design production</h1>
+      <p class="due">Due Fri 11/20 · <b>Next</b></p>
+      <p class="lede">Lock the system, make the real thing, and finish a full rough draft: real memories, tested forms and one object.</p>
+      <div class="lab"><i>?</i>Still open</div>
+      <ul class="cell" style="margin:0; padding:0; list-style:none">
+        <li>Should the form keep the ending as well as the peak?</li>
+        <li>Should people see the camera’s version beside theirs?</li>
+        <li>How public should the archive be?</li>
+      </ul>
+      <ul class="asks">
+        <li class="head">The brief asks <i>3 prompts</i></li>
+        <li>Final design <i>5.1</i></li><li>Execution <i>5.2</i></li><li>Completion <i>5.3</i></li>
+      </ul>
+    </aside>
+    <div class="main">
+      <div class="cell c5">
+        <div class="lab"><i>5.1</i>Final design · lock in</div>
+        <ul class="lock">
+          <li><span class="mono y">Locked</span><span><b>Visual system</b> from draft 2: black field, hairlines, numbered entries, color-coded families.</span></li>
+          <li><span class="mono y">Locked</span><span><b>The flow:</b> memory first, choose the second, watch it fall away, keep it.</span></li>
+          <li><span class="mono y">Locked</span><span><b>The shape logic</b> as the rule for every form, with captions in one pattern: time, your second, forgetting.</span></li>
+          <li><span class="mono">After test</span><span><b>Which 3–4 forms</b> go forward, and which one becomes an object.</span></li>
+        </ul>
+      </div>
+      <div class="cell c7">
+        <figure class="shot"><img src="img/d2-strip.png" alt="The strip with ruler and readings, and the fall-away controls" style="height:262px; object-position:0 0"><figcaption><b>The core interaction, draft 2.</b> Choosing the second on the strip, with the ruler, light and change readings, and the fall-away controls below.</figcaption></figure>
+      </div>
+
+      <div class="cell c12">
+        <div class="lab"><i>5.2</i>Execution · week of Nov 16</div>
+        <div class="days">
+          <div class="day"><b>Mon<small>11/16</small></b><p><b>Draft 3.</b> Rebuild Hourglass, Geode, Tree rings, Cocoon, Shadow form, Lens and Ripple to the shape logic; fix Vessel, Bead strand, Folded strip.</p></div>
+          <div class="day"><b>Tue<small>11/17</small></b><p><b>Real content.</b> Gather 5–6 of my own videos across emotions; write each memory line; choose each second.</p></div>
+          <div class="day"><b>Wed<small>11/18</small></b><p><b>Test.</b> Blind test with 5 or more people; compare each form across the memories; record misses per form.</p></div>
+          <div class="day"><b>Thu<small>11/19</small></b><p><b>Choose and make.</b> Pick 3–4 forms; print contact sheets; make one physical mock-up.</p></div>
+          <div class="day"><b>Fri<small>11/20</small></b><p><b>Rough final.</b> Publish the link with real memories; finish these frames with results.</p></div>
+        </div>
+      </div>
+
+      <div class="cell c7">
+        <div class="lab"><i>T</i>Test plan · three questions, one measure each</div>
+        <ul class="q">
+          <li><span class="mono">Q1</span><span>Can someone find the kept second without being told?<small>Blind test: the average miss for each form, as a share of the video.</small></span></li>
+          <li><span class="mono">Q2</span><span>Do different memories make clearly different shapes?<small>Compare view: the same form across 5–6 memories, side by side.</small></span></li>
+          <li><span class="mono">Q3</span><span>Which form could become a physical keepsake?<small>Shortlist plus one mock-up, judged by how it reads in the hand.</small></span></li>
+        </ul>
+      </div>
+      <div class="cell c5">
+        <div class="lab"><i>5.3</i>Completion · the rough draft on 11/20</div>
+        <ul class="chk">
+          <li>Working site with real memories, at a link</li>
+          <li>Test set of 5–6 memories across emotions</li>
+          <li>Blind-test results, by form</li>
+          <li>3–4 chosen forms, captioned to the shape logic</li>
+          <li>One physical mock-up</li>
+          <li class="done">Process frames 01–05</li>
+        </ul>
+      </div>
+      <div class="cell c12">
+        <div class="lab"><i>R</i>Risks and fallbacks</div>
+        <div class="main" style="grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 26px">
+          <p><b>Phone videos won’t open.</b> iPhone HEVC files don’t decode in every browser. Fallback: convert to MP4, or run the test in Safari.</p>
+          <p><b>Rebuilding 13 forms takes too long.</b> Rebuild the shortlisted 3–4 first; the rest can follow after 11/20.</p>
+          <p><b>No time to print an object.</b> Fallback: the Folded strip in paper, or Tree rings as laser-cut card discs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="ffoot"><span>Making the Ephemeral Permanent</span><span>Built from the video’s own frames and colors only</span><span>05 / 05</span></footer>
+</section></div>
+
+</main>
+
+<script>
+(function(){
+  /* full-size single frame for export: ?frame=n */
+  const q = new URLSearchParams(location.search), solo = +q.get("frame");
+  if (solo){ document.body.classList.add("solo"); document.querySelector(`.fwrap[data-n="${solo}"]`).classList.add("on"); }
+  const fit = () => { if (!solo) document.documentElement.style.setProperty("--s", Math.min(1, (innerWidth - 48) / 1920)); };
+  fit(); addEventListener("resize", fit);
+
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent && parent.appendChild(e); return e; };
+  /* the spectral ramp from reference 1, used for the bar diagrams */
+  const RAMP = [[91,63,217],[232,69,139],[240,138,36],[242,207,29],[51,194,176]];
+  const ramp = t => { const x = t * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x)), f = x - i, a = RAMP[i], b = RAMP[i + 1];
+    return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`; };
+
+  /* frame 1: how the shape is decided, before and after */
+  const bars = (id, heightOf) => {
+    const s = document.getElementById(id), W = 360, H = 64, n = 48, bw = W / n;
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("preserveAspectRatio", "none");
+    for (let i = 0; i < n; i++){
+      const h = heightOf(i, n) * H;
+      el("rect", { x: i * bw + 0.6, y: H - h, width: bw - 1.2, height: h, fill: ramp(i / (n - 1)) }, s);
+    }
+  };
+  bars("dg-before", () => 0.62);
+  bars("dg-after", (i, n) => { const k = Math.round(n * 0.62), d = i - k; return i === k ? 1 : 0.07 + 0.55 * Math.exp(-(d * d) / 18); });
+
+  /* frame 2: timeline of the precedents */
+  const tl = document.getElementById("timeline"), TW = 1470, TH = 96, y0 = 1970, y1 = 2028, AX = 50;
+  tl.setAttribute("viewBox", `0 0 ${TW} ${TH}`);
+  const X = y => 8 + ((y - y0) / (y1 - y0)) * (TW - 16);
+  el("line", { x1: 0, x2: TW, y1: AX, y2: AX, stroke: "#3A3A38" }, tl);
+  for (let y = 1970; y <= 2025; y += 5){
+    el("line", { x1: X(y), x2: X(y), y1: AX, y2: AX + (y % 10 ? 4 : 8), stroke: "#5A5A55" }, tl);
+    if (y % 10 === 0){ const t = el("text", { x: X(y) + 4, y: AX + 16, fill: "#5A5A55", "font-family": "IBM Plex Mono, monospace", "font-size": 10, "letter-spacing": ".06em" }, tl); t.textContent = y; }
+  }
+  /* lanes: 0 and 1 above the axis, 2 below the decade labels; checked so labels never overlap */
+  const LANE = [12, 31, 90];
+  const EV = [[1976, "Sugimoto · Theaters", 0], [1993, "Kahneman, Fredrickson · peak-end, duration neglect", 0], [2000, "Campbell · Salavon · Nader", 1],
+              [2005, "Levin · slit-scan catalogue", 2], [2011, "Kahneman · Thinking, Fast and Slow", 0], [2014, "Henkel · photo-taking", 1], [2026, "Residue → The Shape of Memory", 2]];
+  EV.forEach(([y, label, lane], k) => {
+    const x = X(y), last = k === EV.length - 1, ty = LANE[lane], below = lane === 2;
+    el("line", { x1: x, x2: x, y1: below ? AX : ty + 4, y2: below ? ty - 11 : AX, stroke: last ? "#E8458B" : "#5A5A55", "stroke-dasharray": last ? "" : "2 2" }, tl);
+    el("rect", { x: x - 3, y: AX - 3, width: 6, height: 6, fill: last ? "#E8458B" : "#ECECE6" }, tl);
+    const t = el("text", { x: last ? x - 6 : x + 6, y: ty, fill: last ? "#E8458B" : "#CFCFC9", "font-family": "IBM Plex Mono, monospace", "font-size": 10.5, "letter-spacing": ".04em", "text-anchor": last ? "end" : "start" }, tl);
+    t.textContent = `${y}  ${label}`;
+  });
+
+  /* frame 4: the shape logic as a legend of verbs */
+  const V = [["Vessel","narrows","yellow"],["Hourglass","settles","yellow"],["Geode","crusts over","pink"],["Tree rings","compresses","pink"],["Cocoon","wraps","pink"],
+             ["Pebble","wears away","orange"],["Terrain","erodes","orange"],["Bead strand","shrinks","red"],["Folded strip","folds","red"],["Shadow form","scatters","blue"],
+             ["Lens","pushed to the edge","blue"],["Ribbon","turns away","teal"],["Ripple","calms","teal"]];
+  document.getElementById("verbs").innerHTML = V.map(([f, v, c]) => `<div><i style="background:var(--${c})"></i>${f} <em>${v}</em></div>`).join("");
+})();
+</script>
+</body>
+</html>
