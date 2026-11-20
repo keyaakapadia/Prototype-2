@@ -20,6 +20,40 @@ Draft 4 answers Friday's critique. Nothing is uploaded. A memory is described in
 
 To go live, deploy the script as a web app and paste its URL into `DATA.endpoint` in `index.html`.
 
+## The grid (current page)
+
+The page is now only the real responses, as a grid of posters. Everyone who agreed to the gallery is in it; anyone who said "No, keep it just for me" is not. Titles appear only with "Yes, with my title".
+
+**Only these answers build a shape**, and they are printed on its poster:
+
+| Answer | What it does |
+|---|---|
+| Colors | what it is made of |
+| Line, and how time moved | the path, and how it is cut |
+| Feeling, how strong, did it change | how it moves and swells |
+| The second: when, what kind of detail, how intense | the one solid thing |
+| Three words | its posture |
+| Weather and sound | the air around it |
+| Touch | its surface |
+| Clarity | how much has turned to dust |
+
+Everything else (when it happened, how often, who, where, light, smell, taste, the record) is held neutral, so the forms differ only where these answers do. Each memory also gets its own version of its line, so seven "slow drifts" don't come out identical.
+
+**Size is how strong the feeling was.** Overwhelming takes a 2×2 block. Each big poster is paired with four small ones, alternating sides, so the grid has no holes in four columns or two. A key fills the last cell.
+
+**The CMS is the Excel sheet.** Export the responses (.xlsx or .csv) and run `python3 "draft 4/cms/sync.py" path/to/file`. It writes `data/cms.js` with consented rows only, the answers above only, and nothing anyone wrote. A `show` column set to "no" hides a row. Answers the form didn't list are read through `FIX` in the script.
+
+## The look
+
+Taken from the reference board (*Being Time*, Refik Anadol's *Renaissance Dreams*, *Evolutionary Medicine*, and seven Pinterest pins of line and particle forms). Four details, pushed hard:
+
+- **Lines and points, never surfaces.** Every reference builds volume from thousands of fine strands or dots that glow where they crowd. The body is now 34 spiralling strands with faint rings across them, added together on black. What has dissolved is dust. **Only the kept second is solid**, so the rule "only the second stays whole" is visible in the material itself.
+- **A black void.** No floor, walls or 3D lighting. The ground, the room and the doorway are dotted, like the *Being Time* cover. Light answers are baked into the lines: the lit side glows, the far side falls off.
+- **Information-board posters**, after Anadol: tick rulers top and bottom, a vertical edge label, the title top right, readouts bottom left, live turn and tilt bottom right. The responses and the test set are poster series.
+- **Scanlines, the yellow block and terminal mono**, after *Being Time*: Barlow Condensed for titles, Share Tech Mono for labels, Instrument Serif italic for the memories themselves.
+
+Left out on purpose: kaleidoscope symmetry (it would overrule the shapes the answers make) and barcode stripes (better kept for a print version).
+
 ## What carried over from draft 3
 
 - **Only the kept second stays whole.** The body opens around it, and everything else fades by distance from it.

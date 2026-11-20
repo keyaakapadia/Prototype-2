@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shape of Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#0B0A09; --ink:#EDE9E1; --soft:#9C978E; --faint:#5F5B55; --rule:#2A2825;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif; color-scheme:dark }
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45; -webkit-font-smoothing:antialiased}
+::selection{background:var(--ink); color:var(--bg)}
+.wrap{padding:28px clamp(14px,2.6vw,40px) 0}
+.top{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:20px 48px; align-items:end; padding-bottom:34px}
+.mark{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(58px,9.6vw,160px); line-height:.84; letter-spacing:-.028em}
+.mark i{font-style:italic; letter-spacing:-.01em}
+.intro{margin:0 0 14px; font-family:var(--serif); font-size:clamp(19px,1.7vw,24px); line-height:1.2; max-width:29ch}
+.meta{margin:0; display:flex; flex-wrap:wrap; gap:4px 18px; color:var(--soft); font-size:12px}
+.meta b{font-weight:500; color:var(--ink)}
+.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:340px; gap:12px}
+.poster{position:relative; overflow:hidden; margin:0; background:#04050a; touch-action:pan-y; cursor:grab}
+.poster:active{cursor:grabbing}
+.poster.big{grid-column:span 2; grid-row:span 2}
+.poster canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.cap{position:absolute; z-index:2; pointer-events:none; left:6%; right:6%; top:14px; margin:0; display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.cap h2{margin:0; font-family:var(--serif); font-style:italic; font-weight:400; font-size:21px; line-height:1.02; max-width:80%; text-shadow:0 0 12px #000}
+.cap span{font-family:var(--serif); font-size:15px; color:var(--soft)}
+.poster.light .cap h2{color:#15140F; text-shadow:none}
+.poster.light .cap span{color:#57534C}
+.big .cap h2{font-size:clamp(28px,3.1vw,48px)}
+.big .cap span{font-size:21px}
+.note{display:flex; flex-direction:column; justify-content:space-between; padding:16px 6% 15px; border-top:1px solid var(--rule)}
+.note p{margin:0; font-family:var(--serif); font-size:18px; line-height:1.22}
+.note p i{color:var(--soft)}
+.note small{color:var(--faint); font-size:11px}
+.foot{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; margin-top:56px; padding:14px 0 28px; border-top:1px solid var(--rule); color:var(--faint); font-size:12px}
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .top{grid-template-columns:1fr} }
+@media (max-width:520px){ .grid{gap:8px} .cap h2{font-size:16px} .cap span{font-size:12px} .note p{font-size:15px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="mark">The Shape <i>of</i> Memory</h1>
+    <div>
+      <p class="intro">Core memories, described rather than recorded. Each one is drawn from a single person’s answers.</p>
+      <p class="meta"><span><b id="count"></b> memories</span><span>The larger the drawing, the stronger the feeling</span><span>Drag to turn</span></p>
+    </div>
+  </header>
+  <main class="grid" id="grid" aria-label="Responses"></main>
+  <footer class="foot"><span>The Shape of Memory</span><span>Prototype 2, draft 6</span><span id="source">Responses from the form</span><span>Keyaa Kapadia, 2026</span></footer>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TAU = Math.PI * 2;
+const hash = (a, b = 0) => { const h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return h - Math.floor(h); };
+function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const strSeed = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]));
+const two = n => String(n).padStart(2, "0");
+
+/* ================= colors ================= */
+const HEX = { Red:"#E2432F", Orange:"#F08A2A", Yellow:"#F4D21F", Green:"#4FC46A", Blue:"#3A8BFF", Purple:"#9A5CF0", Pink:"#F06AA8", Brown:"#A8683E", Grey:"#9A9A96", Black:"#3A3F55", White:"#EEF0F4", Gold:"#E3B23C" };
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const vivid = c => (Math.max(...c) - Math.min(...c)) / 255 + .25 * (.299 * c[0] + .587 * c[1] + .114 * c[2]) / 255;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const WHITE = [255, 255, 255], ICE = [150, 200, 255];
+
+/* ================= the answers that draw a memory ================= */
+const WHEN = { "Right at the start":.04, "In the middle":.5, "At the very end":.96 };
+const SIGMA = { "Mostly gone":.08, "Hazy":.16, "Patchy":.26, "Clear":.4, "Sharp, like it just happened":.75 };
+const AMP = { "Barely there":.3, "Gentle":.55, "Clear":.8, "Strong":1.05, "Overwhelming":1.35 };
+const FLOW = { "Frozen":{ n:9, size:.075 }, "Slow":{ n:16, size:.055 }, "Steady":{ n:28, size:.042 }, "Rushing":{ n:58, size:.028 }, "Chaotic":{ n:34, size:.045, uneven:true } };
+const LINE = { "A loop":{ turns:2.3, p:.85 }, "A slow drift":{ turns:1.15, p:.75, wave:true }, "A spike":{ turns:.22, p:1.2, flung:true }, "A scribble":{ turns:1.6, p:.85, jitter:true }, "A straight line":{ turns:0, p:1 } };
+const SPIN = { "Calm":.05, "Joy":.12, "Excitement":.24, "Love":.08, "Awe":.03, "Nostalgia":0, "Fear":.1, "Grief":.02, "Loneliness":0 };
+const MIXTURE = { "Smooth":["bubble", "bubble", "kaleido", "sparkle"], "Soft":["bubble", "bubble", "bubble", "kaleido", "sparkle"], "Rough":["kaleido", "kaleido", "sparkle", "dust"], "Sharp":["sparkle", "sparkle", "sparkle", "kaleido"], "Grainy":["dust", "dust", "sparkle", "kaleido"], "Sticky":["kaleido", "kaleido", "bubble", "drip"], "Wet":["bubble", "bubble", "bubble", "kaleido"] };
+const CENTER = { "An object":{ n:4, style:"crystal" }, "A gesture":{ n:5, style:"petal" }, "Something someone said":{ n:6, style:"ring" }, "A sound":{ n:8, style:"wave" }, "A smell":{ n:7, style:"cloud" }, "A light or color":{ n:12, style:"star" } };
+const SOUND = { "Voices or laughter":{ rate:.9 }, "Music":{ beat:.55 }, "Traffic or city noise":{ rate:3 }, "Wind or nature":{ rate:.4 }, "Rain or water":{ rate:4, tiny:true }, "A machine or hum":{ beat:.4, center:true } };
+const LOUD = { "Silent":0, "Quiet":.08, "Moderate":.14, "Loud":.2, "Overwhelming":.28 };
+const pulse = {
+  "Calm": (τ, a) => .03 * a * Math.sin(τ * TAU / 6),
+  "Joy": (τ, a) => .07 * a * Math.abs(Math.sin(τ * Math.PI / .8)),
+  "Excitement": (τ, a) => .06 * a * Math.sin(τ * TAU / .5),
+  "Love": (τ, a) => { const p = τ % 1.15; return .09 * a * (Math.exp(-(((p - .1) / .05) ** 2)) + .65 * Math.exp(-(((p - .33) / .05) ** 2))); },
+  "Awe": (τ, a) => .08 * a * (.5 - .5 * Math.cos(τ * TAU / 11)),
+  "Nostalgia": (τ, a) => .03 * a * Math.sin(τ * TAU / 7),
+  "Fear": (τ, a) => .02 * a * (Math.random() - .5),
+  "Grief": (τ, a) => -.06 * a * (.5 - .5 * Math.cos(τ * TAU / 9)),
+  "Loneliness": () => 0
+};
+
+/* ================= specimens: kaleidoscopes, bubbles, sparkles, all cached as sprites ================= */
+function sprite(size, draw){ const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d"); g.translate(size / 2, size / 2); g.globalCompositeOperation = "lighter"; draw(g, size / 2); return c; }
+/* one wedge of marks, mirrored and turned n times */
+function kaleido(size, n, style, colors, R){
+  const marks = [], wedge = Math.PI / n;
+  const count = { crystal:9, petal:7, ring:6, wave:6, cloud:26, star:10 }[style] || 8;
+  for (let i = 0; i < count; i++){
+    const a = R() * wedge, r = (.12 + .82 * R()), c = colors[Math.floor(R() * colors.length)];
+    marks.push({ a, r, r2: Math.min(.98, r + (.1 + .35 * R()) * (R() < .5 ? -1 : 1)), a2: R() * wedge, w: .6 + 2.2 * R(), c, alpha: .35 + .6 * R(), s: .03 + .12 * R() });
+  }
+  return sprite(size, (g, H) => {
+    for (let k = 0; k < n; k++) for (const flip of [1, -1]){
+      g.save(); g.rotate(TAU * k / n); g.scale(1, flip);
+      for (const m of marks){
+        g.strokeStyle = rgba(m.c, m.alpha); g.fillStyle = rgba(m.c, m.alpha * .6); g.lineWidth = m.w * H / 64;
+        const x1 = Math.cos(m.a) * m.r * H, y1 = Math.sin(m.a) * m.r * H, x2 = Math.cos(m.a2) * m.r2 * H, y2 = Math.sin(m.a2) * m.r2 * H;
+        g.beginPath();
+        if (style === "crystal"){ g.moveTo(0, 0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.globalAlpha = .5; g.fill(); g.globalAlpha = 1; g.stroke(); }
+        else if (style === "petal"){ g.moveTo(0, 0); g.quadraticCurveTo(x1 * 1.4, y1 * 1.4, x2, y2); g.stroke(); g.beginPath(); g.ellipse(x1, y1, m.s * H, m.s * H * .4, m.a, 0, TAU); g.fill(); }
+        else if (style === "ring"){ g.arc(0, 0, m.r * H, 0, wedge * 1.02); g.stroke(); g.beginPath(); g.moveTo(Math.cos(m.a) * .1 * H, Math.sin(m.a) * .1 * H); g.lineTo(x1, y1); g.stroke(); }
+        else if (style === "wave"){ for (let j = 0; j <= 10; j++){ const aa = wedge * j / 10, rr = m.r * H * (1 + .06 * Math.sin(j * 2.2 + m.a * 9)); j ? g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr) : g.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.stroke(); }
+        else if (style === "cloud"){ g.arc(x1, y1, m.s * H * .7, 0, TAU); g.fill(); }
+        else { g.moveTo(0, 0); g.lineTo(Math.cos(m.a) * H * .98, Math.sin(m.a) * H * .98); g.stroke(); g.beginPath(); g.arc(x1, y1, m.s * H * .35, 0, TAU); g.fill(); }
+      }
+      g.restore();
+    }
+    const glow = g.createRadialGradient(0, 0, 0, 0, 0, H * .35); glow.addColorStop(0, rgba(mix(colors[0], WHITE, .6), .9)); glow.addColorStop(1, rgba(colors[0], 0));
+    g.fillStyle = glow; g.beginPath(); g.arc(0, 0, H * .35, 0, TAU); g.fill();
+  });
+}
+const bubble = (size, c, wet) => sprite(size, (g, H) => {
+  const gr = g.createRadialGradient(0, 0, H * .45, 0, 0, H * .92); gr.addColorStop(0, rgba(c, .05)); gr.addColorStop(.8, rgba(c, .55)); gr.addColorStop(1, rgba(c, 0));
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, H * .92, 0, TAU); g.fill();
+  g.strokeStyle = rgba(mix(c, WHITE, .5), .7); g.lineWidth = H / 30; g.beginPath(); g.arc(0, 0, H * .78, 0, TAU); g.stroke();
+  if (wet){ g.fillStyle = rgba(WHITE, .85); g.beginPath(); g.ellipse(-H * .3, -H * .32, H * .14, H * .08, -.6, 0, TAU); g.fill(); }
+});
+const sparkle = (size, c, R) => sprite(size, (g, H) => {
+  const n = 22 + Math.floor(R() * 18);
+  for (let i = 0; i < n; i++){ const a = R() * TAU, L = H * (.25 + .72 * R() ** 1.5); g.strokeStyle = rgba(mix(c, WHITE, R() * .6), .4 + .5 * R()); g.lineWidth = H / 70; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); if (R() < .4){ g.fillStyle = rgba(c, .9); g.beginPath(); g.arc(Math.cos(a) * L, Math.sin(a) * L, H / 40, 0, TAU); g.fill(); } }
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, H * .3); gr.addColorStop(0, rgba(WHITE, .95)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, H * .3, 0, TAU); g.fill();
+});
+
+/* ================= one memory, planned once and drawn every frame ================= */
+function plan(m){
+  const seed = strSeed(m.id), R = rng(seed), W = new Set(m.words);
+  const names = (m.colors.length ? m.colors : ["Grey"]).filter(n => HEX[n]);
+  const pal = names.map(n => rgb(HEX[n])).sort((a, b) => vivid(b) - vivid(a));
+  let core = pal[0], edge = pal[pal.length - 1];
+  if (W.has("Warm")){ core = mix(core, [255, 150, 70], .15); edge = mix(edge, [255, 150, 70], .15); }
+  const tc = WHEN[m.when] ?? .5, sigma = SIGMA[m.clarity] ?? .3, amp = AMP[m.strength] ?? .8;
+  const flow = FLOW[m.flow] || FLOW.Steady, line = LINE[m.line] || LINE["A slow drift"];
+  const turns = line.turns * (W.has("Tense") ? 1.5 : 1) * (.85 + .3 * R());
+  const reach = .4 * (W.has("Fast") ? 1.1 : 1) * (W.has("Slow") ? .88 : 1) * (.9 + .12 * amp);
+  const mixture = MIXTURE[m.touch] || MIXTURE.Smooth;
+  const turned = m.change === "Turned into something else" && pal.length > 1;
+  const armPal = arm => turned && arm === 1 ? [...pal].reverse() : pal;
+  const grow = { "Built up": arm => arm === 1 ? 1.25 : .8, "Faded out": arm => arm === 0 ? 1.25 : .8 }[m.change] || (() => 1);
+  const near = d => Math.exp(-(d * d) / (2 * sigma * sigma));
+  const vary = { a: .75 + .5 * R(), b: .75 + .5 * R(), ph: (R() - .5) * 2.4 };
+  const P = { m, seed, W, pal, core, edge, tc, amp, turns, reach, line, flow, nodes: [], rot: R() * TAU, sprites: {}, form: FORM_OF[m.flow] || "spiral", path: linePath(m, tc, vary) };
+  P.iris = pal.flatMap((c, i) => [sheen(c, -.08 - .03 * i, .2), sheen(c, .05, .28), sheen(c, .14 + .02 * i, .16)]);
+  if (P.iris.length < 4) P.iris.push(sheen(core, .3, .3), sheen(edge, -.25, .25));
+  P.growA = grow(0); P.growB = grow(1);
+  /* specimen sprites for this memory */
+  const style = (CENTER[m.detail] || CENTER["A light or color"]);
+  P.sprites.center = kaleido(320, style.n, style.style, [core, mix(core, WHITE, .5), edge, ...pal], R);
+  P.sprites.k = [0, 1, 2, 3].map(i => kaleido(120, [5, 6, 8, 3][i], m.touch === "Rough" || m.touch === "Sharp" ? "crystal" : ["petal", "ring", "star", "cloud"][i], [pal[i % pal.length], mix(pal[(i + 1) % pal.length], WHITE, .3), edge], R));
+  P.sprites.b = pal.map(c => bubble(120, c, m.touch === "Wet"));
+  P.sprites.s = pal.map(c => sparkle(140, mix(c, ICE, .25), R));
+  /* the two arms: before winds out one way, after the other; distance along an arm is time from the second */
+  const lens = [tc, 1 - tc];
+  [0, 1].forEach(arm => {
+    const L = lens[arm]; if (L < .02) return;
+    const count = Math.max(2, Math.round(flow.n * L * (W.has("Quiet") ? .75 : 1)));
+    for (let i = 0; i < count; i++){
+      const d = flow.uneven ? L * R() : L * (i + .6) / count, f = d / Math.max(tc, 1 - tc);
+      const n = near(d), kind = n < .2 ? "dust" : mixture[Math.floor(R() * mixture.length)];
+      const pc = armPal(arm), c = pc[Math.min(pc.length - 1, Math.floor(f * pc.length))];
+      P.nodes.push({ arm, d, f, s: arm ? tc + d : tc - d, kind, c, n, jit: [R() - .5, R() - .5], size: flow.size * (flow.uneven ? .5 + R() : .8 + .4 * R()) * grow(arm) * (.75 + .25 * amp), sp: Math.floor(R() * 4), box: R() < .2, tw: R() * TAU });
+    }
+  });
+  if (W.has("Strange") && P.nodes.length){ const o = P.nodes[Math.floor(R() * P.nodes.length)]; o.size *= 2.2; o.odd = [.18 * (R() - .5), .18 * (R() - .5)]; o.kind = "kaleido"; }
+  /* the answers, written onto the drawing */
+  const feel = m.feeling === "Mixed" && m.mixed.length ? m.mixed.join(" + ") : m.feeling;
+  const air = [...m.weather.filter(w => w !== "Indoors, no idea"), ...m.hear.filter(h => h !== "Silence").map(h => ({ "Voices or laughter":"voices", "Traffic or city noise":"traffic", "Wind or nature":"wind", "Rain or water":"water", "A machine or hum":"hum" }[h] || h))].join(", ");
+  P.labels = [["second", [m.detail, { "Right at the start":"at the start", "In the middle":"in the middle", "At the very end":"at the end", "I'm not sure":"not sure when" }[m.when]].filter(Boolean).join(", ")],
+    ["colors", m.colors.join(" / ")], ["feeling", [feel, m.strength].filter(Boolean).join(", ")], ["line", m.line], ["time", m.flow],
+    ["words", m.words.join(", ")], ["touch", m.touch], ["air", air || "silence"], ["clarity", m.clarity]].filter(([, v]) => v).map(([k, v]) => `${k}  ${String(v).toLowerCase()}`);
+  /* the air */
+  P.sound = []; const loud = (LOUD[m.loud] ?? .12) * (W.has("Quiet") ? .55 : 1);
+  if (loud > 0) m.hear.forEach(h => { const s = SOUND[h]; if (s) P.sound.push(Object.assign({ acc: R(), last: -1, reach: loud }, s)); });
+  P.weather = new Set(m.weather);
+  P.particles = Array.from({ length: P.weather.has("Snowing") ? 120 : P.weather.has("Raining") || P.weather.has("Monsoon") ? 160 : P.weather.has("Windy") ? 40 : P.weather.has("Hot") ? 50 : P.weather.has("Cold") ? 70 : 0 }, () => ({ x: R(), y: R(), v: .5 + R(), ph: R() * TAU }));
+  P.feelA = m.feeling === "Mixed" ? (m.mixed[0] || "Calm") : m.feeling;
+  P.feelB = m.feeling === "Mixed" ? (m.mixed[1] || m.mixed[0] || "Calm") : m.feeling;
+  P.rings = [];
+  P.unsure = m.when === "I'm not sure";
+  P.nodes.sort((a, b) => a.s - b.s);
+  /* slow: loose satellites around the chain */
+  P.satellites = Array.from({ length: 7 }, () => ({ u: (R() - .5) * 1.8, v: (R() - .5) * 1.6, r: .008 + .02 * R(), ph: R() * TAU }));
+  /* steady: one column per moment */
+  const nCols = Math.round(70 + 40 * (FLOW[m.flow] || FLOW.Steady).n / 58);
+  P.cols = Array.from({ length: nCols }, (_, i) => { const s = i / (nCols - 1), d = Math.abs(s - tc), col = { s, f: d / Math.max(tc, 1 - tc), arm: s > tc ? 1 : 0, n: near(d), tw: R() * TAU, core: Math.abs(s - tc) < .5 / nCols };
+    const base = (turned && s > tc ? [...pal].reverse() : pal)[Math.min(pal.length - 1, Math.floor(col.f * pal.length))];
+    col.iris = [sheen(base, -.06 + .12 * R(), .04), sheen(base, .1, -.02), sheen(P.iris[(i * 7) % P.iris.length], 0, -.04), sheen(base, -.15, .2)];
+    return col; });
+  /* chaotic: a cloud of points along the line */
+  P.cloud = Array.from({ length: 900 }, () => { const s = R(), d = Math.abs(s - tc), sp = .04 + .2 * (1 - near(d)); return { s, dx: (R() - .5) * sp * 2, dy: (R() - .5) * sp * 2, n: near(d), ph: R() * TAU, c: mix(pal[Math.floor(R() * pal.length)], ICE, .35) }; });
+  return P;
+}
+
+/* ================= the holographic sheen: each person's own colors, turned iridescent ================= */
+function toHsl([r, g, b]){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let hh = 0, s = 0; if (mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh /= 6; } return [hh, s, l]; }
+function toRgb([hh, s, l]){ const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; if (!s) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, hh + 1 / 3) * 255, f(p, q, hh) * 255, f(p, q, hh - 1 / 3) * 255]; }
+const sheen = (c, k, lift = .12) => { const [hh, s, l] = toHsl(c); return s < .15 ? toRgb([(k * 1.7 + .55 + 1) % 1, .4, Math.min(.9, l * .5 + .45)]) : toRgb([(hh + k + 1) % 1, Math.min(1, s * .9 + .1), Math.min(.9, l + lift)]); };
+
+/* the line they chose, as a path through the drawing: s is time, 0 at the start, 1 at the end; result in [-1, 1] */
+function linePath(m, tc, v){
+  switch (m.line){
+    case "A loop": return s => [Math.cos(TAU * s * .92 + v.ph) * .72, Math.sin(TAU * s * .92 + v.ph) * .62];
+    case "A spike": return s => [-.82 + 1.64 * s, .6 - 1.15 * Math.exp(-(((s - tc) / .07) ** 2))];
+    case "A scribble": return s => [-.75 + 1.5 * s + .13 * Math.sin(s * 29), .5 * Math.sin(s * 19 + 1.3) * Math.sin(s * 4.6 + v.ph)];
+    case "A straight line": return s => [-.8 + 1.6 * s, (s - .5) * .55 * v.a];
+    default: return s => [-.82 + 1.64 * s, .38 * v.a * Math.sin(Math.PI * 1.6 * s + v.ph)];
+  }
+}
+const FORM_OF = { "Rushing":"spiral", "Slow":"blobs", "Steady":"smear", "Frozen":"contour", "Chaotic":"constellation" };
+const LIGHT_FORMS = new Set(["smear", "contour"]);
+const pulseAt = (P, o, τ) => { const feel = o.arm ? P.feelB : P.feelA, f = !reduceMotion && pulse[feel]; return f ? f(τ - o.f * 1.6, P.amp) : 0; };
+
+/* ================= shared: weather, sound, labels ================= */
+function weather(card, τ, dt, light){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420), W8 = P.weather, ink = light ? [40, 44, 60] : WHITE;
+  g.globalCompositeOperation = light ? "source-over" : "lighter";
+  P.particles.forEach(p => {
+    if (W8.has("Snowing")){ p.y += .02 * p.v * dt; p.x += Math.sin(τ + p.ph) * .002; g.fillStyle = rgba(light ? [255, 255, 255] : WHITE, light ? .9 : .5); g.beginPath(); g.arc(p.x * w, p.y * h, fine * 1.6, 0, TAU); g.fill(); }
+    else if (W8.has("Raining") || W8.has("Monsoon")){ p.y += .5 * p.v * dt; g.strokeStyle = rgba(light ? ink : ICE, .25); g.lineWidth = fine; g.beginPath(); g.moveTo(p.x * w, p.y * h); g.lineTo(p.x * w - 2 * fine, p.y * h + 14 * fine); g.stroke(); }
+    else if (W8.has("Windy")){ p.x += .25 * p.v * dt; g.strokeStyle = rgba(ink, light ? .25 : .14); g.lineWidth = fine; g.beginPath(); g.moveTo(p.x * w, p.y * h); g.lineTo(p.x * w - 30 * fine, p.y * h); g.stroke(); }
+    else if (W8.has("Hot")){ p.y -= .05 * p.v * dt; g.fillStyle = rgba([255, 120, 60], .4); g.beginPath(); g.arc(p.x * w + Math.sin(τ * 4 + p.ph) * 3 * fine, p.y * h, fine * 1.3, 0, TAU); g.fill(); }
+    else if (W8.has("Cold")){ const tw = .3 + .7 * Math.abs(Math.sin(τ * 1.3 + p.ph)); g.fillStyle = rgba(light ? [90, 140, 220] : ICE, .4 * tw); g.fillRect(p.x * w, p.y * h, fine * 1.6, fine * 1.6); }
+    if (p.y > 1.02) p.y = -.02; if (p.y < -.02) p.y = 1.02; if (p.x > 1.02) p.x = -.02;
+  });
+  g.globalCompositeOperation = "source-over";
+}
+function soundRings(card, τ, dt, anchors, light){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420), S = Math.min(w, h * .8);
+  P.sound.forEach(s => {
+    const fire = () => { const p = s.center || !anchors.length ? anchors[0] || { x: w / 2, y: h / 2 } : anchors[Math.floor(Math.random() * anchors.length)]; P.rings.push({ x: p.x, y: p.y, born: τ, life: s.tiny ? .8 : 2.2, reach: s.tiny ? .03 : s.reach }); };
+    if (s.beat){ const k = Math.floor(τ / s.beat); if (k !== s.last){ if (s.last !== -1) fire(); s.last = k; } }
+    else { s.acc += dt * s.rate; while (s.acc >= 1){ s.acc -= 1; fire(); } }
+  });
+  g.lineWidth = fine;
+  P.rings = P.rings.filter(r => { const a = (τ - r.born) / r.life; if (a >= 1) return false; g.strokeStyle = rgba(light ? [30, 34, 50] : WHITE, .45 * (1 - a)); g.beginPath(); g.arc(r.x, r.y, S * (.02 + r.reach * Math.sqrt(a)), 0, TAU); g.stroke(); return true; });
+}
+/* every drawing carries its answers: the second gets the first box, the rest spread along the form */
+function annotate(card, anchors, light){
+  const { ctx: g, w, P } = card, fine = Math.max(1, w / 420);
+  if (!anchors.length) return;
+  const want = Math.min(P.labels.length, card.big ? 9 : card.phone ? 3 : 6);
+  if (!card.pick || card.pick.n !== anchors.length || card.pick.want !== want){
+    const idx = [0], rest = anchors.map((_, i) => i).slice(1), step = Math.max(1, rest.length / Math.max(1, want - 1));
+    for (let k = 0; k < want - 1 && rest.length; k++) idx.push(rest[Math.min(rest.length - 1, Math.floor(step * k + step / 2))]);
+    card.pick = { n: anchors.length, want, idx };
+  }
+  g.globalCompositeOperation = "source-over";
+  g.font = `${Math.round(9.5 * fine * (card.big ? 1.15 : 1))}px "Instrument Sans", sans-serif`; g.textBaseline = "middle";
+  const box = light ? [20, 22, 30] : mix(P.edge, ICE, .5), text = light ? [18, 18, 22] : [235, 238, 245];
+  const lh = Math.round(9.5 * fine * (card.big ? 1.15 : 1)) * 1.35, placed = [{ x0: 0, y0: 0, x1: w, y1: card.h * (card.big ? .12 : .16) }];
+  const hit = r => r.x0 < 4 * fine || r.x1 > w - 4 * fine || r.y1 > card.h - 6 * fine || placed.some(q => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0);
+  card.pick.idx.forEach((i, k) => {
+    const p = anchors[i]; if (!p) return;
+    const b = Math.max(6 * fine, Math.min(p.b || 10 * fine, 34 * fine)), label = P.labels[k], tw = g.measureText(label).width;
+    let spot = null;
+    for (const side of p.x < w / 2 ? [1, -1] : [-1, 1]){
+      for (const k2 of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]){
+        const ty = p.y - b + 6 * fine + k2 * lh, tx = side > 0 ? p.x + b + 6 * fine : p.x - b - 6 * fine - tw;
+        const r = { x0: tx - 2 * fine, y0: ty - lh / 2, x1: tx + tw + 2 * fine, y1: ty + lh / 2 };
+        if (!hit(r)){ spot = { tx, ty, r, side, shifted: k2 !== 0 }; break; }
+      }
+      if (spot) break;
+    }
+    g.fillStyle = rgba(light ? [255, 255, 255] : mix(P.edge, [40, 80, 200], .6), light ? .25 : .16); g.fillRect(p.x - b, p.y - b, b * 2, b * 2);
+    g.strokeStyle = rgba(box, light ? .75 : .7); g.lineWidth = fine; g.strokeRect(p.x - b, p.y - b, b * 2, b * 2);
+    if (!spot) return;
+    placed.push(spot.r);
+    if (spot.shifted){ g.strokeStyle = rgba(box, .45); g.beginPath(); g.moveTo(spot.side > 0 ? p.x + b : p.x - b, p.y - b); g.lineTo(spot.side > 0 ? spot.tx - 2 * fine : spot.tx + tw + 2 * fine, spot.ty); g.stroke(); }
+    g.textAlign = "left";
+    if (!light){ g.fillStyle = "rgba(0,0,0,.6)"; g.fillText(label, spot.tx + fine, spot.ty + fine); }
+    g.fillStyle = rgba(text, .9); g.fillText(label, spot.tx, spot.ty);
+  });
+}
+
+/* ================= five ways of drawing a memory ================= */
+/* 1 · rushing: a double spiral of specimens around a kaleidoscope */
+function placeNode(P, o, cx, cy, S, rot){
+  const ln = P.line, f = o.f;
+  let r = S * (.06 + P.reach * Math.pow(f, ln.p) * (ln.flung && o.arm === (P.tc < .5 ? 1 : 0) ? 1.35 : 1));
+  let a = rot + (o.arm ? Math.PI : 0) + TAU * P.turns * f;
+  if (ln.wave) r *= 1 + .12 * Math.sin(f * 9 + o.arm);
+  if (ln.jitter || P.W.has("Chaotic")){ r += o.jit[0] * S * .06; a += o.jit[1] * .35; }
+  let x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .92;
+  if (P.W.has("Heavy")) y += S * .12 * f * f;
+  if (P.W.has("Light")) y -= S * .1 * f * f;
+  if (o.odd){ x += o.odd[0] * S; y += o.odd[1] * S; }
+  return [x, y];
+}
+function drawSpiral(card, τ, dt){
+  const { ctx: g, w, h, P } = card;
+  const S = Math.min(w, h * .8), cx = w / 2, cy = h * .5, fine = Math.max(1, w / 420);
+  if (!card.drag && !reduceMotion){ if (P.feelA === "Nostalgia") P.rot += Math.sin(τ * .7) * .004; P.rot += (SPIN[P.feelA] ?? .05) * dt; }
+  const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .75);
+  bg.addColorStop(0, rgba(mix(P.core, [4, 8, 30], .82), 1)); bg.addColorStop(1, "rgb(3,5,14)");
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  weather(card, τ, dt, false);
+  g.globalCompositeOperation = "lighter";
+  const pts = P.nodes.map(o => { const k = 1 + pulseAt(P, o, τ) * 2.2, [x0, y0] = placeNode(P, o, cx, cy, S, P.rot); return { o, x: cx + (x0 - cx) * k, y: cy + (y0 - cy) * k }; });
+  [0, 1].forEach(arm => {
+    const a = pts.filter(p => p.o.arm === arm).sort((p, q) => p.o.d - q.o.d);
+    g.lineWidth = fine;
+    g.strokeStyle = rgba(mix(P.edge, ICE, .4), .32); g.beginPath(); g.moveTo(cx, cy); a.forEach(p => g.lineTo(p.x, p.y)); g.stroke();
+    g.strokeStyle = rgba(mix(P.edge, ICE, .4), .1); g.beginPath(); g.moveTo(cx, cy); a.forEach(p => g.lineTo(2 * cx - p.x, p.y)); g.stroke();
+    g.strokeStyle = rgba(ICE, .08); a.forEach((p, i) => { if (i % 3 === 0){ g.beginPath(); g.moveTo(cx, cy); g.lineTo(p.x, p.y); g.stroke(); } });
+  });
+  if (P.W.has("Safe")){ g.strokeStyle = rgba(mix(P.edge, WHITE, .3), .22); g.beginPath(); g.arc(cx, cy, S * (P.reach + .1), 0, TAU); g.stroke(); }
+  pts.forEach(({ o, x, y }) => {
+    const sz = S * o.size; g.globalAlpha = .25 + .75 * o.n;
+    if (o.kind === "dust"){ g.fillStyle = rgba(mix(o.c, WHITE, .3), .8); g.fillRect(x, y, fine * 1.6, fine * 1.6); for (let q = 0; q < 3; q++) g.fillRect(x + (hash(o.tw, q) - .5) * sz * 2, y + (hash(q, o.tw) - .5) * sz * 2, fine, fine); }
+    else if (o.kind === "bubble") g.drawImage(P.sprites.b[o.sp % P.sprites.b.length], x - sz, y - sz, sz * 2, sz * 2);
+    else if (o.kind === "sparkle"){ const tw = .75 + .25 * Math.sin(τ * 3 + o.tw); g.drawImage(P.sprites.s[o.sp % P.sprites.s.length], x - sz * 1.3 * tw, y - sz * 1.3 * tw, sz * 2.6 * tw, sz * 2.6 * tw); }
+    else { g.save(); g.translate(x, y); g.rotate(o.tw + τ * .1); g.drawImage(P.sprites.k[o.sp], -sz, -sz, sz * 2, sz * 2); g.restore(); if (o.kind === "drip"){ g.strokeStyle = rgba(o.c, .5); g.beginPath(); g.moveTo(x, y + sz * .6); g.lineTo(x, y + sz * 1.8); g.stroke(); } }
+    g.globalAlpha = 1;
+  });
+  const cS = S * .21 * ({ "Yes, it's the peak":1.3, "No, it's quiet but it stuck":.72 }[P.m.intense] || 1) * (1 + (pulse[P.feelA] && !reduceMotion ? pulse[P.feelA](τ, P.amp) * 2 : 0));
+  g.save(); g.translate(cx, cy); g.rotate(-P.rot * .5);
+  if (P.m.intense === "It's the moment everything changed"){ g.save(); g.beginPath(); g.rect(-cS, -cS, cS, cS * 2); g.clip(); g.drawImage(P.sprites.center, -cS * 1.08, -cS, cS * 2, cS * 2); g.restore(); g.save(); g.beginPath(); g.rect(0, -cS, cS, cS * 2); g.clip(); g.rotate(.3); g.drawImage(P.sprites.center, -cS * .92, -cS, cS * 2, cS * 2); g.restore(); }
+  else g.drawImage(P.sprites.center, -cS, -cS, cS * 2, cS * 2);
+  if (P.m.intense === "No, it's quiet but it stuck"){ g.strokeStyle = rgba(WHITE, .5); g.lineWidth = fine; g.beginPath(); g.arc(0, 0, cS * 1.05, 0, TAU); g.stroke(); }
+  g.restore();
+  if (P.unsure){ g.globalAlpha = .3; [-1, 1].forEach(sx => g.drawImage(P.sprites.center, cx + sx * S * .14 - cS * .5, cy - cS * .5, cS, cS)); g.globalAlpha = 1; }
+  const anchors = [{ x: cx, y: cy, b: cS * .7 }, ...pts.filter(p => p.o.kind !== "dust").map(p => ({ x: p.x, y: p.y, b: S * p.o.size * 1.1 }))];
+  soundRings(card, τ, dt, anchors, false);
+  return anchors;
+}
+/* 2 · slow: a chain of soft iridescent blobs along their line, swelling at the second */
+function drawBlobs(card, τ, dt){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420);
+  g.fillStyle = "#020203"; g.fillRect(0, 0, w, h);
+  weather(card, τ, dt, false);
+  const L = card.layers || (card.layers = [document.createElement("canvas"), document.createElement("canvas")]);
+  const lw = Math.max(1, Math.round(w / 2)), lh = Math.max(1, Math.round(h / 2));
+  L.forEach(c => { if (c.width !== lw || c.height !== lh){ c.width = lw; c.height = lh; } });
+  const A = L[0].getContext("2d"), B = L[1].getContext("2d"), S = Math.min(lw, lh * .8), cx = lw / 2, cy = lh * .5;
+  const drift = P.feelA === "Loneliness" ? 0 : 1;
+  const blobs = P.nodes.map(o => { const [u, v] = P.path(o.s), k = 1 + pulseAt(P, o, τ) * 2, j = drift * S * .012; return { o, x: cx + u * S * .44 + Math.sin(τ * .5 + o.tw) * j, y: cy + v * S * .44 * k + Math.cos(τ * .4 + o.tw) * j, r: S * (.04 + .09 * o.n) * (1 + pulseAt(P, o, τ) * 1.5) * (o.arm ? P.growB : P.growA) }; });
+  const core = P.path(P.tc), coreB = { x: cx + core[0] * S * .44, y: cy + core[1] * S * .44, r: S * .13 * ({ "Yes, it's the peak":1.25, "No, it's quiet but it stuck":.75 }[P.m.intense] || 1) };
+  A.filter = "none"; A.globalCompositeOperation = "source-over"; A.fillStyle = "#000"; A.fillRect(0, 0, lw, lh);
+  A.filter = `blur(${Math.max(2, Math.round(lw / 50))}px)`; A.fillStyle = "#fff";
+  [...blobs, coreB].forEach(b => { A.beginPath(); A.arc(b.x, b.y, b.r, 0, TAU); A.fill(); });
+  P.satellites.forEach(s => { A.beginPath(); A.arc(cx + s.u * S * .5 + Math.sin(τ * .3 + s.ph) * S * .02, cy + s.v * S * .5, s.r * S, 0, TAU); A.fill(); });
+  A.filter = "none";
+  B.globalCompositeOperation = "source-over"; B.filter = "contrast(28)"; B.drawImage(L[0], 0, 0); B.filter = "none";
+  B.globalCompositeOperation = "multiply";
+  const ang = τ * .15, gr = B.createLinearGradient(cx - Math.cos(ang) * S * .6, cy - Math.sin(ang) * S * .6, cx + Math.cos(ang) * S * .6, cy + Math.sin(ang) * S * .6);
+  P.iris.forEach((c, i) => gr.addColorStop(i / (P.iris.length - 1), rgba(c, 1)));
+  B.fillStyle = gr; B.fillRect(0, 0, lw, lh);
+  const sh = B.createRadialGradient(coreB.x, coreB.y, 0, coreB.x, coreB.y, S * .55); sh.addColorStop(0, "rgba(255,255,255,1)"); sh.addColorStop(1, rgba(P.iris[P.iris.length - 1], 1));
+  B.globalAlpha = .55; B.fillStyle = sh; B.fillRect(0, 0, lw, lh); B.globalAlpha = 1;
+  g.globalCompositeOperation = "screen"; g.drawImage(L[1], 0, 0, w, h);
+  g.globalCompositeOperation = "lighter";
+  [...blobs, coreB].forEach(b => { g.fillStyle = "rgba(255,255,255,.22)"; g.beginPath(); g.ellipse((b.x - b.r * .35) * 2, (b.y - b.r * .4) * 2, b.r * .7, b.r * .4, -.6, 0, TAU); g.fill(); });
+  if (P.m.touch === "Grainy" || P.m.touch === "Rough"){ g.fillStyle = "rgba(255,255,255,.25)"; for (let q = 0; q < 300; q++) g.fillRect(hash(q, 1.1) * w, hash(q, 2.3) * h, fine, fine); }
+  g.globalCompositeOperation = "source-over";
+  const anchors = [{ x: coreB.x * 2, y: coreB.y * 2, b: coreB.r * 1.4 }, ...blobs.filter(b => b.o.n > .2).map(b => ({ x: b.x * 2, y: b.y * 2, b: b.r * 1.6 }))];
+  soundRings(card, τ, dt, anchors, false);
+  return anchors;
+}
+/* 3 · steady: time as columns of colour, dripping down from their line; the second is the brightest column */
+function drawSmear(card, τ, dt){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420);
+  g.fillStyle = "#E7E5E1"; g.fillRect(0, 0, w, h);
+  const x0 = w * .07, x1 = w * .93, y0 = h * (card.big ? .13 : .17), y1 = h * .93;
+  g.fillStyle = "#F7F6F3"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+  if (P.m.touch === "Soft" || P.W.has("Tender")) g.filter = `blur(${Math.max(1, Math.round(fine * 1.5))}px)`;
+  const cols = P.cols, cw = (x1 - x0) / cols.length;
+  const anchors = [];
+  cols.forEach((c, i) => {
+    const s = c.s, top = y0 + (y1 - y0) * (.08 + .32 * (P.path(s)[1] + 1) / 2), k = 1 + pulseAt(P, c, τ) * 2.5;
+    const len = (y1 - top) * Math.min(1, (.55 + .45 * c.n) * k * (P.W.has("Heavy") ? 1.2 : 1) * (P.W.has("Light") ? .8 : 1)) + Math.sin(τ * .8 + c.tw) * 4 * fine;
+    const gr = g.createLinearGradient(0, top, 0, top + len);
+    c.iris.forEach((cc, j) => gr.addColorStop(j / (c.iris.length - 1), rgba(cc, j === c.iris.length - 1 ? 0 : .95)));
+    g.fillStyle = gr; g.fillRect(x0 + i * cw - .5, top, cw + 1, len);
+    if (c.core){ g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(x0 + i * cw + cw * .2, top, cw * .6, len * .85); anchors.unshift({ x: x0 + (i + .5) * cw, y: top + len * .25, b: cw * 2 }); }
+    else if (i % 6 === 3) anchors.push({ x: x0 + (i + .5) * cw, y: top + 6 * fine, b: cw * 1.2 });
+    if (P.m.touch === "Sticky" || P.m.touch === "Wet"){ g.fillStyle = rgba(c.iris[1], .6); g.fillRect(x0 + i * cw + cw * .35, top + len, cw * .3, len * .25 * c.n); }
+  });
+  g.filter = "none";
+  if (P.m.touch === "Grainy" || P.m.touch === "Rough"){ g.fillStyle = "rgba(255,255,255,.35)"; for (let q = 0; q < 400; q++) g.fillRect(x0 + hash(q, 3.1) * (x1 - x0), y0 + hash(q, 4.2) * (y1 - y0), fine, fine); }
+  if (P.m.touch === "Sharp"){ g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = fine; cols.forEach((c, i) => { if (i % 4 === 0){ g.beginPath(); g.moveTo(x0 + i * cw, y0); g.lineTo(x0 + i * cw, y1); g.stroke(); } }); }
+  g.restore();
+  weather(card, τ, dt, true);
+  soundRings(card, τ, dt, anchors, true);
+  return anchors;
+}
+/* 4 · frozen: a still, holographic contour field: the whole memory held at once */
+function drawContour(card, τ, dt){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420);
+  g.fillStyle = "#D8D8D4"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = fine;
+  for (let i = 1; i < 6; i++){ g.beginPath(); g.moveTo(w * i / 6, 0); g.lineTo(w * i / 6, h); g.stroke(); }
+  for (let i = 1; i < 8; i++){ g.beginPath(); g.moveTo(0, h * i / 8); g.lineTo(w, h * i / 8); g.stroke(); }
+  const F = card.field || (card.field = document.createElement("canvas"));
+  const fw = 150, fh = Math.round(150 * h / w); if (F.width !== fw || F.height !== fh){ F.width = fw; F.height = fh; }
+  const fx = F.getContext("2d"), img = fx.createImageData(fw, fh), S = Math.min(fw, fh * .8), cx = fw / 2, cy = fh * .5;
+  const pts = P.nodes.map(o => { const [u, v] = P.path(o.s), k = 1 + pulseAt(P, o, τ); return { o, x: cx + u * S * .42 + Math.sin(τ * .15 + o.tw) * S * .01, y: cy + v * S * .42 * k, r: S * (.06 + .1 * o.n), wt: .5 + .9 * o.n }; });
+  const core = P.path(P.tc); pts.push({ x: cx + core[0] * S * .42, y: cy + core[1] * S * .42, r: S * .16, wt: 1.6 });
+  const bands = P.m.touch === "Sharp" ? 11 : 7, iris = P.iris, ni = iris.length;
+  for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++){
+    let f = 0; for (const p of pts){ const dx = x - p.x, dy = y - p.y; f += p.wt * Math.exp(-(dx * dx + dy * dy) / (2 * p.r * p.r)); }
+    const q = (y * fw + x) * 4;
+    if (f < .32){ img.data[q + 3] = 0; continue; }
+    const band = f * bands + τ * .05, bi = Math.floor(band), fr = band - bi, a = iris[((bi % ni) + ni) % ni], b = iris[((bi + 1) % ni + ni) % ni];
+    const c = mix(a, b, fr * fr * (3 - 2 * fr));
+    img.data[q] = c[0]; img.data[q + 1] = c[1]; img.data[q + 2] = c[2]; img.data[q + 3] = 255 * Math.min(1, (f - .32) * 8);
+  }
+  fx.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.drawImage(F, 0, 0, w, h);
+  const sx = w / fw, sy = h / fh;
+  const anchors = [{ x: pts[pts.length - 1].x * sx, y: pts[pts.length - 1].y * sy, b: 18 * fine }, ...pts.slice(0, -1).filter(p => p.o.n > .25).map(p => ({ x: p.x * sx, y: p.y * sy, b: 10 * fine }))];
+  weather(card, τ, dt, true);
+  soundRings(card, τ, dt, anchors, true);
+  return anchors;
+}
+/* 5 · chaotic: a constellation, points wired together, with framed close-ups */
+function drawConstellation(card, τ, dt){
+  const { ctx: g, w, h, P } = card, fine = Math.max(1, w / 420), S = Math.min(w, h * .8), cx = w / 2, cy = h * .46;
+  g.fillStyle = "#010205"; g.fillRect(0, 0, w, h);
+  weather(card, τ, dt, false);
+  g.globalCompositeOperation = "lighter";
+  P.cloud.forEach(p => { const [u, v] = P.path(p.s); g.fillStyle = rgba(p.c, .55 * p.n + .1); g.fillRect(cx + (u + p.dx) * S * .45, cy + (v + p.dy) * S * .45 + Math.sin(τ * .6 + p.ph) * fine * 2, fine * 1.2, fine * 1.2); });
+  const pts = P.nodes.map(o => { const [u, v] = P.path(o.s), k = 1 + pulseAt(P, o, τ) * 2; return { o, x: cx + (u + o.jit[0] * .2) * S * .45 * k, y: cy + (v + o.jit[1] * .2) * S * .45 * k }; });
+  g.lineWidth = fine;
+  pts.forEach((p, i) => { pts.slice(i + 1, i + 4).forEach(q => { g.strokeStyle = rgba(mix(P.edge, ICE, .5), .3); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }); });
+  pts.filter((_, i) => i % 5 === 0).forEach(p => { g.strokeStyle = rgba(WHITE, .1); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + (p.x - cx) * 3, p.y + (p.y - cy) * 3); g.stroke(); });
+  pts.forEach(p => { g.fillStyle = rgba(mix(p.o.c, WHITE, .4), .9); g.beginPath(); g.arc(p.x, p.y, fine * 2, 0, TAU); g.fill(); });
+  const core = P.path(P.tc), C = { x: cx + core[0] * S * .45, y: cy + core[1] * S * .45 }, cS = S * .12;
+  g.drawImage(P.sprites.center, C.x - cS, C.y - cS, cS * 2, cS * 2);
+  g.globalCompositeOperation = "source-over";
+  if (!card.phone){ const bw = w * .25, by = h * .74; [0, 1, 2].forEach(i => { const p = pts[Math.floor((i + .5) * pts.length / 3)] || C, bx = w * .06 + i * (bw + w * .03); g.drawImage(card.canvas, p.x - bw * .3, p.y - bw * .3, bw * .6, bw * .6, bx, by, bw, bw * .7); g.strokeStyle = "rgba(230,235,245,.7)"; g.strokeRect(bx, by, bw, bw * .7); }); }
+  const anchors = [{ x: C.x, y: C.y, b: cS * .6 }, ...pts.map(p => ({ x: p.x, y: p.y, b: 8 * fine }))];
+  soundRings(card, τ, dt, anchors, false);
+  return anchors;
+}
+const RENDER = { spiral: drawSpiral, blobs: drawBlobs, smear: drawSmear, contour: drawContour, constellation: drawConstellation };
+function draw(card, τ, dt){
+  const g = card.ctx; g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.filter = "none";
+  const light = LIGHT_FORMS.has(card.P.form), anchors = RENDER[card.P.form](card, τ, dt);
+  annotate(card, anchors, light);
+}
+
+/* ================= the CMS: the Excel sheet, exported by cms/sync.py ================= */
+const BASE = /draft(%20|\s)6/i.test(location.pathname) ? "" : "draft 6/";
+const loadScript = src => new Promise(done => { const el = document.createElement("script"); el.src = src; el.onload = () => done(true); el.onerror = () => done(false); document.head.appendChild(el); });
+function essential(row, i){
+  const m = { id: String(row.id), no: two(i + 1), title: row.title || "", received: row.received || "" };
+  ["line", "flow", "feeling", "strength", "change", "when", "detail", "intense", "loud", "touch", "clarity"].forEach(k => { m[k] = row[k] || ""; });
+  ["colors", "words", "weather", "hear", "mixed"].forEach(k => { m[k] = Array.isArray(row[k]) ? row[k] : String(row[k] || "").split(/\s*;\s*/).filter(Boolean); });
+  if (m.feeling !== "Mixed") m.mixed = [];
+  return m;
+}
+function posterHTML(m){
+  return `<figure class="poster${m.strength === "Overwhelming" ? " big" : ""}${LIGHT_FORMS.has(FORM_OF[m.flow]) ? " light" : ""}" data-id="${esc(m.id)}" role="img" aria-label="${esc(m.title || "Untitled")}: a memory drawn from its answers. Drag to turn it.">
+    <canvas></canvas><figcaption class="cap"><h2>${esc(m.title || "Untitled")}</h2><span>${m.no}</span></figcaption></figure>`;
+}
+const NOTE = `<aside class="note" aria-label="How to read the drawings"><p>Each drawing is one memory. How time moved chooses how it is drawn: a spiral, a chain of soft forms, columns of colour or a still field. <i>The brightest part is the second they remember most clearly, and every box is labelled with one of their answers.</i></p><small>Titles appear only where people allowed it. What they wrote stays with them.</small></aside>`;
+function arrange(){
+  const items = [...$("#grid").children];
+  const bigs = items.filter(e => e.classList.contains("big")), smalls = items.filter(e => !e.classList.contains("big"));
+  const seq = []; let side = 0;
+  while (bigs.length || smalls.length){
+    if (bigs.length && smalls.length >= 4){ const b = bigs.shift(), q = smalls.splice(0, 4); seq.push(...(side ? [q[0], q[1], b, q[2], q[3]] : [b, ...q])); side ^= 1; }
+    else if (bigs.length >= 2) seq.push(bigs.shift(), bigs.shift());
+    else if (bigs.length) seq.push(bigs.shift(), ...smalls.splice(0, 4));
+    else seq.push(...smalls.splice(0, 4));
+  }
+  seq.forEach((el, i) => { el.style.order = i; });
+}
+const cards = [];
+function sizeAll(){
+  const grid = $("#grid"), cs = getComputedStyle(grid), cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
+  grid.style.gridAutoRows = Math.round((grid.clientWidth - gap * (cols - 1)) / cols * 1.25) + "px";
+  const dpr = Math.min(2, devicePixelRatio || 1), phone = matchMedia("(max-width:520px)").matches;
+  cards.forEach(c => {
+    const r = c.el.getBoundingClientRect(); let w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    const k = Math.min(1, 1300 / Math.max(w, h, 1)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    if (c.canvas.width !== w || c.canvas.height !== h){ c.canvas.width = w; c.canvas.height = h; }
+    c.w = w; c.h = h; c.big = c.el.classList.contains("big");
+    if (c.phone !== phone){ c.phone = phone; c.boxes = null; }
+  });
+}
+function bindDrag(c){
+  let last = null;
+  c.el.addEventListener("pointerdown", e => { last = e.clientX; c.drag = true; c.el.setPointerCapture(e.pointerId); });
+  c.el.addEventListener("pointermove", e => { if (!c.drag) return; c.P.rot += (e.clientX - last) * .01; last = e.clientX; });
+  const end = () => { c.drag = false; };
+  c.el.addEventListener("pointerup", end); c.el.addEventListener("pointercancel", end);
+}
+let lastNow = 0;
+function frame(now){
+  const τ = now / 1000, dt = Math.min(.05, (now - lastNow) / 1000 || 0); lastNow = now;
+  cards.forEach(c => { if (c.visible) draw(c, τ, dt); });
+  requestAnimationFrame(frame);
+}
+(async () => {
+  await loadScript(BASE + "data/cms.js?v=" + Date.now());
+  try { await document.fonts.load('10px "Instrument Sans"'); } catch (e) {}
+  const cms = window.SOM_CMS || { memories: [] };
+  const mems = cms.memories.map(essential);
+  $("#grid").innerHTML = mems.length ? mems.map(posterHTML).join("") + NOTE : `<p style="color:var(--soft)">No responses yet. Run cms/sync.py on the Excel export.</p>`;
+  $("#count").textContent = mems.length;
+  if (cms.synced){ const d = new Date(cms.synced + "T12:00:00"); $("#source").textContent = `Synced from the responses sheet, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`; }
+  arrange();
+  document.querySelectorAll(".poster").forEach((el, i) => {
+    const canvas = el.querySelector("canvas");
+    const c = { el, canvas, ctx: canvas.getContext("2d"), P: plan(mems[i]), visible: true, drag: false, w: 1, h: 1 };
+    new IntersectionObserver(es => { c.visible = es[0].isIntersecting; }).observe(el);
+    bindDrag(c); cards.push(c);
+  });
+  sizeAll();
+  new ResizeObserver(sizeAll).observe($("#grid"));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

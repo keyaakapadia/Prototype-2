@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shape of Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#0B0A09; --ink:#EDE9E1; --soft:#9C978E; --faint:#5F5B55; --rule:#2A2825;
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45; -webkit-font-smoothing:antialiased}
+::selection{background:var(--ink); color:var(--bg)}
+.wrap{padding:28px clamp(14px,2.6vw,40px) 0}
+.top{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:20px 48px; align-items:end; padding-bottom:34px}
+.mark{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(58px,9.6vw,160px); line-height:.84; letter-spacing:-.028em}
+.mark i{font-style:italic; letter-spacing:-.01em}
+.intro{margin:0 0 14px; font-family:var(--serif); font-size:clamp(19px,1.7vw,24px); line-height:1.2; max-width:28ch}
+.meta{margin:0; display:flex; flex-wrap:wrap; gap:4px 18px; color:var(--soft); font-size:12px}
+.meta b{font-weight:500; color:var(--ink)}
+
+/* the grid: the larger the form, the stronger the feeling */
+.grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:340px; gap:12px}
+.poster{position:relative; overflow:hidden; isolation:isolate; margin:0; background:#030303; touch-action:pan-y; cursor:grab}
+.poster:active{cursor:grabbing}
+.poster.big{grid-column:span 2; grid-row:span 2}
+.poster canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.poster::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:var(--grain); opacity:.06; mix-blend-mode:overlay}
+.cap{position:absolute; z-index:3; pointer-events:none; left:6%; right:6%; top:15px; margin:0; display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.cap h2{margin:0; font-family:var(--serif); font-style:italic; font-weight:400; font-size:21px; line-height:1.02; max-width:80%}
+.cap h2.none{color:var(--faint)}
+.cap span{font-family:var(--serif); font-size:15px; color:var(--soft)}
+.big .cap h2{font-size:clamp(28px,3.1vw,48px)}
+.big .cap span{font-size:21px}
+dl.keys{position:absolute; z-index:3; pointer-events:none; left:6%; right:6%; bottom:15px; margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:1px 10px; font-size:10.5px; line-height:1.35}
+dl.keys dt{color:var(--faint)}
+dl.keys dd{margin:0; color:var(--soft)}
+.big dl.keys{font-size:12px; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); column-gap:12px}
+.note{display:flex; flex-direction:column; justify-content:space-between; padding:16px 6% 15px; border-top:1px solid var(--rule)}
+.note p{margin:0; font-family:var(--serif); font-size:18px; line-height:1.22}
+.note p i{color:var(--soft)}
+.note small{color:var(--faint); font-size:11px}
+.foot{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; margin-top:56px; padding:14px 0 28px; border-top:1px solid var(--rule); color:var(--faint); font-size:12px}
+
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .top{grid-template-columns:1fr} }
+@media (max-width:520px){
+  .grid{gap:8px}
+  .cap h2{font-size:16px} .cap span{font-size:12px}
+  .poster:not(.big) dl.keys :is(dt,dd):nth-of-type(n+2):not(:nth-of-type(3)){display:none}
+  .poster:not(.big) dl.keys{font-size:9.5px}
+  .big dl.keys{grid-template-columns:auto minmax(0,1fr); font-size:11px}
+  .note p{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="mark">The Shape <i>of</i> Memory</h1>
+    <div>
+      <p class="intro">Core memories, described rather than recorded. Each form is built from one person’s answers.</p>
+      <p class="meta"><span><b id="count"></b> memories</span><span>The larger the form, the stronger the feeling</span><span>Drag to turn</span></p>
+    </div>
+  </header>
+  <main class="grid" id="grid" aria-label="Responses"></main>
+  <footer class="foot"><span>The Shape of Memory</span><span>Prototype 2, draft 5</span><span id="source">Responses from the form</span><span>Keyaa Kapadia, 2026</span></footer>
+</div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TAU = Math.PI * 2;
+const hash = (a, b = 0) => { const h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return h - Math.floor(h); };
+const sn = x => 0.6 * Math.sin(x) + 0.4 * Math.sin(x * 2.31 + 1.7);
+function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const strSeed = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]));
+const pretty = s => esc(s).replace(/'/g, "’");
+const val = a => (a && typeof a === "object" && !Array.isArray(a)) ? a.as : a;
+const vals = a => (a || []).map(val).filter(Boolean);
+const shown = a => {
+  if (Array.isArray(a)) return a.length ? a.map(shown).join(", ") : "—";
+  if (a && typeof a === "object") return `Other: <i>“${pretty(a.other)}”</i> ` + (a.as ? `→ read as ${pretty(a.as)}` : "→ no match, neutral");
+  return a ? pretty(a) : "— (skipped)";
+};
+
+/* ================= the rule system =================
+   One question, one change. Order runs from the inside of the form outward. */
+const PEAK = "Yes, it's the peak", QUIET = "No, it's quiet but it stuck", CHANGED = "It's the moment everything changed";
+const LAYERS = [
+ { name:"The second", part:"Part 5", note:"The one place the body opens, and the only thing that never fades.", rules:[
+   { key:"when", q:"When in the memory does it happen?", short:"When", does:"Where the body opens", map:{
+     "Right at the start":"opens near the start", "In the middle":"opens halfway along", "At the very end":"opens near the end", "I'm not sure":"opens halfway, with faint copies either side" }},
+   { key:"detail", q:"What kind of detail sticks from that second?", short:"Detail", does:"What sits in the opening", map:{
+     "An object":"a faceted solid", "A gesture":"an open arc, like a sweep of the hand", "Something someone said":"a single ring", "A sound":"three rings, one inside another", "A smell":"a soft cloud of points", "A light or color":"a glowing sphere" }},
+   { key:"intense", q:"Is that second the most intense part?", short:"Intensity", does:"How the body meets the opening", map:{
+     [PEAK]:"swells to its widest on both sides", [QUIET]:"pinches to a waist", [CHANGED]:"breaks: after is knocked out of line with before" }}
+ ]},
+ { name:"The line", part:"Part 7", note:"The path time runs along, start to end. Stands in for the hand-drawn sketch.", rules:[
+   { key:"line", q:"Which line best describes how this memory moves?", short:"Line", does:"The path of the body", map:{
+     "A loop":"a ring that almost closes", "A spike":"flat, then a sharp peak at the second", "A slow drift":"a gentle S that wanders in depth", "A scribble":"a tangled path", "A straight line":"a straight bar" }}
+ ]},
+ { name:"The body", part:"Part 4", note:"Thickness, pieces and movement over time.", rules:[
+   { key:"change", q:"Did the feeling change while it was happening?", short:"Change", does:"Thickness from start to end", map:{
+     "Stayed the same":"even", "Built up":"thin at the start, thick at the end", "Faded out":"thick at the start, thin at the end", "Turned into something else":"full before the second, thin after, and the colors switch" }},
+   { key:"strength", q:"How strong was the feeling?", short:"Strength", does:"How far it swells and how much it moves", map:{
+     "Barely there":"barely", "Gentle":"a little", "Clear":"clearly", "Strong":"a lot", "Overwhelming":"the most" }},
+   { key:"flow", q:"How did time move?", short:"Time", does:"How the body is cut into moments", map:{
+     "Frozen":"one unbroken piece", "Slow":"7 long pieces", "Steady":"14 even pieces, like a clock", "Rushing":"30 thin slices", "Chaotic":"pieces of uneven length" }},
+   { key:"feeling", q:"Which feeling is closest? (and if Mixed, which two)", short:"Feeling", does:"How it moves", map:{
+     "Calm":"breathes slowly", "Joy":"bounces", "Excitement":"pulses fast", "Love":"beats like a heart", "Awe":"swells slowly", "Nostalgia":"sways", "Fear":"trembles", "Grief":"sinks and recovers, slowly", "Loneliness":"stays still, small in a large space", "Mixed":"before the second moves one way, after it another" }},
+   { key:"words", q:"Pick up to three words for how it felt", short:"Words", multi:true, does:"Posture, one change per word", map:{
+     "Warm":"fuller", "Heavy":"sags in the middle", "Light":"lifts off the ground, a little see-through", "Fast":"stretched", "Slow":"compressed", "Tender":"ends curl up", "Tense":"wound tight", "Safe":"wrapped in a clear shell", "Strange":"one piece knocked out of line", "Bright":"glows", "Quiet":"sound reaches half as far", "Chaotic":"the line jitters" }}
+ ]},
+ { name:"The skin", part:"Parts 1, 3", note:"Color and surface.", rules:[
+   { key:"colors", q:"Which colors do you see? (pick up to three)", short:"Colors", does:"Color along the body",
+     rule:"The most vivid color sits at the second, the others run outward, and everything fades toward their mix the further it is from the second." },
+   { key:"touch", q:"If you could touch the memory, what would it feel like?", short:"Touch", does:"Texture", map:{
+     "Smooth":"smooth", "Soft":"soft, lumpy swells", "Rough":"rough grain", "Sharp":"faceted, with spikes", "Grainy":"a fine stipple of grains", "Sticky":"drips hang underneath", "Wet":"beaded with droplets" }},
+   { key:"often", q:"How often do you think about it?", short:"Recall", does:"Polish: recall wears it smooth", map:{
+     "Almost never":"matte and dusty", "Every few months":"satin", "Often":"polished", "It finds me without trying":"polished to a shine" }},
+   { key:"taste", q:"Is there a taste? (optional)", short:"Taste", does:"A glow from inside, at the second", map:{
+     "Sweet":"pink", "Salty":"pale blue-white", "Sour":"acid green", "Bitter":"dark amber", "Spicy":"red", "No taste":"none", "":"the second’s own color" }}
+ ]},
+ { name:"The air", part:"Parts 2, 3", note:"What moves through the space around it.", rules:[
+   { key:"hear", q:"What do you hear? (pick any)", short:"Sound", multi:true, does:"Rings sent into the air", map:{
+     "Silence":"no rings", "Voices or laughter":"broken rings at random", "Music":"even rings on a beat", "Traffic or city noise":"many small overlapping rings", "Wind or nature":"long, slow arcs", "Rain or water":"tiny rings popping on the surface", "A machine or hum":"one steady source" }},
+   { key:"loud", q:"How loud is it?", short:"Loudness", does:"How far the rings reach", map:{
+     "Silent":"nowhere", "Quiet":"just past the body", "Moderate":"a little way", "Loud":"far", "Overwhelming":"across the whole space" }},
+   { key:"smell", q:"What do you smell? (pick any)", short:"Smell", multi:true, does:"What rises off it", map:{
+     "Nothing":"nothing", "Food or cooking":"warm steam rising", "Rain or earth":"a low mist settling", "Perfume or soap":"fine sparkles circling", "Smoke":"grey wisps", "Flowers or plants":"flecks in its own colors", "Sea or water":"spray blowing sideways" }},
+   { key:"weather", q:"Season or weather? (pick any)", short:"Weather", multi:true, does:"The weather in the space", map:{
+     "Hot":"heat shimmer rising", "Humid":"haze", "Cold":"frost on top", "Raining":"rain", "Snowing":"snow", "Windy":"everything blows sideways", "Clear":"clear air", "Monsoon":"heavy rain and haze", "Indoors, no idea":"none" }}
+ ]},
+ { name:"The light", part:"Parts 2, 3", note:"Direction, contrast and warmth.", rules:[
+   { key:"tod", q:"What time of day was it?", short:"Time of day", does:"Where the light comes from, and its color", map:{
+     "Dawn":"low from the left, pale pink", "Morning":"from the upper left, clean white", "Midday":"from overhead", "Afternoon":"from the right, warm", "Golden hour":"very low from the right, amber", "Dusk":"almost level, violet and dim", "Night":"cool blue from above", "Late night":"one small lamp nearby", "Not sure":"flat, from nowhere" }},
+   { key:"light", q:"What was the light like?", short:"Light", does:"Contrast", map:{
+     "Bright":"hard and strong", "Soft":"diffuse, no hard edges", "Dim":"low", "Flickering":"flickers", "Artificial":"flat fluorescent from overhead", "Almost dark":"the second is the only real light" }},
+   { key:"air", q:"What did the air feel like?", short:"Air", does:"White balance", map:{
+     "Freezing":"blue", "Cool":"slightly blue", "Neutral":"neutral", "Warm":"slightly amber", "Hot":"amber" }}
+ ]},
+ { name:"The ground", part:"Parts 1, 2", note:"Where it happened and how long ago.", rules:[
+   { key:"where", q:"Where were you?", short:"Place", does:"The pattern on the ground", map:{
+     "Home":"parallel boards", "Someone else's home":"boards at an angle", "School or campus":"a grid", "On the street or in the city":"city blocks", "Outdoors in nature":"contour lines", "In a car, train or plane":"long lanes", "At an event or venue":"rings around a stage", "null":"plain ground" }},
+   { key:"inout", q:"Inside or outside?", short:"Inside / outside", does:"What surrounds it", map:{
+     "Inside":"a wire room; weather stays outside it", "Outside":"an open horizon", "Moving between":"a doorway at the second", "I don't remember":"no ground; it floats" }},
+   { key:"ago", q:"How long ago was it?", short:"How long ago", does:"How deep it has sunk", map:{
+     "Less than a year":"sits on the surface", "1 to 5 years":"sunk a little", "5 to 15 years":"sunk about a quarter", "More than 15 years":"sunk almost halfway" }}
+ ]},
+ { name:"The others", part:"Parts 1, 6", note:"Other people are threads that travel with it.", rules:[
+   { key:"who", q:"Who was there?", short:"Who", does:"Threads around the body", map:{
+     "Just me":"none", "One other person":"one thread", "A few people":"three threads", "A crowd":"a haze of fine threads" }},
+   { key:"differ", q:"Does anyone who was there remember it differently?", short:"Remember differently", does:"How the threads hold on", map:{
+     "Yes":"pull away, more the further from the second", "No":"wrap tight", "Never asked":"dashed", "I was alone":"no threads" }}
+ ]},
+ { name:"The fade", part:"Part 6", note:"Memory changes. Distance from the second decides what goes first.", rules:[
+   { key:"clarity", q:"How clear is it today?", short:"Clarity", does:"How quickly it dissolves away from the second", map:{
+     "Mostly gone":"only the second holds; the rest is dust", "Hazy":"solid only near the second, then glass, then dust", "Patchy":"solid near the second, with holes", "Clear":"solid a long way out, dust at the ends", "Sharp, like it just happened":"almost all solid" }},
+   { key:"faded", q:"What has faded first? (pick any)", short:"Faded first", multi:true, does:"What goes first", map:{
+     "Faces":"threads break into dots", "What people said":"voice rings go silent", "The colors":"colors go grey away from the second", "The order things happened":"pieces tilt and swap colors", "Where exactly it was":"the ground pattern fades", "Nothing yet":"nothing" }},
+   { key:"feelnow", q:"Has the way you feel about it changed?", short:"Feeling now", does:"A coat on the second", map:{
+     "No, it feels the same":"none", "Softer now":"a soft glaze", "Sharper now":"a crisp wire outline", "It means something different now":"two colors, half each", "Not sure":"a double image" }},
+   { key:"record", q:"If photos or videos exist, do they match how you remember it?", short:"Record", does:"The Recorded end of the slider", map:{
+     "They match":"keeps the line and colors, loses the rest", "Somewhat":"a straight bar in its colors", "Not at all":"a straight grey bar", "There's no record":"nothing; only the ground is left" }}
+ ]}
+];
+
+const HEX = { Red:"#D8402F", Orange:"#EE8A2A", Yellow:"#F2CF1D", Green:"#4FAE5A", Blue:"#2E7FD9", Purple:"#8A55D6", Pink:"#E8619B", Brown:"#8A5A36", Grey:"#8C8C88", Black:"#2E2E33", White:"#ECECE6", Gold:"#D9A93A" };
+const vivid = hex => { const c = new THREE.Color(hex); const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b); return (mx - mn) + 0.25 * (0.299 * c.r + 0.587 * c.g + 0.114 * c.b); };
+const TOD = {
+  "Dawn":        { sky:["#3b3446","#141218"], dir:[-1,.22,.45], col:"#F5C4B8", k:.95 },
+  "Morning":     { sky:["#383c40","#141617"], dir:[-.8,.75,.6], col:"#F2F3EE", k:1 },
+  "Midday":      { sky:["#434346","#171718"], dir:[.15,1,.3], col:"#FFFFFF", k:1.15 },
+  "Afternoon":   { sky:["#41382d","#161411"], dir:[.9,.6,.45], col:"#FFE6C2", k:1 },
+  "Golden hour": { sky:["#4b3420","#170f09"], dir:[1,.16,.35], col:"#FFAE55", k:1.2 },
+  "Dusk":        { sky:["#302a45","#100e18"], dir:[1,.05,-.15], col:"#A88CDB", k:.7 },
+  "Night":       { sky:["#1b2133","#07080c"], dir:[-.5,.85,.3], col:"#93B2FF", k:.6 },
+  "Late night":  { sky:["#1a1714","#050505"], lamp:[1.1,1.3,1.6], col:"#FFD7A0", k:.9 },
+  "Not sure":    { sky:["#2a2a2a","#111111"], flat:true, col:"#E8E8E8", k:0 }
+};
+const LIGHTQ = { "Bright":{ k:1.35, amb:.18 }, "Soft":{ k:.55, amb:.7 }, "Dim":{ k:.45, amb:.13 }, "Flickering":{ k:1, amb:.2, flicker:true }, "Artificial":{ k:1, amb:.3, fluor:true }, "Almost dark":{ k:.12, amb:.07, dark:true } };
+const AIR = { "Freezing":[.78,.9,1.18], "Cool":[.9,.96,1.07], "Neutral":[1,1,1], "Warm":[1.07,.98,.88], "Hot":[1.14,.94,.78] };
+const TASTE = { "Sweet":"#FF8FBF", "Salty":"#CFE6FF", "Sour":"#C8FF4A", "Bitter":"#9A6420", "Spicy":"#FF3B1F" };
+const LOUD = { "Silent":0, "Quiet":.3, "Moderate":.55, "Loud":.85, "Overwhelming":1.25 };
+const LOUDOP = { "Silent":0, "Quiet":.34, "Moderate":.45, "Loud":.55, "Overwhelming":.7 };
+const SOUND = {
+  "Voices or laughter":    { n:3, rate:.75, life:2.1, kind:"dash", randomT:true, rk:.9 },
+  "Music":                 { n:5, beat:.55, life:2.3, kind:"loop", rk:1 },
+  "Traffic or city noise": { n:1, rate:4.5, life:1.1, kind:"loop", randomT:true, rk:.55 },
+  "Wind or nature":        { n:2, rate:.3, life:4.4, kind:"arc", randomT:true, rk:1.3 },
+  "Rain or water":         { n:1, rate:6, life:.8, kind:"loop", randomT:true, surface:true, rk:.12, fixed:true },
+  "A machine or hum":      { n:1, beat:.42, life:2.8, kind:"loop", at:"far", rk:.75 }
+};
+const SMELL = {
+  "Food or cooking":   { n:90, col:"#FFE1B5", v:[0,.26,0], spread:.05, life:3, size:.06 },
+  "Rain or earth":     { n:110, col:"#A08E70", v:[0,-.08,0], spread:.05, life:4, size:.06, low:true },
+  "Perfume or soap":   { n:120, col:"#F3EAFF", spiral:true, life:3.4, size:.035 },
+  "Smoke":             { n:90, col:"#9A9A96", v:[.05,.2,0], spread:.03, life:4.6, size:.1 },
+  "Flowers or plants": { n:70, pal:true, v:[.07,.03,0], spread:.05, life:5, size:.06 },
+  "Sea or water":      { n:110, col:"#86D9D4", v:[.3,.06,0], spread:.07, life:2.2, size:.04 }
+};
+const MOTION = {
+  "Calm": (τ, a) => ({ s: 1 + .025 * a * Math.sin(τ * TAU / 6) }),
+  "Joy": (τ, a) => ({ dy: .07 * a * Math.abs(Math.sin(τ * Math.PI / .8)) }),
+  "Excitement": (τ, a) => ({ s: 1 + .03 * a * Math.sin(τ * TAU / .5) }),
+  "Love": (τ, a) => { const p = τ % 1.15; return { s: 1 + .045 * a * (Math.exp(-(((p - .1) / .05) ** 2)) + .65 * Math.exp(-(((p - .33) / .05) ** 2))) }; },
+  "Awe": (τ, a) => ({ s: 1 + .05 * a * (.5 - .5 * Math.cos(τ * TAU / 11)) }),
+  "Nostalgia": (τ, a) => ({ rz: .07 * a * Math.sin(τ * TAU / 7) }),
+  "Fear": (τ, a) => ({ j: .01 * a }),
+  "Grief": (τ, a) => { const w = .5 - .5 * Math.cos(τ * TAU / 9); return { dy: -.07 * a * w, sy: 1 - .035 * a * w }; },
+  "Loneliness": () => ({})
+};
+const RECORD_NOTE = {
+  "They match": "Recorded: what a camera keeps (place, light, weather, who, sound), plus the line and colors, because the record matches. The second, the fade and the feeling are gone.",
+  "Somewhat": "Recorded: place, light, weather, who and sound, in a straight bar of its colors. The second, the line, the fade and the feeling are gone.",
+  "Not at all": "Recorded: a straight grey bar. The record keeps place, light, weather, who and sound, and nothing that made it this memory.",
+  "There's no record": "There’s no record. Nothing is left but the ground. Only this person has it."
+};
+
+/* ================= answers → numbers ================= */
+function derive(mem){
+  const P = { id: mem.id, seed: strSeed(mem.id) };
+  P.when = val(mem.when);
+  P.tc = { "Right at the start":.12, "In the middle":.5, "At the very end":.88 }[P.when] ?? .5;
+  P.unsure = P.when === "I'm not sure";
+  P.detail = val(mem.detail); P.intense = val(mem.intense); P.line = val(mem.line); P.change = val(mem.change);
+  P.vary = { a: .7 + .6 * hash(P.seed % 9973, 1.3), b: .7 + .6 * hash(P.seed % 9973, 2.9), ph: (hash(P.seed % 9973, 4.1) - .5) * 2.4 };
+  P.amp = { "Barely there":.25, "Gentle":.5, "Clear":.8, "Strong":1.1, "Overwhelming":1.5 }[val(mem.strength)] ?? .8;
+  P.flow = val(mem.flow); P.feeling = val(mem.feeling); P.mixed = vals(mem.mixed);
+  P.words = new Set(vals(mem.words)); P.touch = val(mem.touch); P.often = val(mem.often); P.taste = val(mem.taste);
+  P.hear = vals(mem.hear); P.loud = val(mem.loud); P.smell = vals(mem.smell); P.weather = new Set(vals(mem.weather));
+  P.tod = val(mem.tod); P.light = val(mem.light); P.air = val(mem.air);
+  P.where = val(mem.where); P.inout = val(mem.inout); P.ago = val(mem.ago);
+  P.who = val(mem.who); P.differ = val(mem.differ);
+  P.clarity = val(mem.clarity);
+  P.sigma = { "Mostly gone":.06, "Hazy":.13, "Patchy":.22, "Clear":.32, "Sharp, like it just happened":.6 }[P.clarity] ?? .25;
+  if (P.unsure) P.sigma *= 1.3;
+  P.faded = new Set(vals(mem.faded)); P.feelnow = val(mem.feelnow); P.record = val(mem.record);
+  const names = vals(mem.colors).filter(n => HEX[n]).slice(0, 3);
+  if (!names.length) names.push("Grey");
+  P.palNames = [...names].sort((a, b) => vivid(HEX[b]) - vivid(HEX[a]));
+  P.palForm = names.map(n => new THREE.Color(HEX[n]));
+  P.pal = P.palNames.map(n => new THREE.Color(HEX[n]));
+  P.avg = P.pal.reduce((s, c) => s.add(c.clone()), new THREE.Color(0, 0, 0)).multiplyScalar(1 / P.pal.length);
+  P.core = P.pal[0].clone();
+  return P;
+}
+
+/* ================= geometry helpers ================= */
+const LINES = {
+  "A straight line": (t, tc, v) => [-1.15 + 2.3 * t, 0, .05 * (v.b - 1) * Math.sin(Math.PI * t)],
+  "A slow drift": (t, tc, v) => [-1.15 + 2.3 * t, .26 * v.a * Math.sin(Math.PI * 1.6 * t - .4 + v.ph), .44 * v.b * Math.sin(TAU * t + v.ph * .5)],
+  "A loop": (t, tc, v) => { const a = -Math.PI / 2 - .3 + v.ph * .25 + t * (TAU - .16); return [.9 * (.85 + .2 * v.a) * Math.cos(a), .9 * Math.sin(a), .32 * v.b * (t - .5) + .12 * (v.a - 1) * Math.sin(a * 2)]; },
+  "A spike": (t, tc) => [-1.15 + 2.3 * t, -.3 + 1.05 * Math.exp(-(((t - tc) / .12) ** 2)), 0],
+  "A scribble": t => [-1.05 + 2.1 * t + .17 * Math.sin(t * 29), .34 * Math.sin(t * 19 + 1.3) * Math.sin(t * 4.6 + .5), .36 * Math.cos(t * 23 + .2) * Math.sin(t * 3.7 + 1)]
+};
+const NS = 640;
+function spine(P, m){
+  const f = LINES[P.line] || LINES["A straight line"];
+  const mL = P.record === "They match" ? 1 : m, W = P.words, k = P.objScale;
+  const raw = t => {
+    const L = f(t, P.tc, P.vary), sx = -1.15 + 2.3 * t;
+    let x = sx + (L[0] - sx) * mL, y = L[1] * mL, z = L[2] * mL;
+    if (W.has("Heavy")) y -= .32 * m * Math.sin(Math.PI * t);
+    if (W.has("Tender")) y += .45 * m * Math.abs(2 * t - 1) ** 3;
+    if (W.has("Fast")) x *= 1 + .14 * m;
+    if (W.has("Slow")) x *= 1 - .12 * m;
+    if (W.has("Tense")){ const a = TAU * 13 * t; y += .045 * m * Math.sin(a); z += .045 * m * Math.cos(a); }
+    if (W.has("Chaotic")){ y += .09 * m * sn(t * 8.3); z += .09 * m * sn(t * 7.1 + 4); }
+    return [x * k, y * k, z * k];
+  };
+  const brk = P.intense === CHANGED ? [0, .16 * m * k, .1 * m * k] : [0, 0, 0];
+  const pos = new Float32Array(NS * 3), T = new Float32Array(NS * 3), N = new Float32Array(NS * 3), B = new Float32Array(NS * 3);
+  const h = 1 / (NS - 1);
+  let len = 0, prev = null;
+  for (let i = 0; i < NS; i++){
+    const t = i * h, p = raw(t), a = raw(Math.max(0, t - h)), b = raw(Math.min(1, t + h));
+    let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const tl = Math.hypot(tx, ty, tz) || 1;
+    const o = t > P.tc ? brk : [0, 0, 0];
+    pos[i * 3] = p[0] + o[0]; pos[i * 3 + 1] = p[1] + o[1]; pos[i * 3 + 2] = p[2] + o[2];
+    T[i * 3] = tx / tl; T[i * 3 + 1] = ty / tl; T[i * 3 + 2] = tz / tl;
+    if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]);
+    prev = p;
+  }
+  const tv = new THREE.Vector3(T[0], T[1], T[2]), n = new THREE.Vector3(0, 1, 0), bv = new THREE.Vector3();
+  if (Math.abs(tv.dot(n)) > .9) n.set(0, 0, 1);
+  for (let i = 0; i < NS; i++){
+    tv.set(T[i * 3], T[i * 3 + 1], T[i * 3 + 2]);
+    n.sub(tv.clone().multiplyScalar(tv.dot(n)));
+    if (n.lengthSq() < 1e-8) n.set(0, 0, 1).sub(tv.clone().multiplyScalar(tv.z));
+    n.normalize(); bv.crossVectors(tv, n);
+    N[i * 3] = n.x; N[i * 3 + 1] = n.y; N[i * 3 + 2] = n.z; B[i * 3] = bv.x; B[i * 3 + 1] = bv.y; B[i * 3 + 2] = bv.z;
+  }
+  return { pos, T, N, B, len, brk, idx: t => Math.round(Math.min(1, Math.max(0, t)) * (NS - 1)) };
+}
+function radiusFn(P, m){
+  const base = .15, k = P.objScale, W = P.words;
+  const prof = { "Built up": t => .55 + .85 * t, "Faded out": t => 1.4 - .85 * t, "Turned into something else": t => .62 + .58 / (1 + Math.exp((t - P.tc) / .015)) }[P.change] || (() => 1);
+  const g = t => Math.exp(-(((t - P.tc) / .13) ** 2));
+  const meet = P.intense === PEAK ? t => 1 + .45 * P.amp * g(t) : P.intense === QUIET ? t => 1 - .6 * g(t) : t => 1 + .25 * P.amp * g(t);
+  let wf = 1; if (W.has("Warm")) wf *= 1.16; if (W.has("Fast")) wf *= .88; if (W.has("Slow")) wf *= 1.12; if (W.has("Tense")) wf *= .9;
+  return t => Math.max(.04, base + (Math.min(.27, base * prof(t) * meet(t) * wf) - base) * m) * k;
+}
+function colorFn(P, m, nearRaw){
+  const grad = (seq, d) => { if (seq.length === 1) return seq[0].clone(); const s = Math.min(1, Math.max(0, d)) * (seq.length - 1), i = Math.min(seq.length - 2, Math.floor(s)); return seq[i].clone().lerp(seq[i + 1], s - i); };
+  const turned = P.change === "Turned into something else" && P.pal.length === 3;
+  const maxD = Math.max(P.tc, 1 - P.tc) || 1;
+  const grey = c => { const l = .299 * c.r + .587 * c.g + .114 * c.b; return new THREE.Color(l, l, l); };
+  const dust = new THREE.Color(.55, .54, .5);
+  return t => {
+    const seq = turned && t > P.tc ? [P.pal[0], P.pal[2], P.pal[1]] : P.pal;
+    const n = nearRaw(t);
+    const c = grad(seq, Math.abs(t - P.tc) / maxD).lerp(P.avg, (1 - n) * .8);
+    if (P.faded.has("The colors")) c.lerp(grey(c), (1 - n) * .92);
+    if (P.often === "Almost never") c.lerp(dust, .16);
+    let r = grad(P.palForm, t);
+    if (P.record === "Not at all") r = grey(r).multiplyScalar(.75);
+    return r.lerp(c, m);
+  };
+}
+function dispFn(P, m){
+  switch (P.touch){
+    case "Soft": return (t, th) => 1 + .2 * m * Math.sin(3 * th + t * 37) * Math.sin(t * 21 + th);
+    case "Rough": return (t, th, j) => 1 + .3 * m * (hash(Math.round(t * 900), j * 7.1) - .5);
+    case "Sharp": return (t, th, j) => 1 + .6 * m * (hash(Math.round(t * 260), j) > .84 ? 1 : 0);
+    default: return () => 1;
+  }
+}
+function evenSegs(n, gf){ const out = []; const g = gf / n / 2; for (let k = 0; k < n; k++) out.push([k === 0 ? 0 : k / n + g, k === n - 1 ? 1 : (k + 1) / n - g]); return out; }
+function flowSegs(flow, seed){
+  switch (flow){
+    case "Frozen": return [[0, 1]];
+    case "Slow": return evenSegs(7, .1);
+    case "Rushing": return evenSegs(30, .34);
+    case "Chaotic": {
+      const cuts = [0]; let x = 0;
+      while (x < 1){ x += .02 + .1 * hash(cuts.length, seed % 977); cuts.push(Math.min(1, x)); }
+      const out = [];
+      for (let k = 0; k < cuts.length - 1; k++){ const a = cuts[k], b = cuts[k + 1], g = (b - a) * (.1 + .35 * hash(k, 3)); out.push([k === 0 ? a : a + g / 2, b === 1 ? b : b - g / 2]); }
+      return out;
+    }
+    default: return evenSegs(14, .16);
+  }
+}
+function cutSegs(segs, lo, hi){
+  const out = [];
+  for (const [a, b] of segs){
+    if (b <= lo || a >= hi) out.push([a, b]);
+    else { if (a < lo - .004) out.push([a, lo]); if (b > hi + .004) out.push([hi, b]); }
+  }
+  return out;
+}
+let DOT = null;
+function dotTex(){
+  if (DOT) return DOT;
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.4, "rgba(255,255,255,.7)"); rg.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+  DOT = new THREE.CanvasTexture(c); return DOT;
+}
+const pointsMat = o => new THREE.PointsMaterial(Object.assign({ size: .03, map: dotTex(), transparent: true, depthWrite: false, vertexColors: true, sizeAttenuation: true }, o));
+function pointsFrom(pos, col, o){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.Points(g, pointsMat(o));
+}
+function surf(sp, rad, t, th, out = 1){
+  const k = sp.idx(t) * 3, cs = Math.cos(th), s = Math.sin(th);
+  const nx = sp.N[k] * cs + sp.B[k] * s, ny = sp.N[k + 1] * cs + sp.B[k + 1] * s, nz = sp.N[k + 2] * cs + sp.B[k + 2] * s, r = rad(t) * out;
+  return [sp.pos[k] + nx * r, sp.pos[k + 1] + ny * r, sp.pos[k + 2] + nz * r, nx, ny, nz];
+}
+const SHARED = {};
+function shared(){
+  if (SHARED.drop) return SHARED;
+  SHARED.drop = new THREE.SphereGeometry(1, 10, 8);
+  SHARED.cone = new THREE.ConeGeometry(1, 1, 8).rotateX(Math.PI).translate(0, -.5, 0);
+  const loop = [], dash = [], arc = [];
+  for (let i = 0; i < 64; i++){ const a = TAU * i / 64; loop.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0)); }
+  for (let i = 0; i < 64; i += 2){ if (hash(i, 1) < .3) continue; const a0 = TAU * i / 64, a1 = TAU * (i + 1.4) / 64; dash.push(new THREE.Vector3(Math.cos(a0), Math.sin(a0), 0), new THREE.Vector3(Math.cos(a1), Math.sin(a1), 0)); }
+  for (let i = 0; i <= 40; i++){ const a = Math.PI * .1 + Math.PI * .8 * i / 40; arc.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0)); }
+  SHARED.loop = new THREE.BufferGeometry().setFromPoints(loop);
+  SHARED.dash = new THREE.BufferGeometry().setFromPoints(dash);
+  SHARED.arc = new THREE.BufferGeometry().setFromPoints(arc);
+  Object.values(SHARED).forEach(g => { g.userData.keep = true; });
+  return SHARED;
+}
+function disposeChildren(group){
+  while (group.children.length){
+    const c = group.children.pop();
+    c.traverse(o => {
+      if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => mm.dispose());
+    });
+  }
+}
+
+/* the ground: one line pattern per place, drawn once and cached */
+/* ================= drawing: everything is lines and points =================
+   Nothing is a lit surface. The body is fine strands running along time and rings across it,
+   added together so they glow where they crowd. Only the kept second is solid. */
+const ADD = THREE.AdditiveBlending;
+const lineMat = (o = {}) => new THREE.LineBasicMaterial(Object.assign({ vertexColors: true, transparent: true, depthWrite: false, blending: ADD }, o));
+function segGeo(pos, col){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+/* one stretch of the body: K strands along it, a ring across it every ringStep */
+function strandGeo(sp, a, b, rad, colorAt, disp, shade, o){
+  const pos = [], col = [];
+  const pt = (t, th, j, depth = 1) => {
+    const k = sp.idx(t) * 3, cs = Math.cos(th), s = Math.sin(th), r = rad(t) * disp(t, th, j) * depth;
+    const nx = sp.N[k] * cs + sp.B[k] * s, ny = sp.N[k + 1] * cs + sp.B[k + 1] * s, nz = sp.N[k + 2] * cs + sp.B[k + 2] * s;
+    return [sp.pos[k] + nx * r, sp.pos[k + 1] + ny * r, sp.pos[k + 2] + nz * r, nx, ny, nz];
+  };
+  const seg = (p, q, c, d, g, h) => { pos.push(p[0], p[1], p[2], q[0], q[1], q[2]); col.push(c.r * g, c.g * g, c.b * g, d.r * h, d.g * h, d.b * h); };
+  const nA = Math.max(2, Math.ceil((b - a) * 170));
+  for (let j = 0; j < o.K; j++){
+    const drift = o.spectral * (j / o.K - .5), depth = o.K > 8 ? .78 + .4 * hash(j, 1.7) : 1, lean = (hash(j, 5.3) - .5) * .6;
+    let prev = null;
+    for (let i = 0; i <= nA; i++){
+      const t = a + (b - a) * i / nA, p = pt(t, TAU * j / o.K + (o.twist + lean) * t * 6, j, depth);
+      const c = colorAt(t); if (drift) c.offsetHSL(drift, 0, 0);
+      const g = shade(p, t);
+      if (prev) seg(prev.p, p, prev.c, c, prev.g, g);
+      prev = { p, c, g };
+    }
+  }
+  const nR = Math.max(1, Math.round((b - a) / o.ringStep));
+  for (let q = 0; q <= nR; q++){
+    const t = a + (b - a) * q / nR, c = colorAt(t);
+    let prev = null;
+    for (let j = 0; j <= o.ringSeg; j++){
+      const p = pt(t, TAU * j / o.ringSeg + o.twist * t * 6, Math.round(j * Math.max(1, o.K) / o.ringSeg) % Math.max(1, o.K)), g = shade(p, t) * o.ringGain;
+      if (prev) seg(prev.p, p, c, c, prev.g, g);
+      prev = { p, g };
+    }
+  }
+  return segGeo(pos, col);
+}
+function dotsAlong(pairs, step, grey){
+  const pos = [], col = [];
+  pairs.forEach(([a, b]) => {
+    const n = Math.max(1, Math.ceil(a.distanceTo(b) / step));
+    for (let k = 0; k <= n; k++){ const p = a.clone().lerp(b, k / n); pos.push(p.x, p.y, p.z); col.push(grey, grey, grey * .96); }
+  });
+  return pointsFrom(pos, col, { size: .018, opacity: 1, blending: ADD });
+}
+/* the ground: the place pattern, drawn in dots */
+function groundDots(place, faint, cx, gy, cz, R){
+  const pos = [], col = [];
+  const add = (u, v, w = 1) => {
+    const d = Math.hypot(u, v) / R; if (d > 1) return;
+    const f = .5 * (1 - d * d) * w * (faint ? .22 : 1);
+    pos.push(cx + u, gy, cz + v); col.push(f, f, f * .95);
+  };
+  const line = (u0, v0, u1, v1, step = .034) => { const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0) / step); for (let i = 0; i <= n; i++) add(u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n); };
+  const circle = (u, v, r, w = 1, wob = 0, q = 0) => { const n = Math.ceil(TAU * r / .034); for (let i = 0; i < n; i++){ const a = TAU * i / n, rr = r * (1 + wob * (.12 * Math.sin(a * 3 + q + r * 4) + .05 * Math.sin(a * 7 + r * 6))); add(u + Math.cos(a) * rr, v + Math.sin(a) * rr, w); } };
+  switch (place){
+    case "Home": for (let v = -R; v <= R; v += .13) line(-R, v, R, v); break;
+    case "Someone else's home": { const ca = Math.cos(.5), sa = Math.sin(.5), L = R * 1.5; for (let v = -L; v <= L; v += .13) line(-L * ca - v * sa, -L * sa + v * ca, L * ca - v * sa, L * sa + v * ca); break; }
+    case "School or campus": for (let v = -R; v <= R; v += .2){ line(-R, v, R, v); line(v, -R, v, R); } break;
+    case "On the street or in the city": for (let v = -R; v <= R; v += .42) [0, .07].forEach(o => { line(-R, v + o, R, v + o); line(v + o, -R, v + o, R); }); break;
+    case "Outdoors in nature": [[-.5, -.3], [.7, .4], [-.2, .8]].forEach(([u, v], q) => { for (let r = .12; r < R * 1.2; r += .15) circle(u, v, r, .7, 1, q); }); break;
+    case "In a car, train or plane": for (let v = -R; v <= R; v += .2) for (let u = -R; u <= R; u += .42) line(u, v, u + .24, v); break;
+    case "At an event or venue": for (let r = .14; r < R; r += .15) circle(0, 0, r); break;
+    default: for (let u = -R; u <= R; u += .16) for (let v = -R; v <= R; v += .16) add(u, v, .8);
+  }
+  return pointsFrom(pos, col, { size: .02, opacity: 1, blending: ADD });
+}
+const mixHex = (a, b, t) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+/* the void behind each form keeps a trace of the time of day, nothing more */
+function skyCSS(mem){
+  const P = typeof mem.tc === "number" ? mem : derive(mem);
+  const td = TOD[P.tod] || TOD["Not sure"];
+  const k = P.light === "Almost dark" ? .82 : P.light === "Dim" ? .72 : .6;
+  return `radial-gradient(ellipse at 50% 42%, ${mixHex(td.sky[0], "#000", k)} 0%, #000 70%)`;
+}
+const flick = τ => { const b = .72 + .28 * Math.sin(τ * 23) * Math.sin(τ * 3.1); return hash(Math.floor(τ * 9), 3) > .86 ? b * .3 : b; };
+
+/* ================= one memory, as a scene ================= */
+class Memory {
+  constructor(mem, opts = {}){
+    this.mem = mem; this.P = derive(mem); this.m = 1;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(30, opts.aspect || .8, .1, 100);
+    this.camera.position.set(0, -.62, 8.6); this.camera.lookAt(0, -.66, 0);
+    this.root = new THREE.Group(); this.scene.add(this.root);
+    this.world = new THREE.Group(); this.root.add(this.world);
+    this.stage = new THREE.Group(); this.content = new THREE.Group(); this.fx = new THREE.Group(); this.wx = new THREE.Group();
+    this.world.add(this.stage, this.content, this.fx, this.wx);
+    this.rotX = opts.rotX ?? .3; this.rotY = opts.rotY ?? (-.7 + hash(this.P.seed % 1000) * .5);
+    this.rings = []; this.emitters = []; this.aura = []; this.weather = []; this.flickMats = [];
+    this.build();
+    this.initAura();
+  }
+  setAspect(a){ if (Math.abs(this.camera.aspect - a) > 1e-3){ this.camera.aspect = a; this.camera.updateProjectionMatrix(); } }
+  setM(m){ if (Math.abs(m - this.m) < 1e-4) return; this.m = m; this.build(); }
+  /* the light answers, baked into the lines: direction, contrast, colour of the light, warmth of the air */
+  look(){
+    const P = this.P, m = this.m, td = TOD[P.tod] || TOD["Not sure"], lq = LIGHTQ[P.light] || {}, wb = AIR[P.air] || [1, 1, 1];
+    const dir = lq.fluor ? [.1, 1, .25] : td.lamp || td.dir;
+    const L = td.flat || !dir ? null : new THREE.Vector3(...dir).normalize();
+    const lc = new THREE.Color(lq.fluor ? "#DCF5E8" : td.col);
+    const tint = [lc.r, lc.g, lc.b].map((v, i) => (1 + (wb[i] - 1) * m) * (.72 + .28 * v));
+    return {
+      L: L ? [L.x, L.y, L.z] : null,
+      lo: { "Bright":.08, "Soft":.6, "Dim":.3, "Flickering":.3, "Artificial":.5, "Almost dark":.3 }[P.light] ?? .35,
+      gain: 1.75 * ({ "Bright":1.15, "Soft":.95, "Dim":.75, "Flickering":1, "Artificial":.95, "Almost dark":.9 }[P.light] ?? 1) * (td.flat ? .9 : .82 + .24 * Math.min(1, td.k)),
+      tint, dark: !!lq.dark, flicker: !!lq.flicker
+    };
+  }
+  build(){
+    const P = this.P, m = this.m, rnd = rng(P.seed ^ 0x9e3779b9);
+    disposeChildren(this.stage); disposeChildren(this.content); this.flickMats = [];
+    P.objScale = P.feeling === "Loneliness" ? 1 - .28 * m : 1;
+    const sp = this.sp = spine(P, m);
+    const rad = this.rad = radiusFn(P, m);
+    const nearRaw = this.nearRaw = t => Math.exp(-((t - P.tc) ** 2) / (2 * P.sigma * P.sigma));
+    const near = t => 1 - m * (1 - nearRaw(t));
+    const look = this.look();
+    const base = colorFn(P, m, nearRaw);
+    const colorAt = t => { const c = base(t); c.r *= look.tint[0]; c.g *= look.tint[1]; c.b *= look.tint[2]; return c; };
+    const disp = dispFn(P, m);
+    const sharp = P.touch === "Sharp" && m > .3;
+    const gate = this.gate = P.record === "There's no record" ? m : 1;
+
+    /* placement first: the ground decides what is buried */
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < NS; i += 4){ const r = rad(i / (NS - 1)); for (let d = 0; d < 3; d++){ min[d] = Math.min(min[d], sp.pos[i * 3 + d] - r); max[d] = Math.max(max[d], sp.pos[i * 3 + d] + r); } }
+    const ctr = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+    this.world.position.copy(ctr).negate();
+    const height = max[1] - min[1];
+    const sinkF = { "Less than a year":0, "1 to 5 years":.14, "5 to 15 years":.28, "More than 15 years":.42 }[P.ago] ?? 0;
+    const lift = P.words.has("Light") ? .3 * m : 0;
+    const noGround = P.inout === "I don't remember";
+    const gy = this.groundY = noGround ? -Infinity : min[1] + sinkF * height - lift;
+
+    const polish = { "Almost never":.68, "Every few months":.9, "Often":1.06, "It finds me without trying":1.22 }[P.often] ?? .95;
+    const gain = look.gain * (1 + (polish - 1) * m) * (P.words.has("Bright") ? 1 + .5 * m : 1);
+    const shade = (p, t) => {
+      let g = 1;
+      if (look.L){ const d = p[3] * look.L[0] + p[4] * look.L[1] + p[5] * look.L[2]; g = look.lo + (1 - look.lo) * Math.max(0, d); }
+      if (look.dark) g *= .08 + .92 * nearRaw(t);
+      if (p[1] < gy) g *= .18;
+      return g * gain;
+    };
+    this.look_ = look;
+    const opt = { K: sharp ? 7 : 34, ringStep: .045, ringSeg: sharp ? 7 : 54, twist: .4, spectral: .14 * m, ringGain: .38 };
+
+    const R = (.12 + .03 * P.amp) * P.objScale;
+    const gapT = m > .001 ? R * 1.05 * (P.intense === CHANGED ? 1.25 : 1) * m / sp.len : 0;
+    let segs = m >= .5 ? flowSegs(P.flow, P.seed) : evenSegs(14, .16);
+    if (gapT > 0) segs = cutSegs(segs, P.tc - gapT, P.tc + gapT);
+
+    const mixed = P.feeling === "Mixed" && m > 0;
+    const mk = feeling => { const outer = new THREE.Group(), inner = new THREE.Group(); outer.add(inner); this.content.add(outer); return { outer, inner, feeling, pivot: new THREE.Vector3(), w: 0 }; };
+    const gA = mk(mixed ? (P.mixed[0] || "Calm") : P.feeling), gB = mixed ? mk(P.mixed[1] || P.mixed[0] || "Calm") : gA;
+    this.motion = mixed ? [gA, gB] : [gA];
+
+    const lightW = P.words.has("Light") ? .14 * m : 0;
+    const orderFaded = P.faded.has("The order things happened");
+    const mids = segs.map(([a, b]) => (a + b) / 2);
+    const perm = mids.map((_, i) => i);
+    if (orderFaded) for (let i = perm.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    let strangeIdx = -1;
+    if (P.words.has("Strange") && m > 0){ let best = -1; mids.forEach((md, i) => { const d = Math.abs(md - P.tc); if (d > best){ best = d; strangeIdx = i; } }); }
+
+    segs.forEach(([a, b], i) => {
+      const mid = mids[i];
+      const shift = orderFaded && Math.abs(mid - P.tc) > .06 ? (mids[perm[i]] - mid) * m : 0;
+      const cAt = shift ? t => colorAt(t + shift) : colorAt;
+      const piece = new THREE.Group();
+      /* the fade runs along each piece: short chunks, each as solid as its distance from the second allows */
+      const nCh = Math.max(1, Math.ceil((b - a) / .035)), chunks = [];
+      for (let c = 0; c < nCh; c++){
+        const ca = a + (b - a) * c / nCh, cb = a + (b - a) * (c + 1) / nCh, cm = (ca + cb) / 2;
+        let n = near(cm);
+        if (P.clarity === "Patchy" && hash(i * 31 + c, P.seed % 101) < .34 && nearRaw(cm) < .6) n *= 1 - .75 * m;
+        let op = n >= .5 ? 1 : n > .22 ? .25 + (n - .22) / .28 * .6 : 0;
+        chunks.push({ ca, cb, n, op: Math.min(op, 1 - lightW) * gate });
+      }
+      const runs = [];
+      chunks.forEach((ch, c) => { const r = runs[runs.length - 1]; if (r && Math.abs(r.op - ch.op) < .03 && r.end === c - 1){ r.cb = ch.cb; r.end = c; } else runs.push({ ca: ch.ca, cb: ch.cb, op: ch.op, start: c, end: c }); });
+      runs.forEach(r => {
+        if (r.op <= .02) return;
+        const mat = lineMat({ opacity: Math.min(1, r.op * .9) }); mat.userData.base = mat.opacity; this.flickMats.push(mat);
+        piece.add(new THREE.LineSegments(strandGeo(sp, r.ca, r.cb, rad, cAt, disp, shade, opt), mat));
+        if (r.op >= .99 && m > .3) this.skinExtras(piece, sp, r.ca, r.cb, rad, cAt, rnd, shade);
+      });
+      /* what has dissolved is dust */
+      const pos = [], col = [];
+      chunks.forEach(({ ca, cb, n }) => {
+        if (n >= .5) return;
+        const cnt = Math.round((cb - ca) * 2200 * (.58 - n) * gate);
+        for (let q = 0; q < cnt; q++){
+          const t = ca + (cb - ca) * rnd(), s = surf(sp, rad, t, TAU * rnd(), .5 + .7 * rnd()), out = (1 - n) * .34 * rnd() ** 2, c = cAt(t);
+          const p = [s[0] + s[3] * out, s[1] + s[4] * out, s[2] + s[5] * out, s[3], s[4], s[5]], g = shade(p, t) * .9;
+          pos.push(p[0], p[1], p[2]); col.push(c.r * g, c.g * g, c.b * g);
+        }
+      });
+      if (pos.length) piece.add(pointsFrom(pos, col, { size: .028, opacity: 1, blending: ADD }));
+      const kk = sp.idx(mid) * 3, c = new THREE.Vector3(sp.pos[kk], sp.pos[kk + 1], sp.pos[kk + 2]);
+      let node = piece;
+      const tilt = shift ? (hash(i, 7) - .5) * 1.1 * m : 0, odd = i === strangeIdx;
+      if (tilt || odd){
+        node = new THREE.Group(); node.position.copy(c); piece.position.copy(c).negate(); node.add(piece);
+        node.rotation.set(tilt * .6, tilt, odd ? .55 * m : tilt * .4);
+        if (odd) node.position.add(new THREE.Vector3(0, .28 * m, .22 * m));
+      }
+      const target = mixed && mid > P.tc ? gB : gA;
+      target.inner.add(node);
+      target.pivot.addScaledVector(c, b - a); target.w += b - a;
+    });
+    this.motion.forEach(g => { if (g.w) g.pivot.multiplyScalar(1 / g.w); g.inner.position.copy(g.pivot).negate(); g.outer.position.copy(g.pivot); });
+
+    /* safe: an open cage of rings around the whole body */
+    if (P.words.has("Safe") && m > .02 && gate > .02){
+      const pale = new THREE.Color(.8, .8, .78), shellR = t => rad(t) + .17 * P.objScale;
+      const parts = P.intense === CHANGED ? [[0, P.tc], [P.tc + .002, 1]] : [[0, 1]];
+      parts.forEach(([a, b]) => gA.inner.add(new THREE.LineSegments(strandGeo(sp, a, b, shellR, () => pale.clone(), () => 1, shade, { K: 0, ringStep: .03, ringSeg: 64, twist: 0, spectral: 0, ringGain: 1 }), lineMat({ opacity: .2 * m * gate }))));
+    }
+
+    /* the second: the one thing still solid */
+    const kc = sp.idx(P.tc) * 3;
+    this.coreAt = new THREE.Vector3(sp.pos[kc] + sp.brk[0] / 2, sp.pos[kc + 1] + sp.brk[1] / 2, sp.pos[kc + 2] + sp.brk[2] / 2);
+    if (m > .02 && gate > .02){
+      const tan = new THREE.Vector3(sp.T[kc], sp.T[kc + 1], sp.T[kc + 2]);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .9));
+      const core = this.coreShape(R * m, false);
+      core.position.copy(this.coreAt); core.quaternion.copy(q);
+      (mixed ? this.content : gA.inner).add(core);
+      if (P.unsure) [-.17, .17].forEach(d => {
+        const k2 = sp.idx(P.tc + d) * 3, gh = this.coreShape(R * m * .7, true);
+        gh.position.set(sp.pos[k2], sp.pos[k2 + 1], sp.pos[k2 + 2]); gh.quaternion.copy(q);
+        (mixed ? this.content : gA.inner).add(gh);
+      });
+    }
+
+    this.buildStrands(sp, rad, nearRaw, m, gate);
+
+    /* the ground and what surrounds it, all in dots */
+    const gr = Math.max(2.2, (max[0] - min[0]) / 2 + 1);
+    this.box = { x0: ctr.x - 2.6, x1: ctr.x + 2.6, y0: noGround ? min[1] - .8 : gy, y1: max[1] + 1.5, z0: ctr.z - 2, z1: ctr.z + 2, room: null };
+    if (!noGround){
+      this.stage.add(groundDots(P.where ?? "none", P.faded.has("Where exactly it was"), ctr.x, gy, ctr.z, gr));
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      if (P.inout === "Inside"){
+        const rw = (max[0] - min[0]) + 1, rd = Math.max(1.4, (max[2] - min[2]) + 1), rh = (max[1] - gy) + .7;
+        const x0 = ctr.x - rw / 2, x1 = ctr.x + rw / 2, z0 = ctr.z - rd / 2, z1 = ctr.z + rd / 2, y0 = gy, y1 = gy + rh;
+        const c = [V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1), V(x0, y1, z0), V(x1, y1, z0), V(x1, y1, z1), V(x0, y1, z1)];
+        const E = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+        this.stage.add(dotsAlong(E.map(([i, j]) => [c[i], c[j]]), .05, .4));
+        this.box.room = { x0, x1, z0, z1 };
+      } else if (P.inout === "Moving between"){
+        const dx = this.coreAt.x, dw = Math.max(1, (max[2] - min[2]) + .6), dh = (max[1] - gy) + .45;
+        const p = [V(dx, gy, ctr.z - dw / 2), V(dx, gy + dh, ctr.z - dw / 2), V(dx, gy + dh, ctr.z + dw / 2), V(dx, gy, ctr.z + dw / 2)];
+        this.stage.add(dotsAlong([[p[0], p[1]], [p[1], p[2]], [p[2], p[3]]], .035, .7));
+      } else {
+        const ring = []; for (let i = 0; i < 120; i++){ const a = TAU * i / 120, b = TAU * (i + 1) / 120; ring.push([V(ctr.x + Math.cos(a) * gr * .97, gy, ctr.z + Math.sin(a) * gr * .97), V(ctr.x + Math.cos(b) * gr * .97, gy, ctr.z + Math.sin(b) * gr * .97)]); }
+        this.stage.add(dotsAlong(ring, .07, .35));
+      }
+    }
+
+    const fogK = P.weather.has("Monsoon") ? .05 : P.weather.has("Humid") ? .035 : 0;
+    const td = TOD[P.tod] || TOD["Not sure"];
+    this.scene.fog = fogK ? new THREE.FogExp2(new THREE.Color(mixHex(td.sky[0], "#000", .5)), fogK) : null;
+    this.flicker = look.flicker;
+    this.configureRings();
+    this.configureWeather();
+  }
+  skinExtras(piece, sp, a, b, rad, cAt, rnd, shade){
+    const P = this.P, m = this.m, L = b - a, white = new THREE.Color(1, 1, 1);
+    const pick = (test, tries = 8) => { for (let q = 0; q < tries; q++){ const t = a + L * rnd(), s = surf(sp, rad, t, TAU * rnd()); if (test(s)) return [t, s]; } return null; };
+    const dots = (n, test, out, colOf, size) => {
+      const pos = [], col = [];
+      for (let i = 0; i < n; i++){
+        const hit = pick(test); if (!hit) continue;
+        const [t, s] = hit, c = colOf(t), g = shade(s, t);
+        pos.push(s[0] + s[3] * out, s[1] + s[4] * out, s[2] + s[5] * out); col.push(c.r * g, c.g * g, c.b * g);
+      }
+      if (pos.length) piece.add(pointsFrom(pos, col, { size, opacity: 1, blending: ADD }));
+    };
+    if (P.touch === "Grainy") dots(Math.round(L * 1100 * m), () => true, .04 * rad(a), t => cAt(t).lerp(white, .35), .02);
+    if (P.touch === "Wet") dots(Math.round(L * 160 * m), s => s[4] > .15, .015, () => new THREE.Color(.75, .9, 1), .04);
+    if (P.touch === "Sticky"){
+      const pos = [], col = [];
+      for (let i = 0; i < Math.round(L * 60 * m); i++){
+        const hit = pick(s => s[4] < -.55); if (!hit) continue;
+        const [t, s] = hit, c = cAt(t), g = shade(s, t) * .9, len = .07 + .2 * rnd();
+        pos.push(s[0], s[1], s[2], s[0], s[1] - len, s[2]); col.push(c.r * g, c.g * g, c.b * g, 0, 0, 0);
+      }
+      if (pos.length) piece.add(new THREE.LineSegments(segGeo(pos, col), lineMat({ opacity: .9 })));
+    }
+    if (P.weather.has("Cold")) dots(Math.round(L * 650), s => s[4] > .35, .01, () => new THREE.Color(.85, .92, 1), .018);
+  }
+  coreShape(s, ghost){
+    const P = this.P, col = P.core.clone().lerp(new THREE.Color(1, 1, 1), .1);
+    const twoTone = P.feelnow === "It means something different now" && this.m > .2 && !ghost;
+    const comp = col.clone().offsetHSL(.5, 0, 0);
+    const solid = () => new THREE.MeshBasicMaterial({ color: twoTone ? 0xffffff : col, vertexColors: twoTone, transparent: ghost, opacity: ghost ? .28 : 1, depthWrite: !ghost });
+    const tint = geo => {
+      if (!twoTone) return geo;
+      const p = geo.attributes.position, c = new Float32Array(p.count * 3);
+      for (let v = 0; v < p.count; v++){ const cc = p.getY(v) >= 0 ? col : comp; c[v * 3] = cc.r; c[v * 3 + 1] = cc.g; c[v * 3 + 2] = cc.b; }
+      geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); return geo;
+    };
+    const g = new THREE.Group();
+    switch (P.detail){
+      case "An object": {
+        const geo = tint(new THREE.IcosahedronGeometry(s, 0));
+        g.add(new THREE.Mesh(geo, solid()));
+        if (!ghost) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .55 })));
+        break;
+      }
+      case "A gesture": { const me = new THREE.Mesh(tint(new THREE.TorusGeometry(s * .85, s * .24, 12, 48, Math.PI * 1.2)), solid()); me.rotation.z = -Math.PI * .1; g.add(me); break; }
+      case "Something someone said": g.add(new THREE.Mesh(tint(new THREE.TorusGeometry(s * .9, s * .13, 12, 56)), solid())); break;
+      case "A sound": [.42, .72, 1.02].forEach(f => g.add(new THREE.Mesh(tint(new THREE.TorusGeometry(s * f, s * .06, 8, 56)), solid()))); break;
+      case "A smell": {
+        const pos = [], cl = [], r = rng(this.P.seed + 7);
+        for (let i = 0; i < 340; i++){ const u = r() * 2 - 1, a = r() * TAU, rr = s * 1.15 * Math.cbrt(r()), w = Math.sqrt(1 - u * u); const c = twoTone && u < 0 ? comp : col; pos.push(Math.cos(a) * w * rr, u * rr, Math.sin(a) * w * rr); cl.push(c.r, c.g, c.b); }
+        g.add(pointsFrom(pos, cl, { size: .05, opacity: ghost ? .35 : 1, blending: ADD }));
+        break;
+      }
+      default: g.add(new THREE.Mesh(tint(new THREE.SphereGeometry(s * .72, 32, 16)), solid()));
+    }
+    const taste = TASTE[P.taste];
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(), color: new THREE.Color(taste || col), transparent: true, opacity: ghost ? .15 : (P.detail === "A light or color" ? .7 : .3) * (P.light === "Almost dark" ? 1.5 : 1), blending: ADD, depthWrite: false }));
+    halo.scale.set(s * 3.4, s * 3.4, 1); g.add(halo);
+    if (!ghost){
+      if (P.feelnow === "Softer now"){
+        const pos = [], cl = [], r = rng(this.P.seed + 11), soft = col.clone().lerp(new THREE.Color(1, 1, 1), .5).multiplyScalar(.5);
+        for (let i = 0; i < 260; i++){ const u = r() * 2 - 1, a = r() * TAU, w = Math.sqrt(1 - u * u); pos.push(Math.cos(a) * w * s * 1.75, u * s * 1.75, Math.sin(a) * w * s * 1.75); cl.push(soft.r, soft.g, soft.b); }
+        g.add(pointsFrom(pos, cl, { size: .02, opacity: 1, blending: ADD }));
+      }
+      if (P.feelnow === "Sharper now") g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(s * 1.45, 0)), new THREE.LineBasicMaterial({ color: 0xECECE6, transparent: true, opacity: .8, blending: ADD })));
+      if (P.feelnow === "Not sure"){ const d = this.coreShape(s, true); d.position.set(s * .4, s * .3, 0); g.add(d); }
+    }
+    return g;
+  }
+  buildStrands(sp, rad, nearRaw, m, gate){
+    const P = this.P;
+    let count = { "One other person":1, "A few people":3, "A crowd":26 }[P.who] || 0;
+    if (P.differ === "I was alone") count = 0;
+    if (!count || gate < .02) return;
+    const crowd = count > 3, faces = P.faded.has("Faces") && m > .3, dashed = P.differ === "Never asked" && m > .3;
+    const base = new THREE.Color("#CFCFC6"), off2 = P.avg.clone().offsetHSL(.45, .2, .15);
+    for (let s = 0; s < count; s++){
+      const ph = TAU * s / count + hash(s, 2) * .6, turns = count === 1 ? 3.2 : count <= 3 ? 2.3 + .4 * s : 1 + 1.8 * hash(s, 5);
+      const extra = (crowd ? .04 + .16 * hash(s, 9) : .06) * P.objScale;
+      const pts = [];
+      for (let q = 0; q <= 240; q++){
+        const t = q / 240, k = sp.idx(t) * 3, th = ph + TAU * turns * t;
+        let off = rad(t) + extra;
+        if (P.differ === "Yes") off += .62 * m * Math.pow(1 - nearRaw(t), 1.4);
+        if (P.differ === "No") off -= .025 * m;
+        const cs = Math.cos(th), si = Math.sin(th);
+        pts.push(new THREE.Vector3(sp.pos[k] + (sp.N[k] * cs + sp.B[k] * si) * off, sp.pos[k + 1] + (sp.N[k + 1] * cs + sp.B[k + 1] * si) * off, sp.pos[k + 2] + (sp.N[k + 2] * cs + sp.B[k + 2] * si) * off));
+      }
+      const color = P.differ === "Yes" ? base.clone().lerp(off2, m) : base;
+      const op = (crowd ? .2 : .5) * gate;
+      let obj;
+      if (faces){
+        const pos = [], col = [];
+        pts.forEach((p, i) => { if (i % 5) return; pos.push(p.x, p.y, p.z); col.push(color.r, color.g, color.b); });
+        obj = pointsFrom(pos, col, { size: .03, opacity: Math.min(1, op * 2), blending: ADD });
+      } else if (dashed){
+        obj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color, dashSize: .05, gapSize: .045, transparent: true, opacity: op, blending: ADD, depthWrite: false }));
+        obj.computeLineDistances();
+      } else obj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, blending: ADD, depthWrite: false }));
+      this.content.add(obj);
+    }
+  }
+  /* sound: rings sent out from points along the body */
+  configureRings(){
+    const P = this.P, reach = LOUD[P.loud] ?? .5, peak = LOUDOP[P.loud] ?? .45, q = P.words.has("Quiet") ? .55 : 1;
+    const keep = this.emitters.length && this.emitters.sig === P.hear.join();
+    if (keep){ this.emitters.forEach(e => { e.reach = e.fixed ? e.rk : reach * e.rk * q; }); return; }
+    this.emitters = [];
+    if (reach > 0) for (const s of P.hear){
+      const d = SOUND[s]; if (!d) continue;
+      if (s === "Voices or laughter" && P.faded.has("What people said")) continue;
+      for (let i = 0; i < d.n; i++) this.emitters.push(Object.assign({}, d, { t: d.at === "far" ? (P.tc > .5 ? .18 : .82) : (i + .5) / d.n, reach: d.fixed ? d.rk : reach * d.rk * q, peak, acc: hash(i, 4), last: -1 }));
+    }
+    this.emitters.sig = P.hear.join();
+  }
+  ring(kind){
+    let r = this.rings.find(p => !p.busy && p.kind === kind);
+    if (!r){
+      if (this.rings.length > 90) return null;
+      const S = shared(), mat = new THREE.LineBasicMaterial({ color: 0xECECE6, transparent: true, opacity: 0, depthWrite: false, blending: ADD });
+      const obj = kind === "dash" ? new THREE.LineSegments(S.dash, mat) : kind === "arc" ? new THREE.Line(S.arc, mat) : new THREE.LineLoop(S.loop, mat);
+      this.fx.add(obj); r = { obj, kind, busy: false }; this.rings.push(r);
+    }
+    return r;
+  }
+  spawnRing(e, τ){
+    const r = this.ring(e.kind); if (!r) return;
+    const sp = this.sp;
+    r.busy = true; r.obj.visible = true; r.e = e; r.born = τ; r.t = e.randomT ? Math.random() : e.t;
+    const k = sp.idx(r.t) * 3, Z = new THREE.Vector3(0, 0, 1);
+    if (e.surface){ const s = surf(sp, this.rad, r.t, Math.random() * TAU); r.base = new THREE.Vector3(s[0], s[1], s[2]); r.obj.quaternion.setFromUnitVectors(Z, new THREE.Vector3(s[3], s[4], s[5])); }
+    else {
+      r.base = new THREE.Vector3(sp.pos[k], sp.pos[k + 1], sp.pos[k + 2]);
+      if (e.kind === "arc") r.obj.quaternion.identity();
+      else r.obj.quaternion.setFromUnitVectors(Z, new THREE.Vector3(sp.T[k], sp.T[k + 1], sp.T[k + 2]));
+    }
+  }
+  initAura(){
+    for (const s of this.P.smell){
+      const d = SMELL[s]; if (!d) continue;
+      const pos = new Float32Array(d.n * 3), col = new Float32Array(d.n * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      const pts = new THREE.Points(geo, pointsMat({ size: d.size, blending: ADD, opacity: .9 }));
+      this.fx.add(pts);
+      const sys = { d, pts, pos, col, p: [] };
+      for (let i = 0; i < d.n; i++){ sys.p.push({}); this.spawnAura(sys, i, true); }
+      this.aura.push(sys);
+    }
+  }
+  spawnAura(sys, i, fresh){
+    const d = sys.d, p = sys.p[i], t = Math.random(), th = Math.random() * TAU, s = surf(this.sp, this.rad, t, th);
+    p.t = t; p.th = th; p.ro = 1; p.x = s[0]; p.y = s[1]; p.z = s[2];
+    const sp = d.spread || 0;
+    p.vx = (d.v ? d.v[0] : 0) + (Math.random() - .5) * sp * 4 + s[3] * .03; p.vy = (d.v ? d.v[1] : 0) + (Math.random() - .5) * sp * 2; p.vz = (d.v ? d.v[2] : 0) + (Math.random() - .5) * sp * 4 + s[5] * .03;
+    p.life = d.life * (.7 + .6 * Math.random()); p.age = fresh ? Math.random() * p.life : 0;
+    p.c = d.pal ? this.P.pal[Math.floor(Math.random() * this.P.pal.length)] : new THREE.Color(d.col);
+  }
+  configureWeather(){
+    disposeChildren(this.wx); this.weather = [];
+    const P = this.P, W = P.weather, bx = this.box;
+    const inRoom = (x, z) => bx.room && x > bx.room.x0 && x < bx.room.x1 && z > bx.room.z0 && z < bx.room.z1;
+    const place = (o, top) => { for (let q = 0; q < 12; q++){ o.x = bx.x0 + Math.random() * (bx.x1 - bx.x0); o.z = bx.z0 + Math.random() * (bx.z1 - bx.z0); if (!inRoom(o.x, o.z)) break; } o.y = top ? bx.y1 : bx.y0 + Math.random() * (bx.y1 - bx.y0); };
+    this.wind = W.has("Windy") ? .8 : 0;
+    if (W.has("Raining") || W.has("Monsoon")){
+      const heavy = W.has("Monsoon"), n = heavy ? 560 : 240, pos = new Float32Array(n * 6);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const obj = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x9EB6CC, transparent: true, opacity: heavy ? .4 : .3, blending: ADD, depthWrite: false }));
+      const drops = Array.from({ length: n }, () => { const o = {}; place(o, false); return o; });
+      this.wx.add(obj); this.weather.push({ kind: "rain", obj, pos, drops, speed: heavy ? 5.5 : 3.4, len: heavy ? .24 : .15, place, base: heavy ? .4 : .3 });
+    }
+    if (W.has("Snowing")){
+      const n = 340, pos = new Float32Array(n * 3), col = new Float32Array(n * 3).fill(.9);
+      const obj = pointsFrom(pos, col, { size: .04, opacity: .9, blending: ADD });
+      const flakes = Array.from({ length: n }, () => { const o = { ph: Math.random() * TAU }; place(o, false); return o; });
+      this.wx.add(obj); this.weather.push({ kind: "snow", obj, flakes, place, base: .9 });
+    }
+    if (W.has("Hot")){
+      const n = 80, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++){ col[i * 3] = 1; col[i * 3 + 1] = .62; col[i * 3 + 2] = .35; }
+      const obj = pointsFrom(pos, col, { size: .04, opacity: .5, blending: ADD });
+      const motes = Array.from({ length: n }, () => ({ x: bx.x0 + 1 + Math.random() * (bx.x1 - bx.x0 - 2), z: bx.z0 + .8 + Math.random() * (bx.z1 - bx.z0 - 1.6), y: bx.y0 + Math.random() * 1.6, ph: Math.random() * TAU }));
+      this.wx.add(obj); this.weather.push({ kind: "heat", obj, motes, base: .5 });
+    }
+    if (W.has("Windy")){
+      const n = 32, pos = new Float32Array(n * 6);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const obj = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xECECE6, transparent: true, opacity: .18, blending: ADD, depthWrite: false }));
+      const gusts = Array.from({ length: n }, () => { const o = {}; place(o, false); o.x = bx.x0 + Math.random() * (bx.x1 - bx.x0); o.s = 2.4 + Math.random() * 1.6; return o; });
+      this.wx.add(obj); this.weather.push({ kind: "wind", obj, pos, gusts, base: .18 });
+    }
+  }
+  update(τ){
+    const dt = Math.min(.05, Math.max(0, τ - (this.lastT ?? τ))); this.lastT = τ;
+    this.root.rotation.set(this.rotX, this.rotY, 0);
+    const P = this.P, a = P.amp * this.m, gate = this.gate;
+    for (const g of this.motion){
+      const f = !reduceMotion && MOTION[g.feeling], o = f ? f(τ, a) : {}, s = o.s || 1, j = o.j || 0;
+      g.outer.position.set(g.pivot.x + (j ? (Math.random() - .5) * j : 0), g.pivot.y + (o.dy || 0) + (j ? (Math.random() - .5) * j : 0), g.pivot.z);
+      g.outer.scale.set(s, s * (o.sy || 1), s); g.outer.rotation.z = o.rz || 0;
+    }
+    if (this.flicker && !reduceMotion){ const f = flick(τ); this.flickMats.forEach(mt => { mt.opacity = mt.userData.base * f; }); }
+    for (const e of this.emitters){
+      if (e.beat){ const k = Math.floor(τ / e.beat); if (k !== e.last){ if (e.last !== -1) this.spawnRing(e, τ); e.last = k; } }
+      else { e.acc += dt * e.rate; while (e.acc >= 1){ e.acc -= 1; this.spawnRing(e, τ); } }
+    }
+    for (const r of this.rings){
+      if (!r.busy) continue;
+      const age = (τ - r.born) / r.e.life;
+      if (age >= 1 || !this.emitters.includes(r.e)){ r.busy = false; r.obj.visible = false; continue; }
+      const rr = r.e.surface ? .012 + r.e.reach * age : this.rad(r.t) + .03 + r.e.reach * Math.pow(age, .6);
+      r.obj.scale.setScalar(rr);
+      r.obj.material.opacity = r.e.peak * Math.pow(1 - age, 1.5) * gate * (r.e.surface ? 1.4 : 1) * .8;
+      r.obj.position.copy(r.base); if (r.e.kind === "arc") r.obj.position.x += .3 * age;
+    }
+    const smellK = this.m * gate * (P.words.has("Quiet") ? .65 : 1), wind = this.wind || 0, gy = this.groundY;
+    for (const sys of this.aura){
+      const d = sys.d;
+      for (let i = 0; i < sys.p.length; i++){
+        const p = sys.p[i];
+        p.age += dt; if (p.age > p.life) this.spawnAura(sys, i, false);
+        if (d.spiral){ p.th += 1.4 * dt; p.ro += .1 * dt; const s = surf(this.sp, this.rad, p.t, p.th, 1.05 + p.ro * .25); p.x = s[0]; p.y = s[1]; p.z = s[2]; }
+        else { p.x += (p.vx + wind * .4) * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (d.low && p.y < gy + .02){ p.y = gy + .02; p.vx *= 1.01; p.vz *= 1.01; } }
+        const f = Math.sin(Math.PI * Math.min(1, p.age / p.life)) * smellK;
+        sys.pos[i * 3] = p.x; sys.pos[i * 3 + 1] = p.y; sys.pos[i * 3 + 2] = p.z;
+        sys.col[i * 3] = p.c.r * f; sys.col[i * 3 + 1] = p.c.g * f; sys.col[i * 3 + 2] = p.c.b * f;
+      }
+      sys.pts.geometry.attributes.position.needsUpdate = true; sys.pts.geometry.attributes.color.needsUpdate = true;
+    }
+    const bx = this.box;
+    for (const w of this.weather){
+      w.obj.material.opacity = w.base * gate;
+      if (w.kind === "rain"){
+        w.drops.forEach((o, i) => {
+          o.y -= w.speed * dt; o.x += wind * dt;
+          if (o.y < bx.y0) w.place(o, true);
+          if (o.x > bx.x1) o.x = bx.x0;
+          const sl = wind / w.speed * w.len;
+          w.pos.set([o.x, o.y, o.z, o.x - sl, o.y + w.len, o.z], i * 6);
+        });
+        w.obj.geometry.attributes.position.needsUpdate = true;
+      } else if (w.kind === "snow"){
+        const pa = w.obj.geometry.attributes.position;
+        w.flakes.forEach((o, i) => {
+          o.y -= .22 * dt; o.x += (Math.sin(τ * .9 + o.ph) * .12 + wind * .6) * dt;
+          if (o.y < bx.y0) w.place(o, true);
+          if (o.x > bx.x1) o.x = bx.x0;
+          pa.array[i * 3] = o.x; pa.array[i * 3 + 1] = o.y; pa.array[i * 3 + 2] = o.z;
+        });
+        pa.needsUpdate = true;
+      } else if (w.kind === "heat"){
+        const pa = w.obj.geometry.attributes.position;
+        w.motes.forEach((o, i) => { o.y += .5 * dt; if (o.y > bx.y0 + 1.7) o.y = bx.y0; pa.array[i * 3] = o.x + Math.sin(τ * 5 + o.ph) * .03; pa.array[i * 3 + 1] = o.y; pa.array[i * 3 + 2] = o.z; });
+        pa.needsUpdate = true;
+      } else if (w.kind === "wind"){
+        w.gusts.forEach((o, i) => { o.x += o.s * dt; if (o.x > bx.x1) o.x = bx.x0; w.pos.set([o.x, o.y, o.z, o.x - .35, o.y, o.z], i * 6); });
+        w.obj.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+  }
+  dispose(){ disposeChildren(this.root); this.rings = []; this.aura = []; this.weather = []; }
+}
+
+/* ================= the form: an outer shape from the line, a pattern inside from how time moved =================
+   Time runs down the form, from the start at the top to the end at the bottom. The kept second is the one
+   solid thing. Every other answer changes one part: its colors, its posture, its texture, how it vibrates. */
+const SPH = 1.25;
+function stepWeather(self, τ, dt){
+  const bx = self.box, wind = self.wind || 0;
+  for (const w of self.weather){
+    if (w.kind === "rain"){
+      w.drops.forEach((o, i) => { o.y -= w.speed * dt; o.x += wind * dt; if (o.y < bx.y0) w.place(o, true); if (o.x > bx.x1) o.x = bx.x0; const sl = wind / w.speed * w.len; w.pos.set([o.x, o.y, o.z, o.x - sl, o.y + w.len, o.z], i * 6); });
+      w.obj.geometry.attributes.position.needsUpdate = true;
+    } else if (w.kind === "snow"){
+      const pa = w.obj.geometry.attributes.position;
+      w.flakes.forEach((o, i) => { o.y -= .22 * dt; o.x += (Math.sin(τ * .9 + o.ph) * .12 + wind * .6) * dt; if (o.y < bx.y0) w.place(o, true); if (o.x > bx.x1) o.x = bx.x0; pa.array[i * 3] = o.x; pa.array[i * 3 + 1] = o.y; pa.array[i * 3 + 2] = o.z; });
+      pa.needsUpdate = true;
+    } else if (w.kind === "heat"){
+      const pa = w.obj.geometry.attributes.position;
+      w.motes.forEach((o, i) => { o.y += .5 * dt; if (o.y > bx.y0 + 1.7) o.y = bx.y0; pa.array[i * 3] = o.x + Math.sin(τ * 5 + o.ph) * .03; pa.array[i * 3 + 1] = o.y; pa.array[i * 3 + 2] = o.z; });
+      pa.needsUpdate = true;
+    } else if (w.kind === "wind"){
+      w.gusts.forEach((o, i) => { o.x += o.s * dt; if (o.x > bx.x1) o.x = bx.x0; w.pos.set([o.x, o.y, o.z, o.x - .35, o.y, o.z], i * 6); });
+      w.obj.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+}
+/* the outer shape, as a slice: at height y and angle phi, the form spans radius [r0, r1] */
+function shapeOf(P, yc){
+  const v = P.vary, W = P.words, size = .86 + .12 * P.amp;
+  let h, slice;
+  switch (P.line){
+    case "A loop": { const Rr = SPH * .64 * size, a = SPH * .4 * (.85 + .2 * v.b) * size; h = a;
+      slice = y => { const s = Math.sqrt(Math.max(0, a * a - y * y)); return [Math.max(0, Rr - s), Rr + s]; }; break; }
+    case "A spike": { h = SPH * 1.12 * size; const w = SPH * .7 * size;
+      slice = y => [0, w * Math.pow(Math.max(0, 1 - Math.abs(y) / h), 1.25) * (1 + .4 * Math.exp(-(((y - yc) / .22) ** 2)))]; break; }
+    case "A scribble": { h = SPH * .95 * size; const w = SPH * .8 * size;
+      slice = (y, phi) => [0, w * Math.sqrt(Math.max(0, 1 - (y / h) ** 2)) * (1 + .3 * sn(y * 3.1 + phi * 2 + v.ph))]; break; }
+    case "A straight line": { h = SPH * 1.12 * size; const w = SPH * .45 * size;
+      slice = y => [0, w * Math.sqrt(Math.min(1, Math.max(0, (h - Math.abs(y)) / .22)))]; break; }
+    default: { h = SPH * (.82 + .3 * v.a) * size; const w = SPH * (.62 + .26 * v.b) * size, e = v.ph / 2.4 * .4;
+      slice = y => [0, w * Math.sqrt(Math.max(0, 1 - (y / h) ** 2)) * (1 + e * y / h)]; }
+  }
+  /* did the feeling change: built up widens the end (bottom), faded out the start, turned pinches at the second */
+  const u = y => (h - y) / (2 * h);
+  const ch = { "Built up": y => .68 + .6 * u(y), "Faded out": y => 1.28 - .6 * u(y), "Turned into something else": y => 1 - .5 * Math.exp(-(((y - yc) / (.22 * h)) ** 2)) }[P.change] || (() => 1);
+  const posture = (y, phi) => (W.has("Warm") ? 1.08 : 1) * (W.has("Heavy") ? 1 + .22 * Math.max(0, -y / h) : 1) * (W.has("Light") ? 1 + .22 * Math.max(0, y / h) : 1) * (W.has("Chaotic") ? 1 + .13 * sn(phi * 3 + y * 5) : 1);
+  const twist = W.has("Tense") ? 1.4 : 0;
+  return { h, twist, slice: (y, phi) => { const [a, b] = slice(y, phi), k = ch(y) * posture(y, phi); return P.line === "A loop" ? [a, a + (b - a) * k] : [a, b * k]; } };
+}
+class Vibration {
+  constructor(mem, opts = {}){
+    this.mem = mem; this.P = derive(mem); this.m = 1;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(30, opts.aspect || .8, .1, 100);
+    this.setFrame(false);
+    this.root = new THREE.Group(); this.scene.add(this.root);
+    this.wx = new THREE.Group(); this.fx = new THREE.Group(); this.root.add(this.wx, this.fx);
+    this.rotX = this.P.line === "A loop" ? .62 : .12; this.rotY = hash(this.P.seed % 1000) * TAU;
+    this.groups = []; this.rings = []; this.emitters = []; this.weather = []; this.gate = 1;
+    this.build();
+  }
+  setAspect(a){ if (Math.abs(this.camera.aspect - a) > 1e-3){ this.camera.aspect = a; this.camera.updateProjectionMatrix(); } }
+  /* frame the form in the space the poster's own text leaves free */
+  setFrame(mode){ const [d, y] = { small: [14.5, -1.05], compact: [10.5, -.15] }[mode] || [11.2, -.6]; this.camera.position.set(0, y + .04, d); this.camera.lookAt(0, y, 0); }
+  build(){
+    const P = this.P, W = P.words, rnd = rng(P.seed ^ 0x51ed);
+    const tc = P.tc;
+    let S = shapeOf(P, 0);
+    const yAt0 = t => S.h * .94 * (1 - 2 * t);
+    S = shapeOf(P, yAt0(tc));
+    const h = S.h, yAt = t => h * .94 * (1 - 2 * t), tAt = y => Math.min(1, Math.max(0, (1 - y / (h * .94)) / 2)), yc = this.yc = yAt(tc);
+    const near = t => Math.exp(-((t - tc) ** 2) / (2 * P.sigma * P.sigma));
+    const inside = (y, phi) => S.slice(y, phi + S.twist * y / h);
+    /* colors: the core color at the second, the others outward, the edge color at the rim */
+    const pal = P.pal, turned = P.change === "Turned into something else" && pal.length > 2;
+    const maxD = Math.max(tc, 1 - tc) || 1;
+    const grad = (seq, d) => { if (seq.length === 1) return seq[0].clone(); const s = Math.min(1, d) * (seq.length - 1), i = Math.min(seq.length - 2, Math.floor(s)); return seq[i].clone().lerp(seq[i + 1], s - i); };
+    const edge = pal[pal.length - 1].clone().lerp(new THREE.Color(1, 1, 1), .12);
+    const gain = 1.65 * (W.has("Bright") ? 1.45 : 1) * (W.has("Quiet") ? .85 : 1);
+    const colorAt = (t, u, k) => {
+      const seq = turned && t > tc ? [pal[0], pal[2], pal[1]] : pal, nr = near(t);
+      const c = grad(seq, Math.abs(t - tc) / maxD).lerp(edge.clone().offsetHSL(((k || 0) % 7 / 7 - .5) * .14, 0, 0), u * .6).lerp(P.avg, (1 - nr) * .55);
+      const g = gain * (.22 + .78 * nr) * (1 - .4 * u);
+      return [c.r * g, c.g * g, c.b * g];
+    };
+    /* touch: the texture of every line */
+    const T = P.touch, grainy = T === "Grainy";
+    const zones = new Map();
+    const zone = t => { const half = t < tc ? 0 : 1, bucket = Math.min(3, Math.floor(Math.abs(t - tc) / .11)), key = half * 4 + bucket; if (!zones.has(key)) zones.set(key, { half, bucket, pos: [], col: [], dpos: [], dcol: [] }); return zones.get(key); };
+    const flow = P.flow;
+    const clamp = p => { const r = Math.hypot(p[0], p[2]), phi = Math.atan2(p[2], p[0]), y = Math.max(-h * .99, Math.min(h * .99, p[1])); const [a, b] = inside(y, phi); const rr = Math.min(flow === "Rushing" ? r : Math.max(r, a), b * .985); return [rr * Math.cos(phi), y, rr * Math.sin(phi)]; };
+    /* draw one polyline: pts are [x, y, z]; u runs 0 at the core to 1 at the rim */
+    const draw = (pts, k = 0) => {
+      const t0 = tAt(pts[0][1]), z = zone(t0), dust = near(t0) < .22;
+      let prev = null;
+      pts.forEach((p, s) => {
+        if (T === "Rough"){ p = [p[0] + (rnd() - .5) * .045, p[1] + (rnd() - .5) * .035, p[2] + (rnd() - .5) * .045]; }
+        if (T === "Sharp" && s % 2){ p = [p[0], p[1] + .04 * (k % 2 ? 1 : -1), p[2]]; }
+        p = clamp(p);
+        const t = tAt(p[1]), u = s / Math.max(1, pts.length - 1), c = colorAt(t, u, k);
+        if (dust || grainy){ if (s && rnd() < (dust ? .45 : .85)){ z.dpos.push(...p); z.dcol.push(...c); } }
+        else if (prev){ z.pos.push(...prev.p, ...p); z.col.push(...prev.c, ...c); }
+        prev = { p, c };
+      });
+      if (!prev || dust) return;
+      if (T === "Wet" && rnd() < .5){ z.dpos.push(...prev.p); z.dcol.push(.85, .95, 1.05); }
+      if (T === "Sticky" && rnd() < .35){ const L = .06 + .14 * rnd(); z.pos.push(...prev.p, prev.p[0], prev.p[1] - L, prev.p[2]); z.col.push(...prev.c, 0, 0, 0); }
+    };
+    const keep = t => rnd() < .3 + .7 * near(t);
+    const ring = (y, r, phi0 = 0, n = 48, frac = 1) => { const pts = []; for (let j = 0; j <= n; j++){ const a = phi0 + TAU * frac * j / n; pts.push([r(a) * Math.cos(a), y, r(a) * Math.sin(a)]); } return pts; };
+    let segs = flowSegs(P.flow, P.seed);
+    if (P.intense === CHANGED) segs = cutSegs(segs, tc - .025, tc + .025);
+    const meet = t => P.intense === PEAK ? 1 + .3 * P.amp * Math.exp(-(((t - tc) / .1) ** 2)) : P.intense === QUIET ? 1 - .5 * Math.exp(-(((t - tc) / .1) ** 2)) : 1;
+    const chaosA = () => W.has("Chaotic") ? (rnd() - .5) * .5 : 0;
+    if (flow === "Frozen"){
+      /* nested still shells: the whole memory held at once */
+      for (let q = 1; q <= 4; q++){
+        const sc = q / 4;
+        for (let y = -h * .96; y <= h * .96; y += .075){
+          const t = tAt(y); if (!keep(t)) continue;
+          draw(ring(y, a => { const [r0, r1] = inside(y, a); return r0 + (r1 - r0) * sc * meet(t); }, rnd() * TAU, 40), q);
+        }
+      }
+    } else if (flow === "Slow"){
+      /* stacked spiral plates, one per slow stretch of time */
+      segs.forEach(([a, b], i) => {
+        const t = (a + b) / 2, y = yAt(t), turns = 5 + 3 * (b - a) * 10, tilt = (rnd() - .5) * .25;
+        for (let pass = 0; pass < 3; pass++){
+          const pts = [], off = pass * TAU / 3;
+          for (let j = 0; j <= 160; j++){ const s = j / 160, ang = off + TAU * turns * s; const [r0, r1] = inside(y, ang); const r = r0 + (r1 - r0) * s * meet(t); pts.push([r * Math.cos(ang), y + tilt * r * Math.cos(ang) + (s - .5) * .03, r * Math.sin(ang)]); }
+          if (keep(t)) draw(pts, i + pass);
+        }
+        for (let k = 0; k < 14; k++){ const ang = TAU * k / 14 + chaosA(); const [r0, r1] = inside(y, ang); if (keep(t)) draw([[r0 * Math.cos(ang), y, r0 * Math.sin(ang)], [r1 * Math.cos(ang), y, r1 * Math.sin(ang)]], k); }
+      });
+    } else if (flow === "Rushing"){
+      /* a starburst: every moment shoots from the second out to where it sits in time */
+      const per = W.has("Quiet") ? 26 : 38;
+      segs.forEach(([a, b], i) => {
+        const n = Math.max(3, Math.round((b - a) * per * 10));
+        for (let q = 0; q < n; q++){
+          const t = a + (b - a) * rnd(); if (!keep(t)) continue;
+          const y = yAt(t), ang = rnd() * TAU, [r0, r1] = inside(y, ang), r = (r0 + (r1 - r0) * (.55 + .45 * rnd())) * meet(t);
+          const start = [0, yc, 0], end = [r * Math.cos(ang), y, r * Math.sin(ang)], pts = [];
+          for (let s = 0; s <= 8; s++){ const k = s / 8, bend = (T === "Soft" || W.has("Tender")) ? Math.sin(Math.PI * k) * .12 : 0; pts.push([start[0] + (end[0] - start[0]) * k, start[1] + (end[1] - start[1]) * Math.pow(k, .8) + bend, start[2] + (end[2] - start[2]) * k]); }
+          draw(pts, i + q);
+        }
+      });
+    } else if (flow === "Chaotic"){
+      /* a tangle: paths that wander through the form */
+      for (let w = 0; w < 46; w++){
+        let p = [(rnd() - .5) * .3, yc + (rnd() - .5) * .5, (rnd() - .5) * .3], dir = [rnd() - .5, rnd() - .5, rnd() - .5];
+        const pts = [p];
+        for (let s = 0; s < 70; s++){
+          dir = [dir[0] + (rnd() - .5) * .9, dir[1] + (rnd() - .5) * .9, dir[2] + (rnd() - .5) * .9];
+          const L = Math.hypot(...dir) || 1; dir = dir.map(d => d / L * .06);
+          p = clamp([p[0] + dir[0], p[1] + dir[1], p[2] + dir[2]]); pts.push(p);
+        }
+        if (keep(tAt(pts[0][1]))) draw(pts, w);
+      }
+    } else {
+      /* steady: mirrored fans opening away from the second */
+      const N = 10, perUnit = 150 * (W.has("Quiet") ? .7 : 1);
+      segs.forEach(([a, b]) => {
+        const n = Math.max(2, Math.round((b - a) * perUnit));
+        for (let i = 0; i < n; i++){
+          const t = a + (b - a) * (i + .5) / n; if (!keep(t)) continue;
+          const y0 = yAt(t), fan = (y0 - yc) * .38 * (.85 + .3 * rnd());
+          for (let k = 0; k < N; k++){
+            let ang = TAU * k / N + chaosA() + (W.has("Strange") && k === 0 ? .45 : 0);
+            const [r0, r1] = inside(y0, ang), pts = [];
+            for (let s = 0; s <= 6; s++){ const u = s / 6, r = r0 + .02 + (r1 * meet(t) - r0) * u, bend = (T === "Soft" || W.has("Tender")) ? Math.sin(Math.PI * u) * .1 * Math.sign(y0 - yc || 1) : 0; pts.push([r * Math.cos(ang), y0 + fan * Math.pow(u, 1.4) - bend, r * Math.sin(ang)]); }
+            draw(pts, k);
+          }
+        }
+      });
+    }
+    this.groups = [];
+    zones.forEach(z => {
+      const obj = new THREE.Group();
+      if (z.pos.length) obj.add(new THREE.LineSegments(segGeo(z.pos, z.col), lineMat({ opacity: .62 })));
+      if (z.dpos.length) obj.add(pointsFrom(z.dpos, z.dcol, { size: .022, opacity: 1, blending: ADD }));
+      this.root.add(obj); this.groups.push({ obj, half: z.half, bucket: z.bucket });
+    });
+    /* the outline of the shape: a few meridians and latitudes, faint, tinted at the rim */
+    const cpos = [], ccol = [], cg = W.has("Safe") ? .5 : .26, M = W.has("Safe") ? 30 : 16;
+    const edgeLine = (pts, k) => { const c = edge.clone().offsetHSL((k / M - .5) * .3, 0, 0); for (let i = 1; i < pts.length; i++){ cpos.push(...pts[i - 1], ...pts[i]); ccol.push(c.r * cg, c.g * cg, c.b * cg, c.r * cg, c.g * cg, c.b * cg); } };
+    if (P.line === "A loop"){
+      const Rr = (inside(0, 0)[0] + inside(0, 0)[1]) / 2;
+      for (let k = 0; k < M * 2; k++){ const ang = TAU * k / (M * 2), pts = []; for (let j = 0; j <= 40; j++){ const y = h * .995 * Math.sin(TAU * j / 40), [r0, r1] = inside(y, ang); const r = Math.cos(TAU * j / 40) >= 0 ? r1 : r0; pts.push([r * Math.cos(ang), y, r * Math.sin(ang)]); } edgeLine(pts, k % M); }
+    } else {
+      for (let k = 0; k < M; k++){ const ang = TAU * k / M, pts = []; for (let j = 0; j <= 48; j++){ const y = h * (1 - 2 * j / 48) * .995, [, r1] = inside(y, ang); pts.push([r1 * Math.cos(ang), y, r1 * Math.sin(ang)]); } edgeLine(pts, k); }
+    }
+    for (let q = 1; q < 6; q++){ const y = h * (1 - 2 * q / 6); edgeLine(ring(y, a => inside(y, a)[1], 0, 72), q); }
+    this.root.add(new THREE.LineSegments(segGeo(cpos, ccol), lineMat({ opacity: .55 })));
+    /* the second: solid */
+    const s = .15 + .03 * P.amp;
+    const core = Memory.prototype.coreShape.call(this, s, false);
+    core.position.set(0, yc, 0); core.rotation.x = .9; this.root.add(core); this.core = core;
+    if (P.unsure) [-.17, .17].forEach(dd => { const gh = Memory.prototype.coreShape.call(this, s * .7, true); gh.position.set(0, yAt(tc + dd), 0); gh.rotation.x = .9; this.root.add(gh); });
+    /* the air */
+    this.yAt = yAt; this.rimAt = y => Math.max(.2, inside(y, 0)[1]);
+    this.emitters = [];
+    const reachK = (LOUD[P.loud] ?? .5) * (W.has("Quiet") ? .55 : 1), peak = LOUDOP[P.loud] ?? .45;
+    if (reachK > 0) for (const snd of P.hear){
+      const dd = SOUND[snd]; if (!dd) continue;
+      for (let i = 0; i < dd.n; i++) this.emitters.push(Object.assign({}, dd, { t: dd.at === "far" ? tc : (i + .5) / dd.n, reach: dd.fixed ? .15 : reachK * dd.rk, peak, acc: hash(i, 4), last: -1 }));
+    }
+    this.box = { x0: -2.4, x1: 2.4, y0: -h - .9, y1: h + 1.2, z0: -1.8, z1: 1.8, room: null };
+    Memory.prototype.configureWeather.call(this);
+    const fogK = P.weather.has("Monsoon") ? .05 : P.weather.has("Humid") ? .035 : 0;
+    this.scene.fog = fogK ? new THREE.FogExp2(0x101010, fogK) : null;
+    this.feelA = P.feeling === "Mixed" ? (P.mixed[0] || "Calm") : P.feeling;
+    this.feelB = P.feeling === "Mixed" ? (P.mixed[1] || P.mixed[0] || "Calm") : P.feeling;
+    if (P.feeling === "Loneliness") this.root.scale.setScalar(.75);
+  }
+  ring(kind){
+    let r = this.rings.find(p => !p.busy && p.kind === kind);
+    if (!r){
+      if (this.rings.length > 60) return null;
+      const S = shared(), mat = new THREE.LineBasicMaterial({ color: 0xECECE6, transparent: true, opacity: 0, depthWrite: false, blending: ADD });
+      const obj = kind === "dash" ? new THREE.LineSegments(S.dash, mat) : kind === "arc" ? new THREE.Line(S.arc, mat) : new THREE.LineLoop(S.loop, mat);
+      this.fx.add(obj); r = { obj, kind, busy: false }; this.rings.push(r);
+    }
+    return r;
+  }
+  update(τ){
+    const dt = Math.min(.05, Math.max(0, τ - (this.lastT ?? τ))); this.lastT = τ;
+    this.root.rotation.set(this.rotX, this.rotY, 0);
+    const a = this.P.amp * 2.6;
+    for (const G of this.groups){
+      const f = !reduceMotion && MOTION[G.half ? this.feelB : this.feelA], o = f ? f(τ - G.bucket * .16, a) : {}, s = o.s || 1, j = o.j || 0;
+      G.obj.scale.set(s, o.sy || 1, s);
+      G.obj.position.set(j ? (Math.random() - .5) * j : 0, (o.dy || 0) * .8, j ? (Math.random() - .5) * j : 0);
+      G.obj.rotation.y = (o.rz || 0) * 2.5;
+    }
+    if (this.core && !reduceMotion){ const f = MOTION[this.feelA], o = f ? f(τ, a) : {}; this.core.scale.setScalar(1 + ((o.s || 1) - 1) * 1.5); }
+    for (const e of this.emitters){
+      const fire = () => {
+        const r = this.ring(e.kind); if (!r) return;
+        const t = e.randomT ? Math.random() : e.t, y = this.yAt(t);
+        r.busy = true; r.obj.visible = true; r.e = e; r.born = τ; r.y = y; r.base = this.rimAt(y) * 1.04;
+        r.obj.rotation.set(Math.PI / 2, 0, Math.random() * TAU);
+      };
+      if (e.beat){ const k = Math.floor(τ / e.beat); if (k !== e.last){ if (e.last !== -1) fire(); e.last = k; } }
+      else { e.acc += dt * e.rate; while (e.acc >= 1){ e.acc -= 1; fire(); } }
+    }
+    for (const r of this.rings){
+      if (!r.busy) continue;
+      const age = (τ - r.born) / r.e.life;
+      if (age >= 1){ r.busy = false; r.obj.visible = false; continue; }
+      r.obj.position.set(0, r.y, 0);
+      r.obj.scale.setScalar(r.base + r.e.reach * 1.3 * Math.pow(age, .6));
+      r.obj.material.opacity = r.e.peak * Math.pow(1 - age, 1.5) * .7;
+    }
+    stepWeather(this, τ, dt);
+  }
+}
+
+/* ?form=strands shows the previous form, for comparison */
+const FORM = /form=strands/.test(location.search) ? Memory : Vibration;
+
+/* ================= the CMS: the Excel sheet, exported by cms/sync.py ================= */
+const DATA = { snapshot: "data/cms.js" };
+const BASE = /draft(%20|\s)5/i.test(location.pathname) ? "" : "draft 5/";
+const loadScript = src => new Promise(done => { const el = document.createElement("script"); el.src = src; el.onload = () => done(true); el.onerror = () => done(false); document.head.appendChild(el); });
+
+/* Only these answers build a shape. Everything else is held still, so the forms differ only where the answers do. */
+const NEUTRAL = { ago: "Less than a year", often: "Every few months", who: "Just me", where: null, inout: "I don't remember",
+  tod: "Morning", light: "", air: "Neutral", smell: [], taste: "", faded: ["Nothing yet"], feelnow: "No, it feels the same",
+  differ: "I was alone", record: "They match" };
+function essential(row, i){
+  const m = Object.assign({}, NEUTRAL, { id: String(row.id), no: String(i + 1).padStart(2, "0"), title: row.title || "", received: row.received || "" });
+  ["line", "flow", "feeling", "strength", "change", "when", "detail", "intense", "loud", "touch", "clarity"].forEach(k => { m[k] = row[k] || ""; });
+  ["colors", "words", "weather", "hear", "mixed"].forEach(k => { m[k] = Array.isArray(row[k]) ? row[k] : String(row[k] || "").split(/\s*;\s*/).filter(Boolean); });
+  if (m.feeling !== "Mixed") m.mixed = [];
+  return m;
+}
+
+/* the answers that made the shape are printed on it */
+const low = s => pretty(s).toLowerCase();
+const WHEN = { "Right at the start":"at the start", "In the middle":"in the middle", "At the very end":"at the end", "I'm not sure":"not sure when" };
+function keysHTML(m){
+  const feel = m.feeling === "Mixed" && m.mixed.length ? m.mixed.join(" + ") : m.feeling;
+  const SHORT = { "Voices or laughter":"voices", "Traffic or city noise":"traffic", "Wind or nature":"wind", "Rain or water":"water", "A machine or hum":"hum" };
+  const air = [...m.weather.filter(w => w !== "Indoors, no idea"), ...m.hear.filter(h => h !== "Silence").map(h => SHORT[h] || h)].join(", ");
+  const rows = [
+    ["colors", m.colors.join(" / ")],
+    ["line", [m.line, m.flow].filter(Boolean).join(", ")],
+    ["feeling", [feel, m.strength].filter(Boolean).join(", ")],
+    ["second", [m.detail, WHEN[m.when]].filter(Boolean).join(", ")],
+    ["words", m.words.join(", ")],
+    ["air", air || "silence"],
+    ["touch", m.touch],
+    ["clarity", m.clarity]
+  ];
+  return `<dl class="keys">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${low(v)}</dd>`).join("")}</dl>`;
+}
+const two = n => String(n).padStart(2, "0");
+function posterHTML(m){
+  return `<figure class="poster${m.strength === "Overwhelming" ? " big" : ""}" data-id="${esc(m.id)}" role="img" aria-label="${esc(m.title || "Untitled")}, a memory as a 3D form. Drag to turn it.">
+    <canvas></canvas>
+    <figcaption class="cap"><h2${m.title ? "" : ' class="none"'}>${esc(m.title || "Untitled")}</h2><span>${m.no}</span></figcaption>
+    ${keysHTML(m)}</figure>`;
+}
+const KEY_HTML = `<aside class="note" aria-label="How to read the forms"><p>Time runs from the top of each form to the bottom. The solid shape is the second they remember most clearly. <i>The outline is the line they chose, the pattern inside is how time moved, and the colors are their own.</i></p><small>Titles appear only where people allowed it. What they wrote stays with them.</small></aside>`;
+
+/* ================= the layout =================
+   A big poster takes a 2x2 block. Each one is paired with four small ones, alternating sides,
+   and any big ones left over sit side by side, so the grid fills with no holes in four columns or two. */
+function arrange(){
+  const items = [...$("#grid").children];
+  const bigs = items.filter(e => e.classList.contains("big")), smalls = items.filter(e => !e.classList.contains("big"));
+  const seq = []; let side = 0;
+  while (bigs.length || smalls.length){
+    if (bigs.length && smalls.length >= 4){ const b = bigs.shift(), q = smalls.splice(0, 4); seq.push(...(side ? [q[0], q[1], b, q[2], q[3]] : [b, ...q])); side ^= 1; }
+    else if (bigs.length >= 2) seq.push(bigs.shift(), bigs.shift());
+    else if (bigs.length) seq.push(bigs.shift(), ...smalls.splice(0, 4));
+    else seq.push(...smalls.splice(0, 4));
+  }
+  seq.forEach((el, i) => { el.style.order = i; });
+}
+
+/* ================= drawing the grid: one renderer, every poster ================= */
+const cards = [];
+let R = null, RW = 1, RH = 1;
+const canBlur = "filter" in CanvasRenderingContext2D.prototype;
+function sizeAll(){
+  const grid = $("#grid"), cs = getComputedStyle(grid), cols = cs.gridTemplateColumns.split(" ").length, gap = parseFloat(cs.columnGap) || 0;
+  const colW = (grid.clientWidth - gap * (cols - 1)) / cols;
+  grid.style.gridAutoRows = Math.round(colW * 1.25) + "px";
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  RW = RH = 1;
+  cards.forEach(c => {
+    const r = c.el.getBoundingClientRect();
+    let w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    const k = Math.min(1, 1200 / Math.max(w, h, 1)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    if (c.canvas.width !== w || c.canvas.height !== h){ c.canvas.width = w; c.canvas.height = h; }
+    c.w = w; c.h = h; c.mem.setAspect(w / h); RW = Math.max(RW, w); RH = Math.max(RH, h);
+    if (c.mem.setFrame) c.mem.setFrame(c.el.classList.contains("big") ? "big" : matchMedia("(max-width:520px)").matches ? "compact" : "small");
+  });
+  R.setPixelRatio(1); R.setSize(RW, RH, false);
+}
+function bindDrag(c){
+  let last = null;
+  c.el.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; c.drag = true; c.el.setPointerCapture(e.pointerId); });
+  c.el.addEventListener("pointermove", e => {
+    if (!c.drag) return;
+    c.mem.rotY += (e.clientX - last[0]) * .008;
+    c.mem.rotX = Math.max(.06, Math.min(1.1, c.mem.rotX + (e.clientY - last[1]) * .006));
+    last = [e.clientX, e.clientY];
+  });
+  const end = () => { c.drag = false; };
+  c.el.addEventListener("pointerup", end); c.el.addEventListener("pointercancel", end);
+}
+let lastNow = 0;
+function frame(now){
+  const τ = now / 1000, dt = Math.min(.05, (now - lastNow) / 1000 || 0); lastNow = now;
+  for (const c of cards){
+    if (!c.visible) continue;
+    if (!c.drag && !reduceMotion) c.mem.rotY += dt * .22;
+    c.mem.update(τ);
+    R.setViewport(0, 0, c.w, c.h); R.setScissor(0, 0, c.w, c.h); R.setScissorTest(true);
+    R.render(c.mem.scene, c.mem.camera);
+    const x = c.ctx;
+    x.clearRect(0, 0, c.w, c.h);
+    x.drawImage(R.domElement, 0, RH - c.h, c.w, c.h, 0, 0, c.w, c.h);
+    if (canBlur){ x.save(); x.globalCompositeOperation = "lighter"; x.filter = `blur(${Math.max(2, c.w / 170).toFixed(1)}px)`; x.globalAlpha = .5; x.drawImage(R.domElement, 0, RH - c.h, c.w, c.h, 0, 0, c.w, c.h); x.restore(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+(async () => {
+  await loadScript(BASE + DATA.snapshot + "?v=" + Date.now());
+  const cms = window.SOM_CMS || { memories: [] };
+  const mems = cms.memories.map(essential);
+  $("#grid").innerHTML = mems.length ? mems.map(posterHTML).join("") + KEY_HTML : `<p style="color:var(--soft)">No responses yet. Run cms/sync.py on the Excel export.</p>`;
+  $("#count").textContent = two(mems.length);
+  if (cms.synced){ const d = new Date(cms.synced + "T12:00:00"); $("#source").textContent = `Synced from the responses sheet, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`; }
+  arrange();
+  R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setClearColor(0, 0);
+  document.querySelectorAll(".poster").forEach((el, i) => {
+    const canvas = el.querySelector("canvas");
+    const c = { el, canvas, ctx: canvas.getContext("2d"), mem: new FORM(mems[i], { aspect: .8 }), visible: true, drag: false, w: 1, h: 1 };
+    new IntersectionObserver(es => { c.visible = es[0].isIntersecting; }).observe(el);
+    bindDrag(c); cards.push(c);
+  });
+  sizeAll();
+  new ResizeObserver(sizeAll).observe($("#grid"));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

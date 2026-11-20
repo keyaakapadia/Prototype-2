@@ -1,120 +1,373 @@
-/* Export of the CMS sheet: shape answers and consented titles only.
-   What people wrote (what happened, the one second) is not in this file. */
+/* Written by cms/sync.py from responses-shape.csv. Shape answers and consented titles only. */
 window.SOM_CMS = {
-  "source": "snapshot",
-  "synced": "2026-11-16",
-  "sheet": "The Shape of Memory CMS",
-  "memories": [
-    {
-      "id": "r-20261116-143947",
-      "title": "The Plunge",
-      "ago": "Less than a year",
-      "often": "Every few months",
-      "who": "A few people",
-      "where": "Outdoors in nature",
-      "inout": "Outside",
-      "tod": "Golden hour",
-      "light": "Dim",
-      "weather": "Cold",
-      "colors": "Blue; White",
-      "hear": "Wind or nature; Rain or water",
-      "loud": "Quiet",
-      "smell": "Sea or water",
-      "air": "Freezing",
-      "touch": "Wet",
-      "taste": "Salty",
-      "words": "Fast; Tense; Strange",
-      "feeling": "Mixed",
-      "mixed": "Excitement; Fear",
-      "strength": "Clear",
-      "flow": "Rushing",
-      "change": "Built up",
-      "when": "In the middle",
-      "detail": "A sound",
-      "intense": "Yes, it's the peak",
-      "clarity": "Clear",
-      "faded": "What people said",
-      "feelnow": "Not sure",
-      "differ": "Never asked",
-      "record": "They match",
-      "line": "A loop",
-      "consent": "Yes, with my title",
-      "flags": "",
-      "note": "The first real response. A mixed feeling, excitement then fear, split across the second. The record matches, so Recorded keeps the loop and the colors and loses only the second, the fade and the feeling."
-    },
-    {
-      "id": "r-20261116-145016",
-      "title": "Party City hats",
-      "ago": "5 to 15 years",
-      "often": "Every few months",
-      "who": "One other person",
-      "where": "Party City → On the street or in the city",
-      "inout": "Inside",
-      "tod": "Midday",
-      "light": "Artificial",
-      "weather": "Indoors, no idea",
-      "colors": "Yellow; Purple; Pink",
-      "hear": "Voices or laughter; Music",
-      "loud": "Moderate",
-      "smell": "Nothing",
-      "air": "Neutral",
-      "touch": "Smooth",
-      "taste": "Sweet",
-      "words": "Warm; Tender; Safe",
-      "feeling": "Nostalgia",
-      "mixed": "",
-      "strength": "Strong",
-      "flow": "Slow",
-      "change": "Stayed the same",
-      "when": "I'm not sure",
-      "detail": "A sound",
-      "intense": "Yes, it's the peak",
-      "clarity": "Hazy",
-      "faded": "What people said; The order things happened",
-      "feelnow": "Softer now",
-      "differ": "Never asked",
-      "record": "There's no record",
-      "line": "A slow drift",
-      "consent": "Yes, with my title",
-      "flags": "where: Other “Party City”, read as On the street or in the city; words: 5 picked, kept the first 3 (dropped Bright, Chaotic); mixed: answered but the feeling isn't Mixed (Joy, Love, Nostalgia ignored)",
-      "note": "Broke two of the form's limits: five words where three are allowed, and a place the form doesn't list. Both needed a decision in the CMS. Not sure when the second happened, so it has faint copies either side. No record, so Recorded is empty."
-    },
-    {
-      "id": "r-20261116-151502",
-      "title": "Georgetown Snow Day",
-      "ago": "Less than a year",
-      "often": "Every few months",
-      "who": "A few people",
-      "where": "School or campus",
-      "inout": "Outside",
-      "tod": "Midday",
-      "light": "Soft",
-      "weather": "Snowing",
-      "colors": "Orange; Grey; White",
-      "hear": "Voices or laughter; Wind or nature",
-      "loud": "Moderate",
-      "smell": "Rain or earth",
-      "air": "Freezing",
-      "touch": "Smooth",
-      "taste": "",
-      "words": "Light; Fast; Chaotic",
-      "feeling": "Excitement",
-      "mixed": "",
-      "strength": "Strong",
-      "flow": "Rushing",
-      "change": "Built up",
-      "when": "In the middle",
-      "detail": "An object",
-      "intense": "No, it's quiet but it stuck",
-      "clarity": "Clear",
-      "faded": "Nothing yet",
-      "feelnow": "No, it feels the same",
-      "differ": "Never asked",
-      "record": "They match",
-      "line": "A loop",
-      "consent": "Yes, with my title",
-      "flags": "mixed: answered but the feeling isn't Mixed (Excitement, Nostalgia ignored); lineword: a full sentence, kept as caption",
-      "note": "The same line as The Plunge, a loop, with the same cold and the same rushing time, and still a different form: a quiet second instead of a peak, an object instead of a sound, snow instead of sea."
-    }
-  ]
+ "source": "responses-shape.csv",
+ "synced": "2026-11-19",
+ "memories": [
+  {
+   "id": "r-20261116-143947",
+   "received": "2026-11-16T14:39:47",
+   "title": "The Plunge",
+   "colors": [
+    "Blue",
+    "White"
+   ],
+   "line": "A loop",
+   "flow": "Rushing",
+   "feeling": "Mixed",
+   "mixed": [
+    "Excitement",
+    "Fear"
+   ],
+   "strength": "Clear",
+   "change": "Built up",
+   "when": "In the middle",
+   "detail": "A sound",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Fast",
+    "Tense",
+    "Strange"
+   ],
+   "weather": [
+    "Cold"
+   ],
+   "hear": [
+    "Wind or nature",
+    "Rain or water"
+   ],
+   "loud": "Quiet",
+   "touch": "Wet",
+   "clarity": "Clear"
+  },
+  {
+   "id": "r-20261116-145016",
+   "received": "2026-11-16T14:50:16",
+   "title": "Party City hats",
+   "colors": [
+    "Yellow",
+    "Purple",
+    "Pink"
+   ],
+   "line": "A slow drift",
+   "flow": "Slow",
+   "feeling": "Nostalgia",
+   "mixed": [],
+   "strength": "Strong",
+   "change": "Stayed the same",
+   "when": "I'm not sure",
+   "detail": "A sound",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Warm",
+    "Tender",
+    "Safe"
+   ],
+   "weather": [
+    "Indoors, no idea"
+   ],
+   "hear": [
+    "Voices or laughter",
+    "Music"
+   ],
+   "loud": "Moderate",
+   "touch": "Smooth",
+   "clarity": "Hazy"
+  },
+  {
+   "id": "r-20261116-151502",
+   "received": "2026-11-16T15:15:02",
+   "title": "Georgetown Snow Day",
+   "colors": [
+    "Orange",
+    "Grey",
+    "White"
+   ],
+   "line": "A loop",
+   "flow": "Rushing",
+   "feeling": "Excitement",
+   "mixed": [],
+   "strength": "Strong",
+   "change": "Built up",
+   "when": "In the middle",
+   "detail": "An object",
+   "intense": "No, it's quiet but it stuck",
+   "words": [
+    "Light",
+    "Fast",
+    "Chaotic"
+   ],
+   "weather": [
+    "Snowing"
+   ],
+   "hear": [
+    "Voices or laughter",
+    "Wind or nature"
+   ],
+   "loud": "Moderate",
+   "touch": "Smooth",
+   "clarity": "Clear"
+  },
+  {
+   "id": "r-20261116-191518",
+   "received": "2026-11-16T19:15:18",
+   "title": "What Not to Say",
+   "colors": [
+    "Orange",
+    "Grey",
+    "Gold"
+   ],
+   "line": "A slow drift",
+   "flow": "Steady",
+   "feeling": "Fear",
+   "mixed": [],
+   "strength": "Clear",
+   "change": "Turned into something else",
+   "when": "At the very end",
+   "detail": "A gesture",
+   "intense": "It's the moment everything changed",
+   "words": [
+    "Warm",
+    "Tender",
+    "Safe"
+   ],
+   "weather": [
+    "Hot"
+   ],
+   "hear": [
+    "Traffic or city noise"
+   ],
+   "loud": "Moderate",
+   "touch": "Soft",
+   "clarity": "Sharp, like it just happened"
+  },
+  {
+   "id": "r-20261116-211549",
+   "received": "2026-11-16T21:15:49",
+   "title": "",
+   "colors": [
+    "Blue",
+    "Pink"
+   ],
+   "line": "A slow drift",
+   "flow": "Frozen",
+   "feeling": "Fear",
+   "mixed": [],
+   "strength": "Overwhelming",
+   "change": "Stayed the same",
+   "when": "Right at the start",
+   "detail": "A gesture",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Tender",
+    "Tense",
+    "Strange"
+   ],
+   "weather": [
+    "Indoors, no idea"
+   ],
+   "hear": [
+    "Voices or laughter"
+   ],
+   "loud": "Loud",
+   "touch": "Soft",
+   "clarity": "Sharp, like it just happened"
+  },
+  {
+   "id": "r-20261116-214201",
+   "received": "2026-11-16T21:42:01",
+   "title": "Two peas in a pod",
+   "colors": [
+    "Blue",
+    "Grey",
+    "White"
+   ],
+   "line": "A slow drift",
+   "flow": "Rushing",
+   "feeling": "Excitement",
+   "mixed": [],
+   "strength": "Overwhelming",
+   "change": "Built up",
+   "when": "Right at the start",
+   "detail": "A gesture",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Warm",
+    "Tender",
+    "Safe"
+   ],
+   "weather": [
+    "Indoors, no idea"
+   ],
+   "hear": [
+    "Voices or laughter"
+   ],
+   "loud": "Moderate",
+   "touch": "Soft",
+   "clarity": "Clear"
+  },
+  {
+   "id": "r-20261116-233629",
+   "received": "2026-11-16T23:36:29",
+   "title": "Maggi at a Dhaba in Kashmir",
+   "colors": [
+    "Orange",
+    "Yellow",
+    "Gold"
+   ],
+   "line": "A slow drift",
+   "flow": "Slow",
+   "feeling": "Calm",
+   "mixed": [],
+   "strength": "Strong",
+   "change": "Stayed the same",
+   "when": "In the middle",
+   "detail": "A gesture",
+   "intense": "No, it's quiet but it stuck",
+   "words": [
+    "Warm",
+    "Safe"
+   ],
+   "weather": [
+    "Cold"
+   ],
+   "hear": [
+    "Voices or laughter"
+   ],
+   "loud": "Moderate",
+   "touch": "Soft",
+   "clarity": "Hazy"
+  },
+  {
+   "id": "r-20261117-054600",
+   "received": "2026-11-17T05:46:00",
+   "title": "",
+   "colors": [
+    "Red",
+    "Black",
+    "White"
+   ],
+   "line": "A slow drift",
+   "flow": "Rushing",
+   "feeling": "Love",
+   "mixed": [],
+   "strength": "Overwhelming",
+   "change": "Turned into something else",
+   "when": "In the middle",
+   "detail": "A smell",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Warm",
+    "Light",
+    "Tender"
+   ],
+   "weather": [
+    "Indoors, no idea"
+   ],
+   "hear": [
+    "Silence"
+   ],
+   "loud": "Quiet",
+   "touch": "Soft",
+   "clarity": "Sharp, like it just happened"
+  },
+  {
+   "id": "r-20261117-060956",
+   "received": "2026-11-17T06:09:56",
+   "title": "",
+   "colors": [
+    "Blue",
+    "White"
+   ],
+   "line": "A loop",
+   "flow": "Steady",
+   "feeling": "Excitement",
+   "mixed": [],
+   "strength": "Overwhelming",
+   "change": "Turned into something else",
+   "when": "Right at the start",
+   "detail": "A smell",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Warm",
+    "Fast"
+   ],
+   "weather": [
+    "Windy"
+   ],
+   "hear": [
+    "Wind or nature"
+   ],
+   "loud": "Overwhelming",
+   "touch": "Soft",
+   "clarity": "Sharp, like it just happened"
+  },
+  {
+   "id": "r-20261117-160852",
+   "received": "2026-11-17T16:08:52",
+   "title": "",
+   "colors": [
+    "Green",
+    "Blue",
+    "Purple"
+   ],
+   "line": "A slow drift",
+   "flow": "Slow",
+   "feeling": "Joy",
+   "mixed": [],
+   "strength": "Gentle",
+   "change": "Stayed the same",
+   "when": "I'm not sure",
+   "detail": "A gesture",
+   "intense": "No, it's quiet but it stuck",
+   "words": [
+    "Light",
+    "Chaotic"
+   ],
+   "weather": [
+    "Hot",
+    "Windy",
+    "Clear"
+   ],
+   "hear": [
+    "Voices or laughter",
+    "Music"
+   ],
+   "loud": "Loud",
+   "touch": "Wet",
+   "clarity": "Patchy"
+  },
+  {
+   "id": "r-20261118-051424",
+   "received": "2026-11-18T05:14:24",
+   "title": "My childhood playbook",
+   "colors": [
+    "Yellow",
+    "Green",
+    "White"
+   ],
+   "line": "A straight line",
+   "flow": "Steady",
+   "feeling": "Nostalgia",
+   "mixed": [],
+   "strength": "Strong",
+   "change": "Stayed the same",
+   "when": "Right at the start",
+   "detail": "An object",
+   "intense": "Yes, it's the peak",
+   "words": [
+    "Safe"
+   ],
+   "weather": [
+    "Humid"
+   ],
+   "hear": [
+    "Voices or laughter",
+    "Music",
+    "Traffic or city noise"
+   ],
+   "loud": "Moderate",
+   "touch": "Sharp",
+   "clarity": "Clear"
+  }
+ ]
 };
