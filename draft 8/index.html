@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shape of Memory · Draft 8 · The assay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital@1&family=Cormorant+Garamond:ital,wght@1,300&family=EB+Garamond&family=Fraunces:wght@500&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=Italiana&family=Libre+Caslon+Text:ital@1&family=Syne:wght@700&family=Zeyada&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#E2E1DD; --paper:#F7F5F0; --ink:#181713; --soft:#5E5A53; --faint:#8F8B83; --rule:#C9C5BC; --lead:#7F7B73;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif; --pencil:"Zeyada","Instrument Serif",cursive;
+  --pad:clamp(14px,2.4vw,36px);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .38  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") }
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45; -webkit-font-smoothing:antialiased}
+::selection{background:var(--ink); color:var(--paper)}
+button{font:inherit; color:inherit}
+.paper{background-color:var(--paper); background-image:var(--grain)}
+
+/* ---------- masthead ---------- */
+.bar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 24px; padding:14px var(--pad) 0; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--soft)}
+.bar nav{display:flex; flex-wrap:wrap; gap:6px 20px}
+.bar a{color:inherit; text-decoration:none}
+.bar a:hover{color:var(--ink)}
+.head{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px 56px; align-items:end; padding:16px var(--pad) 22px}
+.head h1{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(46px,6.4vw,104px); line-height:.86; letter-spacing:-.03em}
+.head h1 i{letter-spacing:-.01em}
+.head p{margin:0; font-family:var(--serif); font-size:clamp(17px,1.4vw,21px); line-height:1.24; max-width:40ch}
+
+/* ---------- the plate ---------- */
+.plate{padding:0 var(--pad)}
+.sheets{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,30px); height:clamp(500px,calc(100svh - 236px),980px)}
+.sheet{position:relative; margin:0; box-shadow:0 1px 1px rgba(0,0,0,.05),0 16px 36px -18px rgba(50,40,30,.45)}
+canvas.gl{position:absolute; inset:0; width:100%; height:100%; display:block}
+.lanes{position:absolute; inset:0}
+.lane{position:absolute; top:0; bottom:0; margin:0; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.lane:focus{outline:none}
+.lane .no{position:absolute; left:0; right:0; bottom:.6%; text-align:center; font-family:var(--pencil); font-size:17px; line-height:1; color:var(--lead)}
+.lane::after{content:""; position:absolute; inset:6% 8% 4.6%; border:1px solid transparent; border-radius:999px; transition:border-color .25s}
+.lane.on::after,.lane:focus-visible::after{border-color:rgba(110,105,96,.42)}
+.pin{position:absolute; top:1.2%; font-family:var(--pencil); font-size:19px; line-height:1; color:#6C6860; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .2s}
+.pin.on{opacity:1}
+.labels{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,30px); margin-top:6px}
+.labels p{margin:0; font-family:var(--pencil); font-size:23px; line-height:1.1; color:var(--lead)}
+.phase{display:none; gap:6px; margin:0 0 10px}
+.reading{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr); gap:6px 40px; align-items:baseline; margin:16px 0 0; padding:14px 0 0; border-top:1px solid var(--rule); min-height:104px}
+.reading h2{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(26px,2.5vw,38px); line-height:1.02}
+.reading .sub{display:block; margin-top:6px; font-family:var(--sans); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft)}
+.reading p{margin:0; font-family:var(--serif); font-size:18px; line-height:1.28; color:#3F3C37}
+.nogl{position:absolute; inset:0; display:grid; place-items:center; padding:30px; text-align:center; font-family:var(--serif); font-size:20px; color:var(--soft)}
+
+/* ---------- how a memory takes shape ---------- */
+.forming{position:relative; height:560vh; margin-top:80px}
+.f-sticky{position:sticky; top:0; height:100svh; display:grid; grid-template-columns:minmax(300px,.8fr) minmax(0,1.5fr); gap:0 clamp(20px,3vw,48px); padding:clamp(16px,3vh,34px) var(--pad)}
+.f-text{display:flex; flex-direction:column; min-height:0; overflow:hidden}
+.eyebrow{margin:0 0 10px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--soft)}
+.f-text h2{margin:0 0 4px; font-family:var(--serif); font-weight:400; font-size:clamp(34px,3.5vw,56px); line-height:.96; letter-spacing:-.015em}
+.f-sub{margin:0 0 18px; font-size:12px; color:var(--soft)}
+.steps{list-style:none; margin:0; padding:0}
+.steps li{padding:9px 0 10px; border-top:1px solid var(--rule); opacity:.3; transition:opacity .35s}
+.steps li.on{opacity:1}
+.steps b{display:block; font-weight:500; font-size:12px; margin-bottom:2px}
+.steps span{display:block; font-family:var(--serif); font-size:clamp(16px,1.25vw,18.5px); line-height:1.24}
+.f-pick{margin-top:auto; padding-top:14px; display:flex; flex-wrap:wrap; gap:6px}
+.chip{border:1px solid var(--rule); background:none; border-radius:999px; padding:5px 11px; font-size:12px; line-height:1.2; cursor:pointer; color:var(--soft)}
+.chip:hover{border-color:var(--faint); color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+.stage{position:relative; overflow:hidden; min-height:0; box-shadow:0 1px 1px rgba(0,0,0,.05),0 16px 36px -18px rgba(50,40,30,.45)}
+.stage .cap{position:absolute; left:16px; top:13px; z-index:2; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--soft); pointer-events:none}
+.stage .open{position:absolute; right:12px; top:9px; z-index:3; border:1px solid var(--rule); background:var(--paper); border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer; color:var(--soft)}
+.stage .open:hover{color:var(--ink); border-color:var(--faint)}
+.notes{position:absolute; inset:0; pointer-events:none; z-index:1}
+.note{position:absolute; left:0; top:0; font-family:var(--pencil); font-size:clamp(17px,1.5vw,22px); line-height:1; color:#5F5B54; white-space:nowrap; opacity:0; transition:opacity .45s}
+.note.on{opacity:1}
+.note::before{content:""; position:absolute; top:52%; width:24px; border-top:1px solid #A29E95}
+.note.r::before{right:100%; margin-right:6px}
+.note.l{text-align:right}
+.note.l::before{left:100%; margin-left:6px}
+.note.n::before{display:none}
+.prog{position:absolute; left:16px; right:16px; bottom:14px; height:1px; background:rgba(0,0,0,.12); z-index:2}
+.prog i{position:absolute; left:0; top:-1px; height:3px; width:0; background:var(--ink)}
+
+/* ---------- the forms ---------- */
+.forms{background:#0D0D0F; color:#ECE8E0; padding:84px var(--pad) 96px}
+.forms > header{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px 56px; align-items:end; margin-bottom:36px}
+.forms h2{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(40px,5vw,80px); line-height:.9; letter-spacing:-.02em}
+.forms > header p{margin:0; font-family:var(--serif); font-size:19px; line-height:1.25; color:#B9B4AA; max-width:40ch}
+.posters{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.6vw,44px)}
+.poster{position:relative; margin:0; aspect-ratio:3/4; color:var(--ink); cursor:pointer; overflow:hidden; transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.poster:hover{transform:translateY(-4px)}
+.poster:focus-visible{outline:2px solid #ECE8E0; outline-offset:4px}
+.p-head{position:absolute; z-index:2; left:4.5%; right:4.5%; top:3%; pointer-events:none}
+.p-head h3{margin:0; font-weight:400; font-size:clamp(20px,2vw,33px); line-height:1.04; letter-spacing:-.01em; text-wrap:balance}
+.p-meta{display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:10px; margin-top:7px; font-size:9.5px; line-height:1.28}
+.p-words{display:flex; justify-content:space-between; margin-top:7px; font-family:var(--serif); font-size:clamp(20px,2vw,31px); line-height:1}
+.p-note{display:flex; flex-direction:column; justify-content:space-between; gap:20px; padding:18px 4% 16px; border-top:1px solid #34322E}
+.p-note p{margin:0; font-family:var(--serif); font-size:clamp(19px,1.7vw,24px); line-height:1.22}
+.p-note i{color:#9C978E}
+.p-note small{color:#77726A; font-size:11px}
+.p-no{position:absolute; z-index:2; right:4.5%; bottom:2.6%; font-size:9.5px; color:rgba(255,255,255,.88); mix-blend-mode:normal; pointer-events:none}
+
+/* ---------- key ---------- */
+.key{padding:84px var(--pad) 30px}
+.key > header{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px 56px; align-items:end; margin-bottom:24px}
+.key h2{margin:0; font-family:var(--serif); font-weight:400; font-size:clamp(36px,4vw,64px); line-height:.92; letter-spacing:-.02em}
+.key > header p{margin:0; font-family:var(--serif); font-size:19px; line-height:1.25; color:var(--soft); max-width:42ch}
+.key table{width:100%; border-collapse:collapse}
+.key th{text-align:left; font-weight:500; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); padding:0 16px 8px 0; border-bottom:1px solid var(--ink)}
+.key td{vertical-align:top; padding:10px 16px 11px 0; border-bottom:1px solid var(--rule); font-family:var(--serif); font-size:17px; line-height:1.25}
+.key td:first-child{font-family:var(--sans); font-size:13px; font-weight:500; width:16%}
+.key .held{margin:18px 0 0; font-family:var(--serif); font-size:17px; color:var(--soft)}
+.foot{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; margin:56px var(--pad) 0; padding:14px 0 28px; border-top:1px solid var(--rule); color:var(--faint); font-size:12px}
+
+/* ---------- one memory, opened ---------- */
+.view{position:fixed; inset:0; z-index:50; background:var(--bg); display:grid; grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr); opacity:0; transition:opacity .25s}
+.view[hidden]{display:none}
+.view.in{opacity:1}
+.view .stage{margin:var(--pad) 0 var(--pad) var(--pad)}
+.v-ctl{position:absolute; left:16px; right:16px; bottom:12px; z-index:3; display:flex; align-items:center; gap:10px}
+.v-ctl button{border:1px solid var(--rule); background:var(--paper); border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer; color:var(--soft); flex:none}
+.v-ctl button:hover{color:var(--ink); border-color:var(--faint)}
+.v-ctl input{flex:1; -webkit-appearance:none; appearance:none; height:16px; background:transparent; margin:0; cursor:pointer}
+.v-ctl input::-webkit-slider-runnable-track{height:1px; background:#B3AFA6}
+.v-ctl input::-webkit-slider-thumb{-webkit-appearance:none; width:11px; height:11px; margin-top:-5px; border-radius:50%; background:var(--ink); border:0}
+.v-ctl input::-moz-range-track{height:1px; background:#B3AFA6}
+.v-ctl input::-moz-range-thumb{width:11px; height:11px; border-radius:50%; background:var(--ink); border:0}
+.v-steps{position:absolute; left:12px; bottom:40px; z-index:3; display:flex; gap:2px; flex-wrap:wrap; padding:2px 8px; border-radius:999px; background:rgba(247,245,240,.86)}
+.v-steps button{border:0; background:none; padding:3px 6px 3px 0; font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); cursor:pointer}
+.v-steps button.on{color:var(--ink)}
+.v-info{overflow:auto; padding:calc(var(--pad) + 2px) var(--pad) var(--pad) clamp(20px,2.6vw,40px)}
+.v-top{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--soft)}
+.v-top nav{display:flex; gap:6px}
+.v-top button{border:1px solid var(--rule); background:none; border-radius:999px; padding:5px 11px; font-size:12px; letter-spacing:0; text-transform:none; cursor:pointer; color:var(--soft)}
+.v-top button:hover{color:var(--ink); border-color:var(--faint)}
+.v-info h2{margin:22px 0 10px; font-weight:400; font-size:clamp(36px,3.6vw,60px); line-height:.98; letter-spacing:-.01em}
+.v-made{margin:0 0 6px; font-size:12px; color:var(--soft)}
+.v-desc{margin:0 0 22px; font-family:var(--serif); font-size:19px; line-height:1.28}
+.v-sw{display:flex; gap:5px; margin:0 0 18px}
+.v-sw i{width:14px; height:14px; border-radius:50%}
+.rows{margin:0; display:grid}
+.rows > div{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.3fr); gap:12px; padding:8px 0 9px; border-top:1px solid var(--rule); opacity:.45; transition:opacity .3s}
+.rows > div.on{opacity:1}
+.rows dt{font-size:12px; color:var(--soft)}
+.rows dd{margin:0; font-size:13px}
+.rows dd + dd{font-family:var(--serif); font-size:16px; line-height:1.2; color:#3F3C37}
+.v-held{margin:16px 0 0; font-size:12px; color:var(--soft)}
+
+@media (max-width:900px){
+  .head{grid-template-columns:1fr}
+  .sheets{grid-template-columns:1fr; height:min(80svh,760px)}
+  .sheet:not(:first-child),.labels{display:none}
+  .phase{display:flex}
+  .reading{grid-template-columns:1fr}
+  .forming{height:600vh}
+  .f-sticky{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:12px}
+  .f-text h2{font-size:32px}
+  .f-sub,.f-pick{display:none}
+  .steps li{display:none; border:0; padding:0}
+  .steps li.on{display:block}
+  .forms > header,.key > header{grid-template-columns:1fr}
+  .posters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view{grid-template-columns:1fr; grid-template-rows:62svh auto; overflow:auto}
+  .view .stage{margin:12px 12px 0}
+  .v-info{overflow:visible}
+  .key td:first-child{width:auto}
+}
+@media (max-width:560px){
+  .posters{grid-template-columns:1fr}
+  .rows > div{grid-template-columns:1fr 1fr}
+  .rows dd + dd{grid-column:1 / -1}
+  .key table thead{display:none}
+  .key td{display:block; padding:2px 0; border:0}
+  .key tr{display:block; padding:10px 0; border-bottom:1px solid var(--rule)}
+}
+</style>
+</head>
+<body>
+<header class="bar"><span>The Shape of Memory · Prototype 2 · Draft 08 · The assay</span><nav><a href="#plate">The plate</a><a href="#forming">How it takes shape</a><a href="#forms">The forms</a><a href="#key">How to read it</a></nav></header>
+<header class="head">
+  <h1>The Shape <i>of</i> Memory</h1>
+  <p>Every memory here is a sample. Its answers run apart into bands, the way ink separates on wet paper, and then the bands close into a form.</p>
+</header>
+
+<main>
+<section class="plate" id="plate" aria-label="Every memory, one lane each">
+  <div class="phase" role="group" aria-label="Which moment to show">
+    <button class="chip" type="button" data-ph="0" aria-pressed="false">As it happened</button>
+    <button class="chip" type="button" data-ph="1" aria-pressed="true">As it is now</button>
+    <button class="chip" type="button" data-ph="2" aria-pressed="false">As it will fade</button>
+  </div>
+  <div class="sheets" id="sheets">
+    <figure class="sheet paper" data-phase="0"><canvas class="gl"></canvas><span class="pin"></span><div class="lanes"></div></figure>
+    <figure class="sheet paper" data-phase="1"><canvas class="gl"></canvas><span class="pin"></span><div class="lanes"></div></figure>
+    <figure class="sheet paper" data-phase="2"><canvas class="gl"></canvas><span class="pin"></span><div class="lanes"></div></figure>
+  </div>
+  <div class="labels" aria-hidden="true"><p>i. as it happened</p><p>ii. as they hold it now</p><p>iii. as it will fade</p></div>
+  <div class="reading" id="reading" aria-live="polite"></div>
+</section>
+
+<section class="forming" id="forming" aria-label="How a memory takes shape">
+  <div class="f-sticky">
+    <div class="f-text">
+      <p class="eyebrow">How a memory takes shape</p>
+      <h2 id="fName"></h2>
+      <p class="f-sub" id="fSub"></p>
+      <ol class="steps" id="fSteps"></ol>
+      <div class="f-pick" id="fPick" role="group" aria-label="Choose a memory"></div>
+    </div>
+    <div class="stage paper" id="fStage"><canvas class="gl"></canvas><div class="notes"></div><span class="cap" id="fCap"></span><button class="open" type="button" id="fOpen">Open it</button><div class="prog"><i id="fProg"></i></div></div>
+  </div>
+</section>
+
+<section class="forms" id="forms">
+  <header><h2>The forms</h2><p>Every lane, closed into its shape over the horizon its colours leave behind. Click one to watch it form.</p></header>
+  <div class="posters" id="posters"></div>
+</section>
+
+<section class="key" id="key">
+  <header><h2>How to read it</h2><p>One answer, one change. Each answer moves one thing on the lane, and the same thing carries into the form.</p></header>
+  <table>
+    <thead><tr><th>Answer</th><th>On the lane</th><th>In the form</th></tr></thead>
+    <tbody>
+      <tr><td>Colours</td><td>The pigments. They shade into each other down the lane.</td><td>The colour of the ring, and of the horizon behind it.</td></tr>
+      <tr><td>How time moved</td><td>How far it runs. Frozen gives 3 wide bands, slow 6, steady 9, rushing 16 thin ones, chaotic 12 uneven ones.</td><td>How many beads are on the ring.</td></tr>
+      <tr><td>The line</td><td>How the bands sit. A loop brings its colours back round, a drift sways, a spike crowds, a scribble scatters, a straight line stands in a column.</td><td>The shape. A loop closes into a ring, a drift stays open, a spike throws one part out, a scribble crumples, a straight line lies flat as a horizon.</td></tr>
+      <tr><td>When</td><td>Where the second sits on the lane: near the top, the middle or the bottom. If they can't place it, three faint ghosts.</td><td>Its place on the ring.</td></tr>
+      <tr><td>The detail</td><td>The shape of the second. An object is squared, a gesture is a tilted petal, something said has a hole, a sound is doubled, a smell is a cloud, a light flares.</td><td>The same.</td></tr>
+      <tr><td>The most intense part?</td><td>The peak bleeds past the lane. Quiet but stuck stays small and dense. If everything changed, the lane breaks and shifts.</td><td>The same.</td></tr>
+      <tr><td>Did it change?</td><td>If it built up, the bands grow toward the second. If it faded out, they shrink after it. If it turned into something else, its colour turns.</td><td>The beads follow.</td></tr>
+      <tr><td>How clear today</td><td>How much survives away from the second. The middle sheet is today; the right sheet is later still.</td><td>Gaps in the ring.</td></tr>
+      <tr><td>Touch</td><td>The print. Smooth has fine rims, soft is blurred, rough is torn, sharp prints in pixels, grainy in dots, sticky drips, wet bleeds.</td><td>The same.</td></tr>
+      <tr><td>Feeling</td><td>How it moves: calm breathes, joy bounces, excitement shimmers, love beats, awe opens out, nostalgia sways, fear trembles, grief sinks, loneliness drifts. It also sets the typeface of its name.</td><td>The same.</td></tr>
+      <tr><td>How strong</td><td>How much pigment.</td><td>How big the form is.</td></tr>
+      <tr><td>Weather</td><td>The paper around it. Rain streaks, snow flecks, heat and cold tint the bleed, wind leans the lane, humidity widens the haze.</td><td>Held still.</td></tr>
+      <tr><td>Sound</td><td>Hairlines between the bands, one pattern per kind of sound. Louder is darker.</td><td>Thin arcs around the ring.</td></tr>
+    </tbody>
+  </table>
+  <p class="held">Held still: the three words, which are printed on each form, and everything people wrote. Titles appear only where people allowed it.</p>
+</section>
+</main>
+
+<footer class="foot"><span>The Shape of Memory</span><span>Prototype 2, draft 8: the assay</span><span id="source">Responses from the form</span><span>Keyaa Kapadia, 2026</span></footer>
+
+<div class="view" id="view" hidden role="dialog" aria-modal="true" aria-labelledby="vName">
+  <div class="stage paper" id="vStage"><canvas class="gl"></canvas><div class="notes"></div><span class="cap" id="vCap"></span>
+    <div class="v-steps" id="vSteps"></div>
+    <div class="v-ctl"><button type="button" id="vPlay">Pause</button><input type="range" id="vScrub" min="0" max="1000" value="0" aria-label="How far it has taken shape"><button type="button" id="vAgain">Run it again</button></div>
+  </div>
+  <aside class="v-info">
+    <div class="v-top"><span id="vNo"></span><nav><button type="button" id="vPrev">← Previous</button><button type="button" id="vNext">Next →</button><button type="button" id="vClose">Close</button></nav></div>
+    <h2 id="vName"></h2>
+    <p class="v-made" id="vMade"></p>
+    <div class="v-sw" id="vSw"></div>
+    <p class="v-desc" id="vDesc"></p>
+    <dl class="rows" id="vRows"></dl>
+    <p class="v-held">Held still: everything they wrote. Their words stay with them.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const strSeed = s => [...String(s)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]));
+const two = n => String(n).padStart(2, "0");
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
+const lower = s => String(s || "").toLowerCase();
+const andList = a => { const l = a.map(lower); return l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0] || "grey"; };
+const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+/* ================= pigments, as they sit on paper ================= */
+const PIG = { Red:"#FF3B2E", Orange:"#FF7A1F", Yellow:"#FFC21A", Green:"#2FBF62", Blue:"#2C55FF", Purple:"#8B3DFF", Pink:"#FF3DA0", Brown:"#A0592C", Grey:"#8E95B5", Black:"#1C2163", White:"#D9ECFF", Gold:"#E9A514" };
+const hexRgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+function rgb2hsv([r, g, b]){ const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d){ h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, mx ? d / mx : 0, mx]; }
+function hsv2rgb([h, s, v]){ h = ((h % 1) + 1) % 1; const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s); return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6]; }
+function mixHue(a, b, t){
+  const A = rgb2hsv(a), B = rgb2hsv(b); let ha = A[0], hb = B[0];
+  if (A[1] < .2) ha = hb; if (B[1] < .2) hb = ha;
+  let d = hb - ha; if (d > .5) d -= 1; if (d < -.5) d += 1;
+  return hsv2rgb([ha + d * t, lerp(A[1], B[1], t), lerp(A[2], B[2], t)]);
+}
+function palAt(pal, t){ if (pal.length === 1) return pal[0]; const x = clamp(t) * (pal.length - 1), i = Math.min(pal.length - 2, Math.floor(x)); return mixHue(pal[i], pal[i + 1], x - i); }
+const toHex = c => "#" + c.map(v => Math.round(clamp(v) * 255).toString(16).padStart(2, "0")).join("");
+
+/* ================= the answers ================= */
+const FLOWS = {
+  Frozen:  { n:3,  ry:.34, rx:.8,  sh:2 },
+  Slow:    { n:6,  ry:.3,  rx:.76, sh:2.3 },
+  Steady:  { n:9,  ry:.26, rx:.72, sh:2.8 },
+  Rushing: { n:16, ry:.21, rx:.7,  sh:3.2 },
+  Chaotic: { n:12, ry:.26, rx:.7,  sh:2.5, uneven:true }
+};
+const WHEN = { "Right at the start":.1, "In the middle":.5, "At the very end":.9 };
+const SIGMA = { "Mostly gone":.08, "Hazy":.16, "Patchy":.26, "Clear":.4, "Sharp, like it just happened":.75 };
+const AMP = { "Barely there":.8, "Gentle":.9, "Clear":1, "Strong":1.07, "Overwhelming":1.15 };
+const SIZE = { "Barely there":.7, "Gentle":.8, "Clear":.9, "Strong":1, "Overwhelming":1.1 };
+const TOUCH = {
+  Smooth: { id:0, levels:5, edge:1,   line:.85, halo:2.3, haloA:.4 },
+  Soft:   { id:1, levels:3, edge:2.6, line:.34, halo:2.7, haloA:.46 },
+  Rough:  { id:2, levels:4, edge:1,   line:.8,  halo:2.1, haloA:.38 },
+  Sharp:  { id:3, levels:6, edge:.6,  line:0,   halo:1.6, haloA:.3 },
+  Grainy: { id:4, levels:4, edge:1,   line:.45, halo:2.1, haloA:.36 },
+  Sticky: { id:5, levels:4, edge:1.1, line:.75, halo:2.2, haloA:.38 },
+  Wet:    { id:6, levels:3, edge:3.4, line:.28, halo:3.3, haloA:.52 }
+};
+const LOUD = { "Silent":.45, "Quiet":.65, "Moderate":1, "Loud":1.3, "Overwhelming":1.6 };
+const SOUND = {
+  "Voices or laughter":   { rx:.55, jx:.5, px:1.3, w:.8,  ys: R => { const o = []; for (let c = 0; c < 3; c++){ const y = .15 + R() * .7; o.push(y - .013, y, y + .013); } return o; } },
+  "Music":                { rx:.92, jx:0,  px:1.2, w:.78, ys: R => { const ph = R() * .08; return Array.from({ length: 9 }, (_, i) => .1 + ph + i * .095); } },
+  "Traffic or city noise":{ rx:.7,  jx:.5, px:1.6, w:.8,  ys: R => Array.from({ length: 7 }, () => .08 + R() * .86) },
+  "Wind or nature":       { rx:1.05,jx:.2, px:2.6, w:.7,  ys: R => Array.from({ length: 4 }, (_, i) => .18 + i * .2 + (R() - .5) * .06) },
+  "Rain or water":        { rx:.24, jx:1.1,px:1.2, w:.85, ys: R => Array.from({ length: 8 }, () => .08 + R() * .86) },
+  "A machine or hum":     { rx:.98, jx:0,  px:1,   w:.72, ys: () => Array.from({ length: 12 }, (_, i) => .07 + i * .078) }
+};
+const MOOD = {
+  "Calm":       { font:"'Cormorant Garamond', serif", style:"italic", weight:300, moves:"breathes slowly" },
+  "Joy":        { font:"'Fraunces', serif", style:"normal", weight:500, moves:"bounces" },
+  "Excitement": { font:"'Syne', sans-serif", style:"normal", weight:700, moves:"shimmers fast" },
+  "Love":       { font:"'Instrument Serif', serif", style:"italic", weight:400, moves:"beats like a pulse" },
+  "Awe":        { font:"'Italiana', serif", style:"normal", weight:400, moves:"opens out, very slowly" },
+  "Nostalgia":  { font:"'Libre Caslon Text', serif", style:"italic", weight:400, moves:"sways back and forth" },
+  "Fear":       { font:"'Bodoni Moda', serif", style:"italic", weight:400, moves:"trembles" },
+  "Grief":      { font:"'EB Garamond', serif", style:"normal", weight:400, moves:"sinks, and slowly recovers" },
+  "Loneliness": { font:"'Instrument Sans', sans-serif", style:"normal", weight:400, moves:"drifts apart" }
+};
+const moodOf = f => MOOD[f] || MOOD.Calm;
+const beat = t => { const f = ((t % 1) + 1) % 1; return Math.exp(-(((f - .1) / .045) ** 2)) + .6 * Math.exp(-(((f - .3) / .05) ** 2)); };
+/* how each feeling moves a band: [dx, dy] in lane units, then scale */
+const MOVE = {
+  Calm:       (i, y, τ) => [0, 0, 1 + .045 * Math.sin(τ * .9 + i * .35)],
+  Joy:        (i, y, τ) => [0, -.16 * Math.abs(Math.sin(τ * 1.8 + i * .7)), 1 + .03 * Math.sin(τ * 3.6 + i)],
+  Excitement: (i, y, τ) => [.06 * Math.sin(τ * 9 + i * 1.7), 0, 1 + .05 * Math.sin(τ * 6 + i * 2.1)],
+  Love:       (i, y, τ) => [0, 0, 1 + .08 * beat(τ * 1.05 + i * .03)],
+  Awe:        (i, y, τ) => [0, 0, 1 + .08 * (.5 - .5 * Math.cos(τ * .35))],
+  Nostalgia:  (i, y, τ) => [.14 * Math.sin(τ * .55 + y * 4), 0, 1],
+  Fear:       (i, y, τ) => [.05 * Math.sin(τ * 23 + i * 3.1) * Math.sin(τ * 7 + i), .02 * Math.sin(τ * 19 + i), 1 + .015 * Math.sin(τ * 13 + i)],
+  Grief:      (i, y, τ) => [0, .35 * y * (.5 - .5 * Math.cos(τ * .3)), 1 - .04 * (.5 - .5 * Math.cos(τ * .3))],
+  Loneliness: (i, y, τ) => [.1 * Math.sin(τ * .2 + i * 1.3), 0, 1]
+};
+
+/* ================= names: their title, or one made only from their answers ================= */
+const FLOW_WORD = { "Frozen":"Frozen", "Slow":"Slow", "Steady":"Steady", "Rushing":"Rushing", "Chaotic":"Tangled" };
+const DETAIL_WORD = { "An object":"Object", "A gesture":"Gesture", "Something someone said":"Word", "A sound":"Sound", "A smell":"Scent", "A light or color":"Light" };
+function nameOf(m){
+  if (m.title) return { name: m.title.trim(), made: false };
+  return { name: `${FLOW_WORD[m.flow] || "Still"} ${DETAIL_WORD[m.detail] || "Moment"}, in ${cap1(lower(m.colors[0] || "grey"))}`, made: true };
+}
+
+/* ================= one memory → a lane of bands, and the form they close into ================= */
+const TOP = .1, SPAN = .84;
+function build(m){
+  const seed = strSeed(m.id || m.no), R = rng(seed);
+  const pal = (m.colors.length ? m.colors : ["Grey"]).map(c => hexRgb(PIG[c] || PIG.Grey));
+  const F = FLOWS[m.flow] || FLOWS.Steady, T = TOUCH[m.touch] || TOUCH.Smooth;
+  const amp = AMP[m.strength] || 1;
+  const unsure = !(m.when in WHEN);
+  const SY = TOP + SPAN * (unsure ? .5 : WHEN[m.when]);
+  const loop = m.line === "A loop", drift = m.line === "A slow drift", spike = m.line === "A spike", scrib = m.line === "A scribble", straight = m.line === "A straight line";
+  const closed = !(drift || straight);
+  const n = F.n;
+
+  /* where each band settles: how far it ran */
+  const gaps = Array.from({ length: n }, () => F.uneven ? .35 + R() * 1.3 : 1);
+  const gsum = gaps.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  let ys = gaps.map(g => { const y = TOP + SPAN * (acc + g / 2) / gsum; acc += g; return y; });
+  const squeeze = ys.map(() => 1);
+  if (spike) ys = ys.map((y, i) => { const d = y - SY, k = .3 + .7 * Math.min(1, Math.abs(d) * 2.2); squeeze[i] = k; return SY + d * k; });
+  let k2 = -1;
+  if (!unsure){ let best = 9; ys.forEach((y, i) => { const d = Math.abs(y - SY); if (d < best){ best = d; k2 = i; } }); ys[k2] = SY; }
+
+  const turned = m.change === "Turned into something else";
+  const changed = m.intense === "It's the moment everything changed";
+  const before = turned && pal.length > 1 ? pal.slice(0, -1) : pal;
+  const afterCol = turned ? (pal.length > 1 ? pal[pal.length - 1] : (() => { const h = rgb2hsv(pal[0]); return hsv2rgb([h[0] + .5, Math.max(.6, h[1]), Math.max(.6, h[2])]); })()) : null;
+
+  const all = [], ring = [];
+  const add = b => { b.i = all.length; all.push(Object.assign({ x:0, rot:0, n:2, w:1, hot:0, halo:1, haloS:1, wl:1, wf:1, ws:0, minA:.3 }, b)); return all[all.length - 1]; };
+  for (let i = 0; i < n; i++){
+    const y = ys[i], t = n > 1 ? i / (n - 1) : 0;
+    const after = turned && !unsure && y > SY + 1e-4;
+    let col = loop ? palAt(before, 1 - Math.abs(1 - 2 * t)) : palAt(before, t);
+    if (after) col = mixHue(col, afterCol, .9);
+    let x = 0, rot = 0;
+    if (drift) x = .3 * Math.sin(y * TAU * .8 + (seed % 628) / 100);
+    if (loop) x = .2 * Math.sin((y - TOP) * TAU * 2.1);
+    if (scrib){ x = (R() - .5) * .62; rot = (R() - .5) * .8; }
+    if (changed && !unsure && y > SY + 1e-4) x += .32;
+    let s = 1;
+    if (m.change === "Built up") s = y < SY ? .5 + .5 * sstep(TOP, SY, y) : 1;
+    if (m.change === "Faded out") s = y > SY ? 1 - .5 * sstep(SY, TOP + SPAN, y) : 1;
+    if (F.uneven) s *= .75 + R() * .5;
+    const b = add({ kind:"band", y, x, rot, n:F.sh, s, rx: F.rx * (.8 + .2 * s), ry: F.ry * SPAN * gaps[i] / gsum * s * squeeze[i] * (F.uneven ? 1.4 : 1), col, ws: 1.3 / Math.sqrt(n) });
+    ring.push(b);
+  }
+
+  /* the second they kept */
+  let second = null;
+  if (!unsure){
+    second = all[k2]; Object.assign(second, { kind:"second", hot:1, w:1.32, minA:.45 });
+    if (m.intense === "Yes, it's the peak") Object.assign(second, { rx: second.rx * 1.25, ry: second.ry * 1.15, halo:1.6, haloS:1.9, w:1.36, minA:.62 });
+    else if (m.intense === "No, it's quiet but it stuck") Object.assign(second, { rx: second.rx * .8, ry: second.ry * .9, halo:.7, haloS:.55, w:1.42 });
+    else if (changed) Object.assign(second, { rx: second.rx * 1.3, ry: second.ry * 1.2, halo:1.3, haloS:1.5, minA:.55 });
+    const D = m.detail, kid = o => add(Object.assign({ par: second, col: second.col, y: second.y, ws:0 }, o));
+    if (D === "An object") second.n = 5;
+    if (D === "A gesture") Object.assign(second, { rot: .55, ry: second.ry * 1.25, rx: second.rx * .9, n: 2 });
+    if (D === "Something someone said") kid({ kind:"hole", ox:0, oy:0, srx:.42, sry:.42, w:-.95, haloS:0 });
+    if (D === "A sound"){ second.ry *= .6; second.minA = .3; kid({ kind:"twin", ox:0, oy:2.2, srx:.9, sry:.8, n: second.n, w:1.1, hot:.6, haloS:.8 }); }
+    if (D === "A smell") for (let j = 0; j < 4; j++){ const a = j / 4 * TAU + .4; kid({ kind:"cloud", ox: Math.cos(a) * 1.15, oy: Math.sin(a) * 1.3, srx:.36, sry:.5, w:.95, hot:.3, halo:1.2, haloS:.7 }); }
+    if (D === "A light or color"){ second.w += .15; kid({ kind:"flare", ox:0, oy:0, srx:2.1, sry:.13, w:.95, haloS:.5 }); kid({ kind:"flare", ox:0, oy:0, srx:.11, sry:2.3, w:.95, haloS:.5 }); }
+  } else {
+    [...new Set([Math.floor(n * .22), Math.floor(n * .5), Math.floor(n * .8)])].forEach(i => Object.assign(all[i], { kind:"ghost", hot:.55, w:1.12, halo:1.15, haloS:1.2 }));
+  }
+
+  /* sticky: every band drips */
+  if (m.touch === "Sticky") ring.forEach((b, i) => { if (n > 9 && i % 2) return; add({ kind:"drip", par:b, y:b.y, col:b.col, ox:(R() - .5) * .5, oy:1 + R() * .5, srx:.2, sry:1.4 + R() * 1.2, w:.98, halo:.8, haloS:.4, grav:true }); });
+
+  /* sound: hairlines between the bands */
+  const loud = LOUD[m.loud] || 1;
+  const pools = m.hear.filter(h => SOUND[h]).map(h => SOUND[h].ys(R).map(y => ({ h, y })));
+  const hairs = [];
+  while (hairs.length < 12 && pools.some(p => p.length)) pools.forEach(p => { if (p.length && hairs.length < 12) hairs.push(p.shift()); });
+  hairs.forEach(({ h, y: y0 }, j) => {
+    const st = SOUND[h], y = TOP + SPAN * clamp(y0, .02, .98);
+    const near = palAt(pal, (y - TOP) / SPAN);
+    add({ kind:"hair", y, x:(R() - .5) * st.jx, rx: st.rx, ryPx: st.px, col: mixHue(near, [.42, .42, .5], .35), w: Math.min(.95, st.w * (.78 + .22 * loud)), halo:.9, haloS:.16 * loud, wf:.85,
+      th: -Math.PI / 2 + ((y - TOP) / SPAN) * TAU + (R() - .5) * .3, fr: 1.34 + R() * .16, fs: .16 + R() * .1, fx: lerp(-1.3, 1.3, (y - TOP) / SPAN), fy: -.22 - R() * .25 });
+  });
+
+  /* where the bands go in the form */
+  const nb = ring.length, base = clamp(.84 * Math.PI / nb, .1, .3), rot0 = (R() - .5) * .5;
+  ring.forEach((b, i) => {
+    const u = closed ? i / nb : (nb > 1 ? i / (nb - 1) : .5);
+    const big = b.kind === "second" ? (m.intense === "No, it's quiet but it stuck" ? 1.1 : Math.min(1.45, .42 / base)) : b.kind === "ghost" ? 1.15 : 1;
+    if (straight){ b.fx = lerp(-1.2, 1.2, u); b.fy = (R() - .5) * .05; b.fs = clamp(2.1 / nb, .1, .34) * (.7 + .3 * b.s) * big; return; }
+    let th = closed ? -Math.PI / 2 + u * TAU + rot0 : lerp(-Math.PI / 2 + .55, 1.5 * Math.PI - .55, u) + rot0;
+    let r = 1;
+    if (drift) r = 1 + .09 * Math.sin(th * 3 + seed % 7);
+    if (scrib){ th += (R() - .5) * .25; r = 1 + (R() - .5) * .34; }
+    b.th = th; b.fr = r; b.fs = base * (.7 + .3 * b.s) * big;
+  });
+  if (spike && second) ring.forEach(b => { let d = b.th - second.th; d = Math.atan2(Math.sin(d), Math.cos(d)); b.fr *= 1 + .55 * Math.exp(-((d / .32) ** 2)); });
+  if (straight) all.filter(b => b.kind === "hair").forEach(b => { b.th = undefined; });
+  else all.filter(b => b.kind === "hair").forEach(b => { b.fx = undefined; });
+
+  /* threads: only in the form, they join the beads into one ring */
+  for (let i = 0; i < nb - (closed ? 0 : 1); i++) add({ kind:"thread", a: ring[i], b: ring[(i + 1) % nb], y: ring[i].y, col: mixHue(ring[i].col, ring[(i + 1) % nb].col, .5), wl:0, wf:.97, ws:0, haloS:.5 });
+
+  /* the spot: everything starts as one drop at the top of the lane */
+  all.forEach(b => { b.sx = (R() - .5) * .4; b.sy = .032 + (R() - .5) * .014; b.sr = .3 + .16 * R(); b.ordY = clamp((b.y - TOP) / SPAN); });
+  ring.forEach((b, i) => { b.ord = nb > 1 ? i / (nb - 1) : 0; });
+  all.forEach(b => { if (b.ord === undefined) b.ord = b.par ? b.par.ord : b.a ? b.a.ord : b.ordY; });
+
+  /* how much survives: as it happened, as it is now, as it will fade */
+  const sig = SIGMA[m.clarity] || .3, c = SY;
+  const now = y => .1 + .9 * Math.exp(-(((y - c) / sig) ** 2));
+  const later = y => Math.exp(-(((y - c) / (sig * .38)) ** 2));
+  all.forEach(b => {
+    const src = b.par || b.a || b;
+    const y = src.y;
+    if (src.kind === "second") b.fd = [1, 1, 1];
+    else if (src.kind === "ghost") b.fd = [1, Math.max(.85, now(y)), Math.max(.7, later(y))];
+    else b.fd = [1, now(y), later(y) * (b.kind === "hair" ? .5 : 1)];
+  });
+
+  /* the paper around it: the weather */
+  const wx = m.weather;
+  let halo = T.halo, edge = T.edge;
+  if (wx.includes("Humid")){ halo *= 1.2; edge *= 1.35; }
+  if (wx.includes("Clear")) halo *= .85;
+  if (m.strength === "Overwhelming") halo *= 1.12;
+  const hot = wx.includes("Hot"), cold = wx.includes("Cold") || wx.includes("Snowing");
+  const tint = hot && cold ? [.9, .7, .8, .2] : hot ? [1, .5, .18, .3] : cold ? [.4, .78, 1, .3] : [0, 0, 0, 0];
+  const u = { touch: T.id, levels: T.levels, edge, line: T.line, halo, haloA: T.haloA * (.85 + .15 * amp), tint,
+    wx: [wx.includes("Monsoon") ? 1 : wx.includes("Raining") ? .7 : 0, wx.includes("Snowing") ? 1 : 0, 0], seed: (seed % 997) / 97 };
+
+  const feelA = m.feeling === "Mixed" ? (m.mixed[0] || "Calm") : (m.feeling || "Calm");
+  const feelB = m.feeling === "Mixed" ? (m.mixed[1] || feelA) : feelA;
+  return { m, name: nameOf(m), pal, all, ring, second, unsure, SY, amp, size: SIZE[m.strength] || .9, u, skew: wx.includes("Windy") ? .55 : 0,
+    feelA, feelB, mixed: feelA !== feelB, closed, straight, loop, drift, spike, scrib, geo: [], seed };
+}
+
+/* ================= placing the bands: the spot, the lane, the form ================= */
+function lanePos(b, L, spec){
+  const rx = b.rx * L.U;
+  let ry = b.ryPx ? b.ryPx * Math.sqrt(L.U / 18) : Math.min(b.ry * L.L, rx * 2.3);
+  if (!b.ryPx) ry = Math.max(ry, rx * b.minA);
+  return { x: L.cx + (b.x + spec.skew * (b.y - .5)) * L.U, y: L.top + b.y * L.L, rx, ry, rot: b.rot };
+}
+function formPos(b, F){
+  if (b.fx !== undefined) return { x: F.cx + b.fx * F.R, y: F.cy + b.fy * F.R, rx: b.fs * F.R * 1.1, ry: b.ryPx ? b.ryPx * Math.sqrt(F.R / 90) : b.fs * F.R * .85, rot: 0 };
+  const c = Math.cos(b.th), s = Math.sin(b.th);
+  return { x: F.cx + c * b.fr * F.R, y: F.cy + s * b.fr * F.R, rx: b.fs * F.R * 1.12, ry: b.ryPx ? b.ryPx * Math.sqrt(F.R / 90) : b.fs * F.R * .9, rot: b.th + Math.PI / 2 };
+}
+const spotPos = (b, L) => ({ x: L.cx + b.sx * L.U, y: L.top + b.sy * L.L, rx: b.sr * L.U, ry: b.sr * L.U, rot: 0 });
+const posOf = (b, mode, spec, S) => mode === "spot" ? spotPos(b, S.lane) : mode === "lane" ? lanePos(b, S.lane, spec) : formPos(b, S.form);
+const unitOf = (mode, S) => mode === "form" ? S.form.R * .14 : S.lane.U;
+const wOf = (b, mode) => mode === "spot" ? b.ws : mode === "lane" ? b.wl : b.wf;
+const wrapPi = a => { a = ((a + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2; return a; };
+
+const MAXB = 48;
+const BUF = { P: new Float32Array(MAXB * 4), C: new Float32Array(MAXB * 4), E: new Float32Array(MAXB * 4), X: new Float32Array(MAXB * 4) };
+/* S: { from, to, k, fade (0 happened · 1 now · 2 later), appear, lane, form } */
+function emit(spec, S, τ){
+  const geo = spec.geo, mvA = MOVE[spec.feelA] || MOVE.Calm, mvB = MOVE[spec.feelB] || mvA;
+  const f = S.fade || 0, fi = f <= 1 ? 0 : 1, ft = f <= 1 ? f : f - 1;
+  let n = 0;
+  for (const b of spec.all){
+    let g, k = 0;
+    if (b.kind === "thread"){
+      const A = geo[b.a.i], B = geo[b.b.i], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+      k = Math.min(b.a.k, b.b.k) ** 2;
+      g = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, rx: Math.max(1, d * .5), ry: .32 * Math.min(A.rx, A.ry, B.rx, B.ry) + .5, rot: Math.atan2(dy, dx) };
+      g.reach = clamp(2.2 - d / (1.2 * (Math.max(A.rx, A.ry) + Math.max(B.rx, B.ry))));
+    } else if (b.par){
+      const p = geo[b.par.i]; k = b.par.k;
+      let ox = b.ox * p.rx, oy = b.oy * p.ry;
+      if (!b.grav){ const c = Math.cos(p.rot), s = Math.sin(p.rot); [ox, oy] = [ox * c - oy * s, ox * s + oy * c]; }
+      g = { x: p.x + ox, y: p.y + oy, rx: b.srx * p.rx, ry: b.sry * p.ry, rot: b.grav ? 0 : p.rot };
+    } else {
+      const A = posOf(b, S.from, spec, S);
+      if (S.to){
+        const D = S.to === "form" ? .42 : 0;
+        k = ease(clamp((S.k - b.ord * D) / (1 - D)));
+        const B = posOf(b, S.to, spec, S);
+        g = { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), rx: lerp(A.rx, B.rx, k), ry: lerp(A.ry, B.ry, k), rot: A.rot + wrapPi(B.rot - A.rot) * k };
+      } else g = A;
+      const mv = (spec.mixed && b.ordY > .5 ? mvB : mvA)(b.i, b.ordY, τ);
+      const unit = S.to ? lerp(unitOf(S.from, S), unitOf(S.to, S), k) : unitOf(S.from, S);
+      g.x += mv[0] * unit; g.y += mv[1] * unit; g.rx *= mv[2]; g.ry *= mv[2];
+    }
+    b.k = k; geo[b.i] = g;
+    const wm = S.to ? lerp(wOf(b, S.from), wOf(b, S.to), k) : wOf(b, S.from);
+    const w = b.w * wm * spec.amp * (S.appear ?? 1) * (g.reach ?? 1);
+    if (Math.abs(w) < .003 || n >= MAXB) continue;
+    const fade = lerp(b.fd[fi], b.fd[fi + 1], ft);
+    const sh = S.to === "form" ? lerp(b.n, 2, k) : S.from === "form" ? 2 : S.from === "spot" ? lerp(2, b.n, k) : b.n;
+    const j = n * 4;
+    BUF.P[j] = g.x; BUF.P[j + 1] = g.y; BUF.P[j + 2] = Math.max(.7, g.rx); BUF.P[j + 3] = Math.max(.7, g.ry);
+    BUF.C[j] = b.col[0]; BUF.C[j + 1] = b.col[1]; BUF.C[j + 2] = b.col[2]; BUF.C[j + 3] = w;
+    BUF.E[j] = g.rot; BUF.E[j + 1] = sh; BUF.E[j + 2] = fade; BUF.E[j + 3] = b.hot;
+    BUF.X[j] = b.halo; BUF.X[j + 1] = b.haloS; BUF.X[j + 2] = 0; BUF.X[j + 3] = 0;
+    n++;
+  }
+  return n;
+}
+/* the horizon: the lane, laid on its side and blurred */
+function horizon(spec, H, top){
+  const m = spec.m, out = [], rb = spec.ring, nb = rb.length;
+  const wob = spec.drift ? .028 : spec.scrib ? .04 : spec.loop ? .02 : spec.straight ? .006 : .02;
+  const freq = spec.drift ? 1.2 : spec.loop ? 2 : spec.scrib ? 3.3 : 1;
+  const yOf = y => (top + (1 - top) * ((y - TOP) / SPAN)) * H;
+  const last = spec.pal[spec.pal.length - 1];
+  out.push({ y: H * 1.02, hw: H * .3, col: mixHue(last, [1, 1, 1], .25), w: .55, wob: H * wob, freq });
+  rb.forEach(b => out.push({ y: yOf(b.y), hw: H * clamp(1.5 / nb, .045, .2), col: b.col, w: (b.kind === "second" ? 1.4 : 1) * Math.pow(b.fd[1], .6), wob: H * wob, freq }));
+  if (spec.second) out.push({ y: yOf(spec.second.y), hw: H * .011, col: mixHue(spec.second.col, [1, 1, 1], .45), w: 1.5, wob: H * wob, freq });
+  let n = 0;
+  out.slice(0, MAXB).forEach(s => { const j = n * 4; BUF.P[j] = s.y; BUF.P[j + 1] = s.hw; BUF.P[j + 2] = s.wob; BUF.P[j + 3] = s.freq; BUF.C[j] = s.col[0]; BUF.C[j + 1] = s.col[1]; BUF.C[j + 2] = s.col[2]; BUF.C[j + 3] = s.w; n++; });
+  return n;
+}
+
+/* ================= one WebGL context, shared by every drawing on the page ================= */
+const VS = `#version 300 es
+layout(location=0) in vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float;
+#define MAXB ${MAXB}
+uniform vec2 uRes; uniform float uDpr; uniform int uMode; uniform int uN;
+uniform vec4 uP[MAXB]; uniform vec4 uC[MAXB]; uniform vec4 uE[MAXB]; uniform vec4 uX[MAXB];
+uniform float uLevels, uHalo, uHaloA, uLine, uEdge, uAge, uTime, uSeed, uAlpha;
+uniform int uTouch; uniform vec4 uTint; uniform vec3 uWx; uniform vec2 uHz; uniform vec2 uClip;
+out vec4 o;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
+vec3 rgb2hsv(vec3 c){ vec4 K = vec4(0., -1. / 3., 2. / 3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
+vec3 hsv2rgb(vec3 c){ vec3 p = abs(fract(c.xxx + vec3(1., 2. / 3., 1. / 3.)) * 6. - 3.); return c.z * mix(vec3(1.), clamp(p - 1., 0., 1.), c.y); }
+vec3 aged(vec3 c){ float g = dot(c, vec3(.299, .587, .114)); return mix(c, mix(vec3(g), vec3(.94, .87, .68), .45), uAge); }
+vec4 over(vec4 t, vec4 b){ return t + b * (1. - t.a); }
+const vec3 IRI0 = vec3(.10, .78, .95);
+const vec3 IRI1 = vec3(.24, .27, .97);
+const vec3 IRI2 = vec3(.88, .24, .86);
+void main(){
+  vec2 res = uRes / uDpr;
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+  if (uMode == 1){
+    float G = 0.; vec3 cc = vec3(0.);
+    for (int i = 0; i < MAXB; i++){
+      if (i >= uN) break;
+      vec4 P = uP[i]; vec4 C = uC[i]; float fi = float(i);
+      float yy = p.y + sin(p.x / res.x * 6.2832 * P.w + fi * 1.7 + uSeed) * P.z + (vn(vec2(p.x * .006 + fi * 3.1, uTime * .07 + fi)) - .5) * P.z * 1.6;
+      float g = C.w * exp(-pow((yy - P.x) / P.y, 2.));
+      G += g; cc += g * C.rgb;
+    }
+    vec3 col = aged(cc / max(G, 1e-4));
+    vec3 hs = rgb2hsv(col); hs.y = min(1., hs.y * 1.1); col = hsv2rgb(hs);
+    float a = (1. - exp(-G * 1.8)) * smoothstep(uHz.x, uHz.x + uHz.y, p.y / res.y) * uAlpha;
+    a *= .95 + .05 * h21(floor(p * uDpr));
+    o = vec4(col * a, a);
+    return;
+  }
+  vec2 s = p;
+  if (uTouch == 2) s += (vec2(vn(p * .085 + uSeed), vn(p * .085 + uSeed + 7.3)) - .5) * 7. + (vec2(vn(p * .38), vn(p * .38 + 3.1)) - .5) * 2.4;
+  if (uTouch == 3) s = (floor(p / 4.) + .5) * 4.;
+  float F = 0., Fc = 0., H = 0., hot = 0.;
+  vec3 cF = vec3(0.), cH = vec3(0.);
+  for (int i = 0; i < MAXB; i++){
+    if (i >= uN) break;
+    vec4 P = uP[i]; vec4 C = uC[i]; vec4 E = uE[i]; vec4 X = uX[i];
+    vec2 d0 = s - P.xy;
+    float cs = cos(E.x), sn = sin(E.x);
+    vec2 dr = vec2(cs * d0.x + sn * d0.y, -sn * d0.x + cs * d0.y);
+    float hpx = uHalo * X.x * min(P.z, P.w) * .6 + 1.5;
+    vec2 dh = dr / (P.zw + hpx);
+    float r2h = dot(dh, dh);
+    if (r2h > 4.) continue;
+    vec2 d = dr / P.zw;
+    float r2 = dot(d, d);
+    if (E.y > 2.05){ vec2 a = abs(d) + 1e-6; r2 = pow(pow(a.x, E.y) + pow(a.y, E.y), 2. / E.y); }
+    float f = C.w * E.z * exp(-.868 * r2);
+    F += f;
+    float fp = max(f, 0.);
+    Fc += fp; cF += fp * C.rgb; hot += fp * E.w;
+    float h = max(C.w, 0.) * sqrt(max(E.z, 0.)) * X.y * exp(-3. * r2h);
+    H += h; cH += h * C.rgb;
+  }
+  vec3 bc = aged(cF / max(Fc, 1e-5));
+  vec3 hc = aged(cH / max(H, 1e-5));
+  hot /= max(Fc, 1e-5);
+  vec3 hh = rgb2hsv(hc); hh.y = min(1., hh.y * 1.2 + .06); hh.z = min(1., hh.z * 1.06 + .08);
+  vec3 haloC = mix(hsv2rgb(hh), uTint.rgb, uTint.a);
+  float ha = (1. - exp(-1.5 * H)) * uHaloA;
+  if (uClip.y > 0.) ha *= 1. - smoothstep(uClip.y * .55, uClip.y, abs(p.x - uClip.x));
+  vec4 col = vec4(haloC * ha, ha);
+  if (uWx.x > 0.){
+    float st = smoothstep(.7, .97, vn(vec2(p.x * .5 + uSeed * 10., p.y * .01 - uTime * .05))) * smoothstep(.01, .2, H) * uWx.x * .55;
+    col = over(vec4(haloC * .82 * st, st), col);
+  }
+  float v = (F - .42) / .58;
+  float L = uLevels;
+  float x = v * L;
+  float fw = max(fwidth(x), 1e-3);
+  if (x > -3. * fw * uEdge){
+    float a = smoothstep(-fw * uEdge, fw * uEdge, x);
+    float xc = clamp(x, 0., L);
+    float k = floor(xc);
+    float fr = xc - k;
+    float lvl = min(k + smoothstep(1. - fw * uEdge, 1., fr), L);
+    float t = lvl / L;
+    vec3 hs = rgb2hsv(bc);
+    float pale = 1. - smoothstep(.1, .38, hs.y);
+    vec3 fill = hsv2rgb(vec3(hs.x + (.5 - t) * .05, clamp(hs.y * mix(.5, 1.1, t), 0., 1.), clamp(mix(hs.z * .5 + .5, hs.z * .88, t), 0., 1.)));
+    fill = mix(fill, mix(vec3(.97, .97, .99), vec3(.82, .88, 1.), t), pale * .8);
+    float core = smoothstep(1.02, 1.14, v) * hot;
+    fill = mix(fill, mix(vec3(1., .9, .4), vec3(1., .995, .96), smoothstep(1.2, 1.38, v)), core);
+    float ba = a;
+    if (uTouch == 4) ba *= step(h21(floor(p * uDpr / 1.5) + uSeed), .2 + .78 * t + core);
+    vec4 body = vec4(fill * ba, ba);
+    float kb = floor(x + .5);
+    float dl = abs(x - kb);
+    float line = (1. - smoothstep(fw * .55, fw * 1.5, dl)) * step(kb, L) * step(0., kb) * uLine * (1. - core);
+    float rt = kb / max(L, 1.);
+    vec3 rimH = hsv2rgb(vec3(hs.x + .05 - .1 * rt, min(1., hs.y * 1.15 + .2), mix(.88, .46, rt)));
+    vec3 rimI = rt < .5 ? mix(IRI0, IRI1, rt * 2.) : mix(IRI1, IRI2, rt * 2. - 1.);
+    vec3 rim = mix(rimH, rimI, max(pale, .2));
+    body = over(vec4(rim * line, line), body);
+    col = over(body, col);
+  }
+  if (uWx.y > 0.){
+    float c = h21(floor(p / 2.6) + uSeed * 3.);
+    float sp = step(1. - .02 * uWx.y, c) * smoothstep(.04, .3, H + max(F, 0.));
+    col = over(vec4(vec3(sp), sp), col);
+  }
+  o = col * uAlpha;
+}`;
+function createGL(){
+  const cv = document.createElement("canvas"); cv.width = 4; cv.height = 4;
+  const gl = cv.getContext("webgl2", { alpha:true, premultipliedAlpha:true, antialias:false, preserveDrawingBuffer:true, depth:false, stencil:false });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  ["uRes", "uDpr", "uMode", "uN", "uP", "uC", "uE", "uX", "uLevels", "uHalo", "uHaloA", "uLine", "uEdge", "uAge", "uTime", "uSeed", "uAlpha", "uTouch", "uTint", "uWx", "uHz", "uClip"].forEach(k => { U[k] = gl.getUniformLocation(prog, k); });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  let H = 0;
+  const arrays = () => { gl.uniform4fv(U.uP, BUF.P); gl.uniform4fv(U.uC, BUF.C); gl.uniform4fv(U.uE, BUF.E); gl.uniform4fv(U.uX, BUF.X); };
+  return {
+    begin(w, h, dpr){
+      if (cv.width < w || cv.height < h){ cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
+      H = h; gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uDpr, dpr);
+    },
+    blobs(spec, n, o){
+      const u = spec.u;
+      gl.uniform1i(U.uMode, 0); gl.uniform1i(U.uN, n); arrays();
+      gl.uniform1f(U.uLevels, u.levels); gl.uniform1f(U.uHalo, u.halo * (o.haloScale || 1)); gl.uniform1f(U.uHaloA, u.haloA); gl.uniform1f(U.uLine, u.line); gl.uniform1f(U.uEdge, u.edge);
+      gl.uniform1i(U.uTouch, u.touch); gl.uniform4fv(U.uTint, u.tint); gl.uniform3fv(U.uWx, u.wx); gl.uniform1f(U.uSeed, u.seed);
+      gl.uniform1f(U.uAge, o.age || 0); gl.uniform1f(U.uTime, o.time || 0); gl.uniform1f(U.uAlpha, o.alpha ?? 1);
+      gl.uniform2f(U.uClip, o.clip ? o.clip[0] : 0, o.clip ? o.clip[1] : 0);
+      if (o.scissor){ gl.enable(gl.SCISSOR_TEST); gl.scissor(o.scissor[0], o.scissor[1], o.scissor[2], o.scissor[3]); } else gl.disable(gl.SCISSOR_TEST);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    },
+    horizon(spec, n, o){
+      gl.disable(gl.SCISSOR_TEST);
+      gl.uniform1i(U.uMode, 1); gl.uniform1i(U.uN, n); arrays();
+      gl.uniform1f(U.uSeed, spec.u.seed); gl.uniform1f(U.uAge, o.age || 0); gl.uniform1f(U.uTime, o.time || 0); gl.uniform1f(U.uAlpha, o.alpha ?? 1);
+      gl.uniform2f(U.uHz, o.top, o.soft);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    },
+    blit(ctx, w, h){ ctx.clearRect(0, 0, w, h); ctx.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h); }
+  };
+}
+let GLR = null;
+try { GLR = createGL(); } catch (e) { console.error(e); GLR = null; }
+
+/* ================= a surface: a 2D canvas the shared context paints into ================= */
+function surface(el, cap = 1.5){
+  const canvas = el.querySelector("canvas"), sf = { el, canvas, ctx: canvas.getContext("2d"), W: 1, H: 1, dpr: 1, visible: true };
+  sf.resize = () => { const r = el.getBoundingClientRect(); sf.W = Math.max(1, r.width); sf.H = Math.max(1, r.height); sf.dpr = Math.min(devicePixelRatio || 1, cap); canvas.width = Math.round(sf.W * sf.dpr); canvas.height = Math.round(sf.H * sf.dpr); sf.dirty = true; };
+  new ResizeObserver(sf.resize).observe(el);
+  new IntersectionObserver(es => { sf.visible = es[0].isIntersecting; }).observe(el);
+  sf.resize();
+  return sf;
+}
+
+/* ================= words ================= */
+const FLOW_TXT = { Frozen:"Time stood still, so it barely ran: three wide bands", Slow:"Time moved slowly: six soft bands", Steady:"Time moved steadily: nine even bands", Rushing:"Time rushed, so it ran far: sixteen thin bands", Chaotic:"Time was chaotic: twelve uneven bands" };
+const LINE_TXT = { "A loop":"it moved in a loop, so its colours come back round", "A slow drift":"it drifted, so the bands sway down the lane", "A spike":"it spiked, so the bands crowd toward one point", "A scribble":"it scribbled, so the bands scatter", "A straight line":"it moved in a straight line, so the bands stand in a column" };
+const FORM_TXT = { "A loop":"A loop closes into a ring.", "A slow drift":"A slow drift leaves the ring open and wavering.", "A spike":"A spike throws one part of the ring outward.", "A scribble":"A scribble crumples the ring.", "A straight line":"A straight line lays it flat, as a horizon." };
+const FORM_NOTE = { "A loop":"a loop → a ring", "A slow drift":"a drift → an open ring", "A spike":"a spike → it juts out", "A scribble":"a scribble → it crumples", "A straight line":"a straight line → it lies flat" };
+const DETAIL_TXT = { "An object":"an object, so it is squared", "A gesture":"a gesture, so it is a tilted petal", "Something someone said":"something someone said, so it has a hole", "A sound":"a sound, so it is doubled", "A smell":"a smell, so it is a cloud", "A light or color":"a light, so it flares" };
+const WHEN_TXT = { "Right at the start":"right at the start", "In the middle":"in the middle", "At the very end":"at the very end" };
+const INT_TXT = { "Yes, it's the peak":"it is the peak, so it bleeds past the lane", "No, it's quiet but it stuck":"it is quiet but it stuck, so it stays small and dense", "It's the moment everything changed":"everything changed there, so the lane breaks and shifts" };
+const INT_NOTE = { "Yes, it's the peak":"the peak, it bleeds", "No, it's quiet but it stuck":"quiet, but it stuck", "It's the moment everything changed":"everything changed here" };
+const CHANGE_TXT = { "Built up":"The bands grow toward it.", "Faded out":"After it, the bands shrink away.", "Turned into something else":"After it, the colour turns.", "Stayed the same":"" };
+const TOUCH_TXT = { Smooth:"smooth: clean bands, fine rims", Soft:"soft: the edges blur", Rough:"rough: torn edges", Sharp:"sharp: hard pixels", Grainy:"grainy: dots", Sticky:"sticky: it drips", Wet:"wet: it bleeds" };
+const CLAR_TXT = { "Sharp, like it just happened":"sharp: nothing has faded yet", "Clear":"clear: only the far ends thin", "Patchy":"patchy: parts are missing", "Hazy":"hazy: only near the second is left", "Mostly gone":"mostly gone: only the second" };
+const WX_TXT = { Hot:"a warm bleed", Cold:"a cold bleed", Raining:"rain streaks", Monsoon:"heavy streaks", Snowing:"snow flecks", Windy:"the lane leans", Humid:"a wider haze", Clear:"a crisp edge" };
+const SOUND_TXT = { "Voices or laughter":"voices", "Music":"music", "Traffic or city noise":"traffic", "Wind or nature":"wind", "Rain or water":"water", "A machine or hum":"a hum" };
+const feelText = spec => spec.mixed ? `${lower(spec.feelA)} then ${lower(spec.feelB)}` : lower(spec.feelA);
+const movesText = spec => spec.mixed ? `${moodOf(spec.feelA).moves}, then ${moodOf(spec.feelB).moves}` : moodOf(spec.feelA).moves;
+const colorsTxt = m => m.colors.length ? m.colors.join(" + ") : "Grey";
+function fontCss(spec){ const f = moodOf(spec.feelA); return `font-family:${f.font}; font-style:${f.style}; font-weight:${f.weight}`; }
+function stepsText(spec){
+  const m = spec.m;
+  return [
+    `${cap1(andList(m.colors))}, the colours they saw, dotted onto wet paper.`,
+    `${FLOW_TXT[m.flow] || "Time moved"}; ${LINE_TXT[m.line] || "the bands settle"}.`,
+    spec.unsure ? `They can't place the second, so three faint ghosts stand in for it. Everything else fades by how clear it is today: ${lower(m.clarity) || "unknown"}.`
+      : `The second they kept is ${DETAIL_TXT[m.detail] || "a moment"}, ${WHEN_TXT[m.when]}. ${cap1(INT_TXT[m.intense] || "it holds")}. Everything else fades by how clear it is today: ${lower(m.clarity) || "unknown"}.`,
+    `${FORM_TXT[m.line] || "It closes into a ring."} ${cap1(lower(m.strength) || "clear")}, and the stronger the feeling, the bigger it is. It ${movesText(spec)}.`,
+    `Laid on its side and blurred, the lane leaves a horizon of ${andList(m.colors)}.`
+  ];
+}
+function describe(spec){
+  const m = spec.m, s = [];
+  s.push(`${cap1(andList(m.colors))}. ${FLOW_TXT[m.flow] || "Time moved"}, and ${LINE_TXT[m.line] || "the bands settle"}.`);
+  s.push(spec.unsure ? "They can't place the second, so three faint ghosts stand in for it." : `The second they kept is ${DETAIL_TXT[m.detail] || "a moment"}, ${WHEN_TXT[m.when]}; ${INT_TXT[m.intense] || "it holds"}.`);
+  if (CHANGE_TXT[m.change]) s.push(CHANGE_TXT[m.change]);
+  s.push(`It feels ${TOUCH_TXT[m.touch] || "smooth"}. It ${movesText(spec)}.`);
+  if (CLAR_TXT[m.clarity]) s.push(cap1(CLAR_TXT[m.clarity]) + ".");
+  return s.join(" ");
+}
+function rowsFor(spec){
+  const m = spec.m, nb = spec.ring.length;
+  const wx = m.weather.filter(w => WX_TXT[w]).map(w => WX_TXT[w]);
+  const hear = m.hear.filter(h => SOUND[h]);
+  return [
+    [0, "Colours", colorsTxt(m), "the pigments; they shade into each other down the lane"],
+    [1, "How time moved", m.flow, `${WORDS[nb]} bands`],
+    [1, "The line", m.line, `${LINE_TXT[m.line] || ""}; later, ${lower(FORM_TXT[m.line] || "").replace(/\.$/, "")}`],
+    [2, "When", m.when, spec.unsure ? "no single second: three ghosts" : `where the second sits: ${WHEN_TXT[m.when]}`],
+    [2, "The detail", m.detail, spec.unsure ? "held still, with no second to shape" : DETAIL_TXT[m.detail] || ""],
+    [2, "The most intense part?", m.intense, spec.unsure ? "held still" : INT_TXT[m.intense] || ""],
+    [2, "Did it change?", m.change, lower(CHANGE_TXT[m.change]) || "every band the same size"],
+    [2, "How clear today", m.clarity, "how much survives away from the second"],
+    [2, "Touch", m.touch, TOUCH_TXT[m.touch] || ""],
+    [2, "Weather", m.weather.join(", "), wx.length ? wx.join(", ") : "nothing: the paper stays plain"],
+    [2, "Sound", `${m.hear.join(", ")} · ${m.loud}`, hear.length ? `hairlines for ${andList(hear.map(h => SOUND_TXT[h]))}; ${lower(m.loud)}` : "silence: no hairlines"],
+    [3, "Feeling", m.feeling === "Mixed" ? `Mixed: ${m.mixed.join(" + ")}` : m.feeling, `it ${movesText(spec)}; the typeface of its name`],
+    [3, "How strong", m.strength, "how much pigment, and how big the form is"],
+    [4, "Three words", m.words.join(", "), "held still; printed on its form"]
+  ];
+}
+
+/* ================= pencil notes, beside the bands ================= */
+function notesFor(spec){
+  const m = spec.m, rb = spec.ring, nb = rb.length, out = [];
+  const near = y => rb.reduce((a, b) => Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a, rb[0]);
+  const edge = (side, b) => (g, L) => { const q = g[b.i]; return side === "r" ? [q.x + q.rx + 30, q.y] : [q.x - q.rx - 30, q.y]; };
+  const SY = spec.SY;
+  out.push({ text: m.colors.map(lower).join(" + ") + " ↓", side:"r", show:[0, .5], at:(g, L) => [L.lane.cx + L.lane.U * 1.3 + 22, L.lane.top + L.lane.L * .035] });
+  const left = [[.24, `${lower(m.flow)}: ${WORDS[nb]} bands`], [.5, LINE_TXT[m.line] ? `${lower(m.line)}` : ""], [.78, TOUCH_TXT[m.touch] || ""]];
+  const used = new Set();
+  left.forEach(([y, text], i) => { if (!text) return; let b = near(TOP + SPAN * y); if (used.has(b)) return; used.add(b); out.push({ text, side:"l", show:[i ? .34 : .22, .58], at: edge("l", b) }); });
+  if (spec.second) out.push({ text: `${lower(DETAIL_WORD[m.detail] || "the second")}, ${WHEN_TXT[m.when]}<br>${INT_NOTE[m.intense] || ""}`, side:"r", show:[.4, .6], at: edge("r", spec.second), hi:true });
+  else { const gh = spec.all.find(b => b.kind === "ghost"); if (gh) out.push({ text: "they can't place it:<br>ghosts", side:"r", show:[.4, .6], at: edge("r", gh) }); }
+  const right = [.3, .62, .92].filter(y => Math.abs(TOP + SPAN * y - SY) > .14).sort((a, b) => Math.abs(TOP + SPAN * b - SY) - Math.abs(TOP + SPAN * a - SY));
+  const wx = m.weather.filter(w => WX_TXT[w]).map(w => WX_TXT[w]);
+  const hear = m.hear.filter(h => SOUND[h]);
+  const extra = [CLAR_TXT[m.clarity] || "", `it ${movesText(spec).split(",")[0]}`, hear.length ? `hairlines: ${hear.map(h => SOUND_TXT[h]).join(", ")}` : wx[0] || ""];
+  right.forEach((y, i) => { const text = extra[i]; if (!text) return; const b = near(TOP + SPAN * y); if (used.has(b) || b === spec.second) return; used.add(b); out.push({ text, side:"r", show:[.44 + i * .02, .6], at: edge("r", b) }); });
+  /* the form */
+  out.push({ text: FORM_NOTE[m.line] || "it closes", side:"r", show:[.72, 1.01], at:(g, L) => spec.straight ? [L.form.cx + L.form.R * .9, L.form.cy - L.form.R * .45] : [L.form.cx + L.form.R * .92 + 20, L.form.cy - L.form.R * 1.02] });
+  out.push({ text: `${lower(m.strength)}: this big`, side:"l", show:[.78, 1.01], at:(g, L) => spec.straight ? [L.form.cx - L.form.R * .9, L.form.cy + L.form.R * .45] : [L.form.cx - L.form.R * 1.02 - 20, L.form.cy + L.form.R * .95] });
+  if (spec.second) out.push({ text: "the second stays whole", side: "r", show:[.84, 1.01], at:(g) => { const q = g[spec.second.i]; return [q.x + q.rx + 30, q.y]; } });
+  out.push({ text: `what's left: a horizon of ${m.colors.map(lower).join(" + ")}`, side:"n", show:[.93, 1.01], at:(g, L) => [L.W * .045, L.H * .83] });
+  return out;
+}
+
+/* ================= a stage: one memory, from spot to lane to form to horizon ================= */
+const STEPS = [["1", "The sample", 0, .12], ["2", "The run", .12, .42], ["3", "The reading", .42, .56], ["4", "The form", .56, .9], ["5", "The horizon", .9, 1]];
+const stepAt = t => STEPS.findIndex(s => t < s[3]) < 0 ? 4 : STEPS.findIndex(s => t < s[3]);
+function stageState(t){
+  if (t < .12) return { from:"spot", fade:0, bg:0 };
+  if (t < .42) return { from:"spot", to:"lane", k: (t - .12) / .3, fade:0, bg:0 };
+  if (t < .56) return { from:"lane", fade: sstep(.44, .54, t), bg:0 };
+  if (t < .9)  return { from:"lane", to:"form", k: (t - .56) / .34, fade:1, bg:0 };
+  return { from:"form", fade:1, bg: sstep(.9, 1, t) };
+}
+function makeStage(el){
+  const st = surface(el, 1.5);
+  st.t = 0; st.spec = null; st.notes = [];
+  const box = el.querySelector(".notes");
+  st.set = spec => {
+    st.spec = spec; spec.geo = [];
+    st.notes = notesFor(spec).map(n => { const d = document.createElement("span"); d.className = "note " + n.side + (n.hi ? " hi" : ""); d.innerHTML = n.text; return Object.assign(n, { el: d }); });
+    box.replaceChildren(...st.notes.map(n => n.el));
+  };
+  st.lay = () => {
+    const W = st.W, H = st.H, L = H * .78, top = H * .1;
+    const U = clamp(Math.min(W * .062, L * .082), 14, 62);
+    return { W, H, lane: { cx: W / 2, top, L, U }, form: { cx: W / 2, cy: H * .48, R: Math.min(W * .27, H * .25) * st.spec.size } };
+  };
+  st.draw = τ => {
+    const spec = st.spec; if (!spec || !GLR) return;
+    const t = st.t, S = stageState(t), lay = st.lay();
+    S.lane = lay.lane; S.form = lay.form;
+    const cw = st.canvas.width, ch = st.canvas.height;
+    GLR.begin(cw, ch, st.dpr);
+    if (S.bg > 0){ const n = horizon(spec, st.H, .4); GLR.horizon(spec, n, { top: .34, soft: .2, alpha: S.bg * .85, age: .05, time: τ }); }
+    const n = emit(spec, S, τ);
+    GLR.blobs(spec, n, { age: S.fade * .05, time: τ });
+    GLR.blit(st.ctx, cw, ch);
+    st.notes.forEach(nt => {
+      const on = t >= nt.show[0] && t < nt.show[1];
+      nt.el.classList.toggle("on", on);
+      if (!on && !nt.el.classList.contains("on")) return;
+      const [x, y] = nt.at(spec.geo, lay);
+      nt.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${nt.side === "l" ? "-100%" : "0"}, -50%)`;
+    });
+  };
+  return st;
+}
+
+/* ================= the page ================= */
+const BASE = /draft(%20|\s)8/i.test(location.pathname) ? "" : "draft 8/";
+const loadScript = src => new Promise(done => { const el = document.createElement("script"); el.src = src; el.onload = () => done(true); el.onerror = () => done(false); document.head.appendChild(el); });
+function essential(row, i){
+  const m = { id: String(row.id), no: two(i + 1), title: row.title || "", received: row.received || "" };
+  ["line", "flow", "feeling", "strength", "change", "when", "detail", "intense", "loud", "touch", "clarity"].forEach(k => { m[k] = row[k] || ""; });
+  ["colors", "words", "weather", "hear", "mixed"].forEach(k => { m[k] = Array.isArray(row[k]) ? row[k] : String(row[k] || "").split(/\s*;\s*/).filter(Boolean); });
+  if (m.feeling !== "Mixed") m.mixed = [];
+  return m;
+}
+let specs = [];
+const AGE = ph => ph <= 1 ? .06 * ph : .06 + .26 * (ph - 1);
+const mobile = matchMedia("(max-width: 900px)");
+
+/* --- the plate --- */
+const plate = { sheets: [], hover: -1, alpha: [], phaseTarget: 1, phaseNow: 1 };
+const DEFAULT_READING = `<div><h2>Every memory, run as a sample</h2><span class="sub">One lane each · hover a lane, click to watch it take shape</span></div><p>Each lane is one person's memory, separated into bands by their answers. On the left, the memory as it happened. In the middle, as clearly as they hold it today. On the right, as it will fade, until only the second they kept is left.</p>`;
+function setReading(j){
+  const el = $("#reading");
+  if (j < 0){ el.innerHTML = DEFAULT_READING; return; }
+  const spec = specs[j], m = spec.m;
+  el.innerHTML = `<div><h2 style="${fontCss(spec)}">${esc(spec.name.name)}</h2><span class="sub">No. ${m.no} · ${esc(colorsTxt(m))} · ${esc(m.flow)}, ${esc(lower(m.line))}</span></div><p>${esc(describe(spec))}</p>`;
+}
+function hoverLane(j){
+  plate.hover = j;
+  plate.sheets.forEach(sh => {
+    $$(".lane", sh.el).forEach((b, i) => b.classList.toggle("on", i === j));
+    const pin = $(".pin", sh.el);
+    if (j < 0){ pin.classList.remove("on"); return; }
+    const N = specs.length, left = (j + .5) / N;
+    pin.textContent = `${specs[j].m.colors.map(lower).join(" + ")} ↓`;
+    pin.style.left = left < .5 ? `${(left * 100).toFixed(2)}%` : "auto";
+    pin.style.right = left < .5 ? "auto" : `${((1 - left) * 100).toFixed(2)}%`;
+    pin.style.transform = left < .5 ? "translateX(-14px)" : "translateX(14px)";
+    pin.classList.add("on");
+  });
+  setReading(j);
+}
+function buildPlate(){
+  const N = specs.length;
+  plate.alpha = specs.map(() => 1);
+  $$(".sheet").forEach(el => {
+    const sh = surface(el, 1.25); sh.phase = +el.dataset.phase;
+    $(".lanes", el).innerHTML = specs.map((s, j) => `<button class="lane" type="button" style="left:${(j / N * 100).toFixed(3)}%; width:${(100 / N).toFixed(3)}%" data-j="${j}" aria-label="${esc(s.name.name)}, ${["as it happened", "as it is now", "as it will fade"][sh.phase]}. Open it."><span class="no">${s.m.no}</span></button>`).join("");
+    $$(".lane", el).forEach(b => {
+      const j = +b.dataset.j;
+      b.addEventListener("mouseenter", () => hoverLane(j));
+      b.addEventListener("focus", () => hoverLane(j));
+      b.addEventListener("click", () => openView(j));
+    });
+    el.addEventListener("mouseleave", () => hoverLane(-1));
+    plate.sheets.push(sh);
+  });
+  $$(".phase .chip").forEach(b => b.addEventListener("click", () => {
+    plate.phaseTarget = +b.dataset.ph;
+    $$(".phase .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  }));
+  setReading(-1);
+}
+function drawSheet(sh, τ){
+  const N = specs.length; if (!N || sh.W < 2) return;
+  const cw = sh.canvas.width, ch = sh.canvas.height, dpr = sh.dpr;
+  const phase = mobile.matches ? plate.phaseNow : sh.phase;
+  const pitch = sh.W / N, top = sh.H * .075, L = sh.H * .86;
+  GLR.begin(cw, ch, dpr);
+  for (let j = 0; j < N; j++){
+    const spec = specs[j], lane = { cx: (j + .5) * pitch, top, L, U: pitch * .5 };
+    const n = emit(spec, { from:"lane", fade: phase, lane }, τ);
+    const hw = pitch * 1.75, x0 = Math.max(0, Math.floor((lane.cx - hw) * dpr)), x1 = Math.min(cw, Math.ceil((lane.cx + hw) * dpr));
+    GLR.blobs(spec, n, { age: AGE(phase), time: τ, alpha: plate.alpha[j], haloScale: .8, clip: [lane.cx, hw], scissor: [x0, 0, x1 - x0, ch] });
+  }
+  GLR.blit(sh.ctx, cw, ch);
+}
+
+/* --- how a memory takes shape (scroll) --- */
+const forming = { el: null, stage: null, j: 0, t: 0 };
+function setForming(j){
+  forming.j = j; const spec = specs[j], m = spec.m;
+  forming.stage.set(spec);
+  $("#fName").textContent = spec.name.name; $("#fName").style.cssText = fontCss(spec);
+  $("#fSub").textContent = `No. ${m.no} · ${spec.name.made ? "named from its answers" : "their title"}`;
+  const tx = stepsText(spec);
+  $("#fSteps").innerHTML = STEPS.map((s, i) => `<li data-s="${i}"><b>${s[0]} · ${s[1]}</b><span>${esc(tx[i])}</span></li>`).join("");
+  $$("#fPick .chip").forEach((c, i) => c.setAttribute("aria-pressed", String(i === j)));
+  $("#fCap").textContent = `No. ${m.no}`;
+}
+function buildForming(){
+  forming.el = $("#forming");
+  forming.stage = makeStage($("#fStage"));
+  $("#fPick").innerHTML = specs.map((s, j) => `<button class="chip" type="button" aria-pressed="false" data-j="${j}">${esc(s.name.name)}</button>`).join("");
+  $$("#fPick .chip").forEach(c => c.addEventListener("click", () => setForming(+c.dataset.j)));
+  $("#fOpen").addEventListener("click", () => openView(forming.j));
+  const pick = specs.findIndex(s => s.m.title && !s.unsure && s.m.line === "A loop" && s.m.touch !== "Soft");
+  setForming(pick < 0 ? 0 : pick);
+}
+function formingProgress(){
+  const r = forming.el.getBoundingClientRect(), span = r.height - innerHeight;
+  return clamp(-r.top / Math.max(1, span));
+}
+
+/* --- the forms (posters) --- */
+const posters = [];
+function buildPosters(){
+  $("#posters").innerHTML = specs.map((s, j) => {
+    const m = s.m, d = m.received ? new Date(m.received) : null;
+    const date = d && !isNaN(d) ? `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}` : "";
+    return `<figure class="poster paper" tabindex="0" role="button" data-j="${j}" aria-label="${esc(s.name.name)}. Open it to watch it form.">
+      <canvas class="gl"></canvas>
+      <div class="p-head"><h3 style="${fontCss(s)}">${esc(s.name.name)}</h3>
+        <div class="p-meta"><span>Specimen ${m.no}<br>${esc(date)}</span><span>${esc(colorsTxt(m))}<br>${esc(m.flow)}, ${esc(lower(m.line))}</span><span>${esc(m.feeling === "Mixed" ? m.mixed.join(" + ") : m.feeling)}<br>${esc(m.strength)}</span></div>
+        <div class="p-words">${(m.words.length ? m.words : ["·"]).map(w => `<span>${esc(w)}</span>`).join("")}</div></div>
+      <span class="p-no">The Shape of Memory · ${m.no}</span></figure>`;
+  }).join("") + `<aside class="p-note"><p>Each form is one person's memory: the lane they ran, closed into a shape. <i>The horizon is the same lane, laid on its side and blurred.</i></p><small>Titles appear only where people allowed it. What they wrote stays with them.</small></aside>`;
+  $$(".poster").forEach(el => {
+    const p = surface(el, 1.25); p.j = +el.dataset.j; posters.push(p);
+    el.addEventListener("click", () => openView(p.j));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openView(p.j); } });
+  });
+}
+function drawPoster(p, τ){
+  const spec = specs[p.j], cw = p.canvas.width, ch = p.canvas.height;
+  if (p.W < 2) return;
+  const form = { cx: p.W / 2, cy: p.H * .6, R: Math.min(p.W * .3, p.H * .22) * spec.size };
+  GLR.begin(cw, ch, p.dpr);
+  const nh = horizon(spec, p.H, .3);
+  GLR.horizon(spec, nh, { top: .27, soft: .16, alpha: .92, age: .05, time: τ });
+  const n = emit(spec, { from:"form", fade: 1, form, lane: form }, τ);
+  GLR.blobs(spec, n, { age: .05, time: τ });
+  GLR.blit(p.ctx, cw, ch);
+}
+
+/* --- one memory, opened --- */
+const view = { j: -1, stage: null, play: true, last: null };
+function buildView(){
+  view.stage = makeStage($("#vStage"));
+  $("#vSteps").innerHTML = STEPS.map((s, i) => `<button type="button" data-s="${i}">${s[0]} ${s[1]}</button>`).join("");
+  $$("#vSteps button").forEach(b => b.addEventListener("click", () => { const s = STEPS[+b.dataset.s]; view.stage.t = Math.min(.999, s[2] + (s[3] - s[2]) * .75); view.play = false; syncView(); }));
+  $("#vScrub").addEventListener("input", e => { view.stage.t = Math.min(.999, e.target.value / 1000); view.play = false; syncView(); });
+  $("#vPlay").addEventListener("click", () => { view.play = !view.play; if (view.play && view.stage.t >= .999) view.stage.t = 0; syncView(); });
+  $("#vAgain").addEventListener("click", () => { view.stage.t = 0; view.play = true; syncView(); });
+  $("#vClose").addEventListener("click", closeView);
+  $("#vPrev").addEventListener("click", () => openView((view.j - 1 + specs.length) % specs.length));
+  $("#vNext").addEventListener("click", () => openView((view.j + 1) % specs.length));
+  addEventListener("keydown", e => {
+    if (view.j < 0) return;
+    if (e.key === "Escape") closeView();
+    if (e.key === "ArrowRight") openView((view.j + 1) % specs.length);
+    if (e.key === "ArrowLeft") openView((view.j - 1 + specs.length) % specs.length);
+  });
+}
+function syncView(){
+  const t = view.stage.t, si = stepAt(t);
+  $("#vScrub").value = Math.round(t * 1000);
+  $("#vPlay").textContent = view.play ? "Pause" : t >= .999 ? "Play again" : "Play";
+  $$("#vSteps button").forEach((b, i) => b.classList.toggle("on", i === si));
+  $$("#vRows > div").forEach(r => r.classList.toggle("on", +r.dataset.s <= si));
+}
+function openView(j){
+  const el = $("#view"), first = view.j < 0;
+  if (first) view.last = document.activeElement;
+  view.j = j;
+  const spec = specs[j], m = spec.m;
+  view.stage.set(spec);
+  view.stage.t = reduceMotion ? .999 : 0; view.play = !reduceMotion;
+  $("#vNo").textContent = `Specimen ${m.no} of ${two(specs.length)}`;
+  $("#vName").textContent = spec.name.name; $("#vName").style.cssText = fontCss(spec);
+  $("#vMade").textContent = spec.name.made ? "Named only from their answers. They kept their title private." : "Their title, shared with permission.";
+  $("#vSw").innerHTML = m.colors.map(c => `<i style="background:${PIG[c] || "#999"}" title="${esc(c)}"></i>`).join("");
+  $("#vDesc").textContent = describe(spec);
+  $("#vRows").innerHTML = rowsFor(spec).map(([s, q, a, d]) => `<div data-s="${s}"><dt>${esc(q)}</dt><dd>${esc(a || "—")}</dd><dd>${esc(d)}</dd></div>`).join("");
+  $("#vCap").textContent = `No. ${m.no}`;
+  if (first){ el.hidden = false; document.body.style.overflow = "hidden"; requestAnimationFrame(() => el.classList.add("in")); view.stage.resize(); $("#vClose").focus({ preventScroll: true }); }
+  syncView();
+}
+function closeView(){
+  const el = $("#view"); el.classList.remove("in"); document.body.style.overflow = "";
+  setTimeout(() => { if (!el.classList.contains("in")) el.hidden = true; }, reduceMotion ? 0 : 260);
+  view.j = -1;
+  if (view.last && view.last.focus) view.last.focus({ preventScroll: true });
+}
+
+/* --- the loop --- */
+let tick = 0, lastNow = 0;
+function frame(now){
+  const dt = Math.min(.05, (now - lastNow) / 1000 || 0); lastNow = now;
+  const τ = reduceMotion ? 4 : now / 1000;
+  tick++;
+  if (view.j >= 0){
+    if (view.play){ view.stage.t = Math.min(.999, view.stage.t + dt / 8); if (view.stage.t >= .999) view.play = false; syncView(); }
+    view.stage.draw(τ);
+  } else {
+    plate.phaseNow += (plate.phaseTarget - plate.phaseNow) * Math.min(1, dt * 4);
+    plate.alpha = plate.alpha.map((a, j) => a + ((plate.hover < 0 || plate.hover === j ? 1 : .22) - a) * Math.min(1, dt * 9));
+    if (tick % 2 === 0) plate.sheets.forEach(sh => { if (sh.visible) drawSheet(sh, τ); });
+    if (forming.stage.visible){
+      const p = formingProgress();
+      forming.stage.t += (p - forming.stage.t) * Math.min(1, dt * 7);
+      $("#fProg").style.width = (forming.stage.t * 100).toFixed(2) + "%";
+      const si = stepAt(forming.stage.t);
+      $$("#fSteps li").forEach((li, i) => li.classList.toggle("on", i === si));
+      forming.stage.draw(τ);
+    }
+    posters.forEach((p, i) => { if (p.visible && (tick + i) % 3 === 0) drawPoster(p, τ); });
+  }
+  requestAnimationFrame(frame);
+}
+
+(async () => {
+  await loadScript(BASE + "data/cms.js?v=" + Date.now());
+  const cms = window.SOM_CMS || { memories: [] };
+  specs = cms.memories.map(essential).map(build);
+  if (cms.synced){ const d = new Date(cms.synced + "T12:00:00"); $("#source").textContent = `Synced from the responses sheet, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`; }
+  if (!specs.length){ $("#sheets").innerHTML = `<p class="nogl" style="position:static">No responses yet. Run cms/sync.py on the Excel export.</p>`; return; }
+  if (!GLR){ $$(".sheet").forEach(s => s.insertAdjacentHTML("beforeend", `<p class="nogl">This draft needs WebGL 2 to print its lanes.</p>`)); return; }
+  buildPlate(); buildForming(); buildPosters(); buildView();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
