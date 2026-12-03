@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Shape of Memory · Draft 8</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="../draft-7/data/cms.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<main>
+<header class="mast"><span>KEYAA KAPADIA</span><span>THESIS / PROTOTYPE 08</span></header>
+<section class="intro">
+  <h1>The Shape <i>of Memory</i></h1>
+  <p>Recollections recorded as color, sound, touch and air. Open any print to watch its form take shape.</p>
+</section>
+<section aria-labelledby="archive-title">
+  <div class="shelf"><h2 id="archive-title">Memory archive</h2><span id="count"></span></div>
+  <div id="gallery" class="gallery"></div>
+</section>
+</main>
+<dialog id="study" aria-labelledby="memory-title">
+  <div class="study-top"><span id="accession"></span><form method="dialog"><button autofocus>Close <span aria-hidden="true">×</span></button></form></div>
+  <div class="study-body">
+    <div class="large-print"><canvas id="plate" width="420" height="420" role="img" aria-label="Generative memory print"></canvas></div>
+    <section class="reading">
+      <h2 id="memory-title"></h2>
+      <p id="description"></p>
+      <div class="layers" aria-label="Sensory layers" role="group" id="layers"></div>
+      <p id="reading-note" aria-live="polite"></p>
+      <div class="timeline">
+        <label for="progress">Formation</label><output id="percent" for="progress"></output>
+        <input id="progress" type="range" min="0" max="100" value="0">
+        <button id="play" type="button">Replay</button>
+      </div>
+      <div class="adjacent"><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button></div>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

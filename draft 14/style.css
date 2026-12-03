@@ -1,0 +1,57 @@
+* {box-sizing:border-box}
+:root {
+  color-scheme:light; --ink:#262a25; --muted:#525b52; --line:#39403650; --chip:#f4f2eacc; --paper:#f6f4ec;
+  background:#e9e7df; color:var(--ink); font-family:"Helvetica Neue",Arial,sans-serif;
+}
+:root.dark {--ink:#f1eee3; --muted:#c3c5b8; --line:#f1eee345; --chip:#1a1c19a8; --paper:#171916}
+html {scrollbar-width:none}
+html::-webkit-scrollbar {display:none}
+body {margin:0;height:640vh;height:640svh}
+.quiet {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#field {position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:pan-y;cursor:grab}
+#field:active {cursor:grabbing}
+#poster {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,156vh);pointer-events:none}
+#status {position:fixed;left:0;right:0;bottom:12vh;margin:0;text-align:center;font:12px Georgia,serif}
+[hidden] {display:none!important}
+
+button,a {font:500 12px/1.2 "Helvetica Neue",Arial,sans-serif;color:inherit}
+button {color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:9px 15px;background:var(--chip);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;transition:background .5s,color .5s,border-color .5s}
+button:hover {border-color:var(--ink)}
+button:focus-visible,a:focus-visible {outline:2px solid #6f8fbf;outline-offset:3px}
+button:disabled {opacity:.45;cursor:default}
+button span {margin-left:5px}
+
+.controls {position:fixed;z-index:2;top:clamp(14px,2.6vh,30px);right:clamp(14px,2.6vw,40px);display:flex;gap:8px}
+#shuffle {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#sound::before {content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:1px;background:currentColor;opacity:.25}
+#sound[aria-pressed=true]::before {opacity:1}
+#sound.waiting::before {animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe {50% {opacity:.2}}
+
+small {font:10px/1.4 Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:color .6s}
+h2 {font:400 clamp(26px,2.7vw,42px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;margin:6px 0 7px}
+
+#pull {position:fixed;z-index:2;right:clamp(18px,3vw,48px);bottom:clamp(18px,3.6vh,42px);width:50px;height:50px;padding:0;border-radius:50%;
+  font:300 26px/1 "Helvetica Neue",Arial,sans-serif;display:grid;place-items:center}
+#pull span {margin:0 0 2px}
+
+dialog {width:min(420px,91vw);margin:auto clamp(14px,3vw,48px) auto auto;padding:30px;border:1px solid #888f80;background:#f5f2e6;color:#282d28;
+  box-shadow:0 20px 95px #0a0b0a55;max-height:86dvh;overflow:auto}
+dialog::backdrop {background:#0e0f0d55}
+dialog form {text-align:right;margin:0 0 14px}
+dialog button {color:#282d28;background:transparent;border-color:#39403650}
+dialog small {color:#545d54}
+dialog h2 {font-size:36px;margin:10px 0 16px}
+dialog p,blockquote {font:16px/1.55 Georgia,serif}
+blockquote {margin:1em 0;font-style:italic}
+.reading {margin-top:22px;border-top:1px solid #50574445;padding-top:18px}
+#sheets {list-style:none;margin:12px 0 0;padding:0;font:11px/1.3 Menlo,monospace}
+#sheets li {display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dotted #50574440}
+#sheets em {font-style:normal;color:#6a7266}
+#source {color:#43554d;text-underline-offset:3px;display:inline-block;margin-top:14px}
+
+@media (max-width:680px) {
+  .controls button {padding:8px 11px}
+  dialog {margin:auto}
+}

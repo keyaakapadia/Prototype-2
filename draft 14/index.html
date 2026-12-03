@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e9e7df">
+  <title>The Shape of Memory · Draft 14</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="field" aria-label="A shadow box of cut paper"></canvas>
+  <img id="poster" src="come-home-soon.jpg" alt="A caller in silhouette on Fifth Avenue, with Nani in a small amber-lit window across the scene.">
+  <p id="status" role="status">Opening the memory…</p>
+
+  <nav class="controls" aria-label="Archive controls">
+    <button id="sound" aria-pressed="true">Sound on</button>
+    <button id="shuffle">Shuffle <span aria-hidden="true">↗</span></button>
+  </nav>
+
+  <p id="live" class="quiet" aria-live="polite"></p>
+  <button id="pull" aria-label="Memory note" aria-haspopup="dialog" aria-controls="note"><span aria-hidden="true">+</span></button>
+
+  <dialog id="note" aria-labelledby="note-title">
+    <form method="dialog"><button aria-label="Close memory note">Close ×</button></form>
+    <small id="kind"></small>
+    <h2 id="note-title"></h2>
+    <p id="words"></p>
+    <blockquote id="quote" hidden></blockquote>
+    <div class="reading">
+      <small>How to read it</small>
+      <p id="read"></p>
+      <ol id="sheets" aria-label="The sheets, front to back"></ol>
+    </div>
+    <div class="reading"><small>The cut paper</small><p id="interpretation"></p></div>
+    <a id="source" target="_blank" rel="noopener">Field recording ↗</a>
+  </dialog>
+
+  <script src="../draft 9/data/memories.js"></script>
+  <script src="../draft 9/data/cms.js"></script>
+  <script src="../draft 9/model.js"></script>
+  <script src="recordings.js"></script>
+  <script src="figures.js"></script>
+  <script src="avenue.js"></script>
+  <script src="people.js"></script>
+  <script src="senses.js"></script>
+  <script src="paper.js"></script>
+  <script src="archive.js"></script>
+</body>
+</html>

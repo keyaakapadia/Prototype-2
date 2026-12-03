@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e9e7df">
+  <title>The Shape of Memory · Draft 13</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="gallery">
+    <header>
+      <span class="archive-name">The Shape of Memory</span>
+      <nav aria-label="Archive controls">
+        <button id="sound" aria-pressed="false">Sound off</button>
+        <button id="shuffle">Shuffle <span aria-hidden="true">↗</span></button>
+      </nav>
+    </header>
+    <div class="exhibit">
+      <img id="poster" src="come-home-soon.jpg" alt="A caller in silhouette on Fifth Avenue, with Nani in a small amber-lit window across the scene.">
+      <canvas id="field" aria-label="A layered paper shadow box"></canvas>
+      <p id="status" role="status">Opening the memory…</p>
+    </div>
+    <footer>
+      <div class="legend">
+        <small id="folio"></small>
+        <h1 id="title">Come home soon</h1>
+        <p id="caption" aria-live="polite"></p>
+      </div>
+      <div class="navigation">
+        <button id="pull" aria-haspopup="dialog" aria-controls="note">Memory note <span aria-hidden="true">＋</span></button>
+        <div id="rail" role="group" aria-label="Explore the paper layers"></div>
+        <div class="instructions"><span id="stage">Whole memory</span><span>Scroll · Turn ↔</span></div>
+      </div>
+    </footer>
+  </main>
+  <dialog id="note" aria-labelledby="note-title">
+    <form method="dialog"><button aria-label="Close memory note">Close ×</button></form>
+    <small id="kind"></small>
+    <h2 id="note-title"></h2>
+    <p id="words"></p>
+    <blockquote id="quote" hidden></blockquote>
+    <div class="reading"><small>The cut paper</small><p id="interpretation"></p></div>
+    <a id="source" target="_blank" rel="noopener">Field recording ↗</a>
+  </dialog>
+  <script src="../draft 9/data/memories.js"></script>
+  <script src="../draft 9/data/cms.js"></script>
+  <script src="../draft 9/model.js"></script>
+  <script src="recordings.js"></script>
+  <script src="figures.js"></script>
+  <script src="avenue.js"></script>
+  <script src="paper.js"></script>
+  <script src="archive.js"></script>
+</body>
+</html>

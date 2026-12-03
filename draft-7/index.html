@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shape of Memory · Draft 7</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data/cms.js"></script>
+<script defer src="data/model.js"></script>
+<script defer src="motion.js"></script>
+</head>
+<body>
+<header class="mast"><span>KEYAA KAPADIA / THESIS PROTOTYPE</span><nav><a href="#archive">Memory archive</a><a href="#references">References</a></nav><span>DRAFT 07</span></header>
+<main>
+<header class="intro"><h1>The Shape <i>of</i> Memory</h1><p>Each memory is built from layers. Isolate what someone saw, heard or felt, or watch those impressions gather into one moving image.</p></header>
+<section class="viewer" aria-labelledby="name">
+  <div class="stage">
+    <canvas id="art" aria-label="Animated form of the selected memory" role="img"></canvas>
+    <div class="stage-top"><span id="plate"></span><span id="form"></span></div>
+    <div class="transport">
+      <button type="button" id="play">Pause</button>
+      <div class="track"><span id="second" aria-hidden="true"></span><input aria-label="Recall cycle" id="scrub" type="range" min="0" max="1000" value="0"></div>
+      <button type="button" id="recall">Remembered second</button>
+      <output id="position">00%</output>
+    </div>
+  </div>
+  <aside class="details">
+    <p class="label">THE REMEMBERED SECOND</p>
+    <h2 id="name"></h2>
+    <p id="summary"></p>
+    <div id="layers" role="group" aria-label="Memory layers">
+      <button type="button" data-layer="all" aria-pressed="true">Whole</button>
+      <button type="button" data-layer="sight" aria-pressed="false">Sight</button>
+      <button type="button" data-layer="sound" aria-pressed="false">Sound</button>
+      <button type="button" data-layer="touch" aria-pressed="false">Touch</button>
+      <button type="button" data-layer="air" aria-pressed="false">Air</button>
+    </div>
+    <p id="layer-note" aria-live="polite"></p>
+    <dl id="answers"></dl>
+    <div class="switch"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+  </aside>
+</section>
+<section id="archive" class="section"><header><h2>Memory archive</h2><span id="source"></span></header><div id="cards"></div></section>
+<section id="references" class="section"><header><h2>Motion references</h2><span>13 studies</span></header><div id="refs"></div></section>
+</main>
+</body>
+</html>
