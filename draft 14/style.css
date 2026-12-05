@@ -1,9 +1,8 @@
 * {box-sizing:border-box}
 :root {
-  color-scheme:light; --ink:#262a25; --muted:#525b52; --line:#39403650; --chip:#f4f2eacc; --paper:#f6f4ec;
-  background:#e9e7df; color:var(--ink); font-family:"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark; --ink:#f1eee3; --muted:#c3c5b8; --line:#f1eee340; --chip:#1a1c19a8; --paper:#171916;
+  background:#111210; color:var(--ink); font-family:"Helvetica Neue",Arial,sans-serif;
 }
-:root.dark {--ink:#f1eee3; --muted:#c3c5b8; --line:#f1eee345; --chip:#1a1c19a8; --paper:#171916}
 html {scrollbar-width:none}
 html::-webkit-scrollbar {display:none}
 body {margin:0;height:640vh;height:640svh}
@@ -23,18 +22,16 @@ button:disabled {opacity:.45;cursor:default}
 button span {margin-left:5px}
 
 .controls {position:fixed;z-index:2;top:clamp(14px,2.6vh,30px);right:clamp(14px,2.6vw,40px);display:flex;gap:8px}
-#shuffle {background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#sound::before {content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:1px;background:currentColor;opacity:.25}
-#sound[aria-pressed=true]::before {opacity:1}
-#sound.waiting::before {animation:breathe 1.6s ease-in-out infinite}
-@keyframes breathe {50% {opacity:.2}}
+.controls button {width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.controls svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound .off, #sound[aria-pressed=false] .on {display:none}
+#sound[aria-pressed=false] .off {display:block}
+#sound.waiting {animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe {50% {border-color:var(--ink);box-shadow:0 0 0 4px #f1eee31f}}
 
 small {font:10px/1.4 Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:color .6s}
 h2 {font:400 clamp(26px,2.7vw,42px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;margin:6px 0 7px}
 
-#pull {position:fixed;z-index:2;right:clamp(18px,3vw,48px);bottom:clamp(18px,3.6vh,42px);width:50px;height:50px;padding:0;border-radius:50%;
-  font:300 26px/1 "Helvetica Neue",Arial,sans-serif;display:grid;place-items:center}
-#pull span {margin:0 0 2px}
 
 dialog {width:min(420px,91vw);margin:auto clamp(14px,3vw,48px) auto auto;padding:30px;border:1px solid #888f80;background:#f5f2e6;color:#282d28;
   box-shadow:0 20px 95px #0a0b0a55;max-height:86dvh;overflow:auto}
@@ -52,6 +49,6 @@ blockquote {margin:1em 0;font-style:italic}
 #source {color:#43554d;text-underline-offset:3px;display:inline-block;margin-top:14px}
 
 @media (max-width:680px) {
-  .controls button {padding:8px 11px}
+  .controls button {width:40px;height:40px}
   dialog {margin:auto}
 }

@@ -1,0 +1,52 @@
+* {box-sizing:border-box}
+:root {
+  /* --bg and --paper follow the memory's own backdrop colour; archive.js sets them for each memory. */
+  --bg:#9ca3c9; --paper:#e3e2ec; --ink:#1b1e1c; --muted:#1b1e1cb0; --line:#1b1e1c38; --chip:#ffffff3d;
+  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  color-scheme:light; background:var(--bg); color:var(--ink); font-family:var(--sans);
+  transition:background-color .8s;
+}
+html {scrollbar-width:none}
+html::-webkit-scrollbar {display:none}
+body {margin:0;height:640vh;height:640svh}
+.quiet {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#field {position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:pan-y;cursor:grab}
+#field:active {cursor:grabbing}
+#poster {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,156vh);pointer-events:none}
+#status {position:fixed;left:0;right:0;bottom:12vh;margin:0;text-align:center;font:13px var(--sans)}
+[hidden] {display:none!important}
+
+button,a {font:500 13px/1.2 var(--sans);color:inherit}
+button {color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:9px 15px;background:var(--chip);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;transition:background .5s,color .5s,border-color .5s}
+button:hover {border-color:var(--ink)}
+button:focus-visible,a:focus-visible,summary:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+button:disabled {opacity:.45;cursor:default}
+
+.controls {position:fixed;z-index:2;top:clamp(14px,2.6vh,30px);right:clamp(14px,2.6vw,40px);display:flex;gap:8px}
+.controls button {width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.controls svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound .off, #sound[aria-pressed=false] .on {display:none}
+#sound[aria-pressed=false] .off {display:block}
+#sound.waiting {animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe {50% {border-color:var(--ink);box-shadow:0 0 0 4px #1b1e1c1f}}
+
+/* The note: the name, the line, and the sound credits folded away. */
+dialog {width:min(400px,91vw);margin:auto clamp(14px,3vw,48px) auto auto;padding:26px 28px 28px;border:1px solid var(--line);border-radius:6px;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);box-shadow:0 20px 80px #0a0b0a40;max-height:86dvh;overflow:auto}
+dialog::backdrop {background:#0e0f0d40}
+dialog form {text-align:right;margin:0 0 6px}
+dialog button {background:transparent}
+dialog h2 {font:600 26px/1.12 var(--sans);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+dialog p {font:400 16px/1.45 var(--sans);margin:0}
+details {margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary {font:500 12px/1.4 var(--sans);color:var(--muted);cursor:pointer}
+#sources {list-style:none;margin:10px 0 0;padding:0;font:12px/1.45 var(--sans);color:var(--muted)}
+#sources li {padding:5px 0;border-bottom:1px solid var(--line)}
+#sources li:last-child {border-bottom:0}
+#sources a {color:var(--ink);text-underline-offset:3px}
+
+@media (max-width:680px) {
+  .controls button {width:40px;height:40px}
+  dialog {margin:auto}
+}

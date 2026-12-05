@@ -45,18 +45,13 @@ function makeCase() {
 }
 const box = makeCase();
 
-/* The room around the box: a lit gallery wall that dims as the memory opens. */
+/* The room around the box is dark: the only light is the box's own. */
 function room(dim, open, lamp) {
   const w = stageWidth, h = stageHeight, c = brush;
   c.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-  const wall = c.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .5, Math.max(w, h) * .75);
-  wall.addColorStop(0, '#f4f2ea'); wall.addColorStop(.6, '#e8e6db'); wall.addColorStop(1, '#d6d6c9');
-  c.fillStyle = wall; c.fillRect(0, 0, w, h);
-  if (dim > 0) {
-    const night = c.createRadialGradient(w * .5, h * .46, 0, w * .5, h * .5, Math.max(w, h) * .8);
-    night.addColorStop(0, '#2c2e2a'); night.addColorStop(.7, '#181a17'); night.addColorStop(1, '#0e0f0d');
-    c.globalAlpha = dim * .94; c.fillStyle = night; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
-  }
+  const night = c.createRadialGradient(w * .5, h * .46, 0, w * .5, h * .5, Math.max(w, h) * .8);
+  night.addColorStop(0, '#2c2e2a'); night.addColorStop(.7, '#181a17'); night.addColorStop(1, '#0e0f0d');
+  c.fillStyle = night; c.fillRect(0, 0, w, h);
   if (open > 0) {
     // The feeling's light spills out of the box onto the wall.
     const [r, g, b] = SOM.rgb(lamp), spill = c.createRadialGradient(w * .5, h * .47, 0, w * .5, h * .47, Math.max(w, h) * .55);
@@ -74,10 +69,12 @@ function render(now) {
   lastDraw = now;
   const started = performance.now();
   drawnTurn = animating ? drawnTurn + (turn - drawnTurn) * .28 : turn;
-  document.documentElement.classList.toggle('dark', dim > .45);
   const layers = scene.layers, count = layers.length, gaps = count - 1;
-  const fit = Math.min(stageWidth * .96 / (PW + 2 * mount), stageHeight * .92 / (PH + 2 * mount));
-  const scale = fit * (1 - .25 * open), w = PW * scale, h = PH * scale, k = w / PW;
+  // Closed, the box covers the screen edge to edge (on a tall phone it spans the width instead).
+  const contain = Math.min(stageWidth / (PW + 2 * mount), stageHeight / (PH + 2 * mount));
+  const cover = Math.max(stageWidth / (PW + 2 * mount), stageHeight / (PH + 2 * mount));
+  const closed = cover / contain < 1.3 ? cover : contain;
+  const scale = closed + (contain * .72 - closed) * open, w = PW * scale, h = PH * scale, k = w / PW;
   const yaw = (.48 + drawnTurn * .86) * open, tilt = .2 * open;
   const co = Math.cos(yaw), si = Math.sin(yaw), cp = Math.cos(tilt), sp = Math.sin(tilt);
   const depth = Math.min(stageWidth * .52, stageHeight * 1.08);
@@ -184,8 +181,8 @@ function update() {
 
 /* ---------- sound: on unless you turn it off ---------- */
 function soundLabel() {
-  const button = byId('sound');
-  button.textContent = !audio.src ? 'No sound' : wantSound ? 'Sound on' : 'Sound off';
+  const button = byId('sound'), label = !audio.src ? 'No sound for this memory' : wantSound ? 'Sound on' : 'Sound off';
+  button.setAttribute('aria-label', label); button.title = label;
   button.setAttribute('aria-pressed', String(wantSound && !!audio.src));
   button.classList.toggle('waiting', wantSound && !playing && !!audio.src);
 }
